@@ -103,7 +103,7 @@ export default function OnboardingModal() {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="modal-anim fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="w-full max-w-md bg-panel border border-border rounded-2xl shadow-2xl overflow-hidden">
         {/* Progreso */}
         <div className="flex gap-1.5 p-4 pb-0">

@@ -33,7 +33,7 @@ export default function CreateNotebookInSpaceModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-panel border border-border rounded-2xl w-full max-w-sm mx-4 shadow-2xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-semibold text-foreground">Nueva libreta</h2>

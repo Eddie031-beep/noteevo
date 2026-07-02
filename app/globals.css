@@ -130,6 +130,27 @@ body {
   outline: none;
 }
 
+/* Entrada de modales (DESIGN.md Fase B): fade en el backdrop + fadeScale en el
+   panel (primer hijo). Solo transform/opacity; tokens --motion-*. La salida
+   animada (AnimatePresence) queda como mejora futura por modal. */
+.modal-anim {
+  animation: modalFadeIn var(--motion-base) var(--ease-out);
+}
+.modal-anim > * {
+  animation: modalPanelIn var(--motion-slow) var(--ease-out);
+}
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+}
+
 /* Shimmer de texto para streaming de IA (DESIGN.md Fase D — única excepción
    "wow" permitida). Se anula solo con el bloque global de reduced-motion. */
 .ai-shimmer {

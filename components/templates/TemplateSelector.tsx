@@ -75,7 +75,7 @@ export default function TemplateSelector({ onSelectBlank, onClose }: TemplateSel
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className={`bg-panel border border-border rounded-2xl shadow-2xl w-full mx-4 overflow-hidden ${
         step === 'preview' ? 'max-w-3xl' : 'max-w-lg'
       }`}>

@@ -1,5 +1,7 @@
 'use client'
 
+import { useAutoAnimate } from '@formkit/auto-animate/react'
+
 import { useState, useRef, useEffect } from 'react'
 import { Bell, Users, Clock, Share2, UserMinus, X, CheckCheck, Trash2 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
@@ -21,6 +23,7 @@ interface NotificationBellProps {
 export default function NotificationBell({ collapsed }: NotificationBellProps) {
   const { notifications, unreadCount, markAsRead, markAllRead, deleteNotification } = useNotifications()
   const [open, setOpen] = useState(false)
+  const [notifListRef] = useAutoAnimate()
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -99,7 +102,7 @@ export default function NotificationBell({ collapsed }: NotificationBellProps) {
           </div>
 
           {/* Scrollable list */}
-          <div className="overflow-y-auto flex-1 min-h-0">
+          <div ref={notifListRef} className="overflow-y-auto flex-1 min-h-0">
             {notifications.length === 0 ? (
               <div className="py-10 text-center">
                 <Bell size={22} className="mx-auto mb-2 text-subtle" />
