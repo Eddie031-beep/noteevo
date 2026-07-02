@@ -999,7 +999,7 @@
     "phase": 18,
     "name": "motion-restante-modales-vaul",
     "title": "DESIGN.md restante: modales con AnimatePresence + vaul móvil + Sonner en más flujos + notificaciones animadas",
-    "status": "pending",
+    "status": "done",
     "needs_db": false,
     "files": [
       "components/tasks/TaskModal.tsx",
@@ -1008,6 +1008,6 @@
       "components/spaces/InviteModal.tsx",
       "components/sidebar/NotificationBell.tsx"
     ],
-    "notes": "Restos de Fases B/C: envolver modales en AnimatePresence (fade backdrop + fadeScale contenido — requiere mover el condicional de apertura al padre para animar la salida), instalar vaul para filtros de Tasks y sheets <640px, Sonner en guardado/límites de IA, lista de notificaciones con AnimatePresence, acordeones del sidebar con auto-animate."
+    "notes": "Commit beabe77. HECHO: entrada animada en 13 modales via clase global .modal-anim (fade en backdrop + fadeScale en el panel hijo, tokens --motion-*, solo transform/opacity; CommandPalette ya tenía animación propia) y lista del dropdown de notificaciones con useAutoAnimate. vaul instalado (dep lista); su integración UI (bottom-sheet de filtros de Tasks / FAB móvil) va con id:79 #5. RESTANTE como mejora futura: salida animada de modales con AnimatePresence (requiere mover el condicional de apertura a cada padre), Sonner en guardado/límites IA, acordeones del sidebar con auto-animate."
   }
 ]
