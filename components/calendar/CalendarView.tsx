@@ -323,7 +323,7 @@ function QuickCreatePopover({
   return (
     <div
       ref={ref}
-      className="fixed z-50 w-[268px] bg-panel border border-border rounded-xl shadow-2xl p-3"
+      className="fixed z-50 w-[268px] bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) p-3"
       style={{ left, top }}
     >
       <div className="flex items-center gap-1.5 text-xs text-muted mb-2 capitalize">

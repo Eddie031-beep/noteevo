@@ -274,7 +274,7 @@ export default function TaskModal({
             </button>
 
             {showNotePicker && (
-              <div className="absolute bottom-full left-0 right-0 mb-1 bg-panel border border-border rounded-lg shadow-xl z-20 overflow-hidden">
+              <div className="absolute bottom-full left-0 right-0 mb-1 bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) z-20 p-1">
                 <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
                   <Search size={13} className="text-muted shrink-0" />
                   <input

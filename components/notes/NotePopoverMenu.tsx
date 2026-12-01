@@ -96,7 +96,7 @@ export default function NotePopoverMenu({
     <div
       ref={popoverRef}
       role="menu"
-      className="fixed bg-panel border border-border rounded-[10px] p-3.5"
+      className="fixed bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) p-3.5"
       style={{
         top: pos.top,
         left: pos.left,
@@ -109,7 +109,7 @@ export default function NotePopoverMenu({
       {/* Flecha lateral apuntando al botón origen */}
       <span
         aria-hidden
-        className="absolute w-2.5 h-2.5 bg-panel rotate-45"
+        className="absolute w-2.5 h-2.5 bg-elevated rotate-45"
         style={{
           top: arrowTop,
           [arrowOnLeftEdge ? 'left' : 'right']: -ARROW_SIZE / 2,

@@ -99,7 +99,7 @@ function SortDropdown({ sort, onChange }: SortDropdownProps) {
       </button>
 
       {open && (
-        <div className="absolute left-0 top-8 z-50 bg-panel border border-border rounded-xl shadow-2xl w-48 py-1">
+        <div className="absolute left-0 top-8 z-50 bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) w-48 p-1">
           {SORT_OPTIONS.map((opt) => (
             <button
               key={opt.value}

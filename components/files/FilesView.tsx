@@ -510,7 +510,7 @@ function SortDropdown({ value, onChange }: { value: SortBy; onChange: (v: SortBy
         <span className="hidden sm:inline">{current?.label}</span>
       </button>
       {open && (
-        <div className="absolute right-0 top-9 z-40 bg-panel border border-border rounded-xl shadow-xl w-36 py-1 overflow-hidden">
+        <div className="absolute right-0 top-9 z-40 bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) w-36 p-1">
           {SORT_OPTIONS.map((o) => (
             <button
               key={o.key}

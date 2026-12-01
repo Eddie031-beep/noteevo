@@ -71,7 +71,7 @@ export default function NoteLinkMenu({ editor, query, anchor, onClose }: NoteLin
       <div
         ref={containerRef}
         style={{ top: anchor.top, left: anchor.left }}
-        className="fixed z-50 bg-panel border border-border rounded-lg shadow-xl p-3 text-sm text-muted min-w-[200px]"
+        className="fixed z-50 bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) p-3 text-sm text-muted min-w-[200px]"
       >
         Sin notas encontradas
       </div>
@@ -82,7 +82,7 @@ export default function NoteLinkMenu({ editor, query, anchor, onClose }: NoteLin
     <div
       ref={containerRef}
       style={{ top: anchor.top, left: anchor.left }}
-      className="fixed z-50 bg-panel border border-border rounded-lg shadow-xl overflow-hidden min-w-[220px] max-w-[300px]"
+      className="fixed z-50 bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) p-1 min-w-[220px] max-w-[300px]"
     >
       <div className="p-1">
         {filtered.map((note, i) => (

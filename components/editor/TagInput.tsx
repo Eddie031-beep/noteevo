@@ -159,7 +159,7 @@ export default function TagInput({ noteId }: Props) {
           />
 
           {(filtered.length > 0 || (query.trim() && !exactMatch)) && (
-            <div className="absolute top-full left-0 mt-1 w-44 bg-panel border border-border rounded-lg shadow-xl z-10 overflow-hidden">
+            <div className="absolute top-full left-0 mt-1 w-44 bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) z-10 p-1">
               {filtered.map((tag) => (
                 <button
                   key={tag.id}
