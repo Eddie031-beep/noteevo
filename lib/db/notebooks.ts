@@ -36,3 +36,14 @@ export async function updateNotebook(id: string, name: string): Promise<void> {
   const db = await getDb()
   await db.execute('UPDATE notebooks SET name = ?, updated_at = ? WHERE id = ?', [name, now(), id])
 }
+
+/** Notas (fuera de la papelera) por libreta, en una sola consulta. */
+export async function getNotebookNoteCounts(): Promise<Record<string, number>> {
+  const db = await getDb()
+  const rows = await db.select<{ notebook_id: string; c: number }>(
+    `SELECT notebook_id, COUNT(*) AS c FROM notes
+      WHERE is_trashed = 0 AND notebook_id IS NOT NULL
+      GROUP BY notebook_id`
+  )
+  return Object.fromEntries(rows.map((r) => [r.notebook_id, Number(r.c)]))
+}

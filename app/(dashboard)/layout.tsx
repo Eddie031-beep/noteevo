@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Toaster } from 'sonner'
 import { MotionConfig } from 'motion/react'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import Sidebar from '@/components/sidebar/Sidebar'
 import KeyboardShortcutsCheatsheet from '@/components/KeyboardShortcutsCheatsheet'
 import OnboardingModal from '@/components/onboarding/OnboardingModal'
@@ -72,6 +73,7 @@ function DashboardInner({ children }: { children: React.ReactNode }) {
       {/* MotionConfig: todas las animaciones de Motion respetan reduced-motion
           del SO sin código extra por componente (DESIGN.md §5.4). */}
       <MotionConfig reducedMotion="user">
+      <TooltipProvider delayDuration={400}>
         <div className="flex h-screen bg-background">
           {!isFocusMode && <Sidebar />}
           <main className="flex-1 overflow-auto">
@@ -83,6 +85,7 @@ function DashboardInner({ children }: { children: React.ReactNode }) {
           {/* Único Toaster de la app: todos los mensajes pasan por toast.*() */}
           <Toaster position="bottom-right" richColors closeButton toastOptions={{ duration: 4000 }} />
         </div>
+      </TooltipProvider>
       </MotionConfig>
 
       <DragOverlay>

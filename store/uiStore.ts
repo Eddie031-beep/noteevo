@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-type View =
+export type View =
   | 'home' | 'notebooks' | 'all-notes' | 'favorites' | 'trash'
   | 'search' | 'advanced-search' | 'tags-view' | 'notebooks-view' | 'tasks' | 'files'
   | 'calendar' | 'settings' | 'templates' | 'ai-assistant'

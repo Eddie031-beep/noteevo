@@ -98,3 +98,18 @@ describe('notas locales', () => {
     expect(await getBacklinks(b.id)).toHaveLength(0)
   })
 })
+
+import { getNotebookNoteCounts } from '@/lib/db/notebooks'
+
+describe('conteo de notas por libreta', () => {
+  it('cuenta solo las notas fuera de la papelera', async () => {
+    const a = await createNotebook('A')
+    const b = await createNotebook('B')
+    await createNote(a.id)
+    const t = await createNote(a.id)
+    await trashNote(t.id)
+    await createNote(b.id)
+    await createNote(b.id)
+    expect(await getNotebookNoteCounts()).toEqual({ [a.id]: 1, [b.id]: 2 })
+  })
+})

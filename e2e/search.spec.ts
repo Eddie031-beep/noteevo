@@ -16,7 +16,9 @@ test('buscar una nota por su título', async ({ page }) => {
   await titleInput.fill(noteTitle)
   await page.waitForTimeout(2_000)
 
-  // Buscar desde la barra del sidebar; la nota debe aparecer en los resultados.
-  await page.getByTestId('sidebar-search').fill(noteTitle)
+  // Buscar con la paleta Ctrl+K (Phase 20: el panel ya no tiene campo de búsqueda).
+  await page.getByTestId('sidebar-search').click()
+  await page.keyboard.type(noteTitle)
+  await page.getByText(`Ver todos los resultados de «${noteTitle}»`).click()
   await expect(page.getByText(noteTitle).first()).toBeVisible({ timeout: 15_000 })
 })

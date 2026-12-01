@@ -1,288 +1,147 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
+import { LayoutGroup } from 'motion/react'
+import {
+  BookOpen, ChevronDown, ChevronLeft, ChevronRight, Monitor, Moon, Plus, Search, Settings, Sun, Upload,
+} from 'lucide-react'
 import { useNotebookStore } from '@/store/notebookStore'
-import { useUIStore } from '@/store/uiStore'
+import { useNoteStore } from '@/store/noteStore'
+import { useUIStore, type View } from '@/store/uiStore'
 import { useTagStore } from '@/store/tagStore'
 import { useProfileStore } from '@/store/profileStore'
-import { getNotebooks, createNotebook, deleteNotebook, updateNotebook } from '@/lib/db/notebooks'
+import { getNotebooks, getNotebookNoteCounts, createNotebook, deleteNotebook, updateNotebook } from '@/lib/db/notebooks'
 import { getTags } from '@/lib/db/tags'
 import { getPendingTaskCount } from '@/lib/db/tasks'
 import { getProfile, updateProfile } from '@/lib/db/settings'
 import {
-  Home, FileText, BookOpen, Star, Trash2,
-  Plus, X, Search, Tag, CheckSquare, Paperclip,
-  Calendar, Sparkles, ChevronDown, ChevronRight, ChevronLeft, LayoutTemplate, Pencil, Settings,
-  Sun, Moon, Monitor, SlidersHorizontal, Upload,
-} from 'lucide-react'
-import NotificationBell from './NotificationBell'
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import ImportModal from '@/components/notes/ImportModal'
-import { useDroppable } from '@dnd-kit/core'
-import type { Notebook } from '@/types'
+import { cn } from '@/lib/utils/cn'
+import NotificationBell from './NotificationBell'
+import { SidebarNavItem } from './SidebarNavItem'
+import { NotebookRow } from './NotebookTree'
+import { Collapse } from './Collapse'
+import { PRIMARY_NAV, ORGANIZE_NAV } from './nav-config'
 
-type View = 'home' | 'notebooks' | 'all-notes' | 'favorites' | 'trash' | 'search' | 'advanced-search' | 'tags-view' | 'notebooks-view' | 'tasks' | 'files' | 'calendar' | 'settings' | 'templates' | 'ai-assistant'
+const LS_COLLAPSED = 'noteevo-sidebar-collapsed'
+const LS_ORGANIZE = 'noteevo-sidebar-organize-open'
 
-interface NavItemProps {
-  icon: React.ReactNode
-  label: string
-  active?: boolean
-  onClick: () => void
-  collapsed: boolean
-  disabled?: boolean
-  badge?: number
-}
-
-function NavItem({ icon, label, active, onClick, collapsed, disabled, badge }: NavItemProps) {
-  const base = 'relative w-full flex items-center rounded-lg transition-colors duration-150'
-  const layout = collapsed ? 'justify-center p-2' : 'gap-2.5 px-3 py-2'
-  const state = disabled
-    ? 'opacity-30 pointer-events-none text-muted'
-    : active
-      ? 'bg-accent/12 text-accent'
-      : 'text-muted hover:bg-surface hover:text-foreground cursor-pointer'
-
-  const showBadge = badge !== undefined && badge > 0
-
+function GroupLabel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <button
-      type="button"
-      title={collapsed ? label : undefined}
-      onClick={disabled ? undefined : onClick}
-      className={`${base} ${layout} ${state}`}
-    >
-      {/* Barra de tinta: marcador del item activo (firma del rediseño Phase 18) */}
-      {active && !collapsed && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-full bg-accent" />
-      )}
-      <span className="relative shrink-0">
-        {icon}
-        {collapsed && showBadge && (
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-accent rounded-full" />
-        )}
-      </span>
-      {!collapsed && (
-        <>
-          <span className="text-sm font-medium flex-1 text-left truncate">{label}</span>
-          {showBadge && (
-            <span className="ml-auto shrink-0 min-w-[18px] h-[18px] px-1 bg-accent/20 text-accent text-[10px] font-semibold rounded-full flex items-center justify-center">
-              {badge > 99 ? '99+' : badge}
-            </span>
-          )}
-        </>
-      )}
-    </button>
-  )
-}
-
-function Separator() {
-  return <div className="my-1.5 mx-3 h-px bg-border/70" />
-}
-
-function DroppableNotebook({
-  notebook,
-  isActive,
-  onClick,
-  onDelete,
-  onRename,
-}: {
-  notebook: Notebook
-  isActive: boolean
-  onClick: () => void
-  onDelete: (e: React.MouseEvent) => void
-  onRename: (id: string, newName: string) => void
-}) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: `notebook-${notebook.id}`,
-    data: { type: 'notebook', notebookId: notebook.id },
-  })
-  const [editing, setEditing] = useState(false)
-  const [name, setName] = useState(notebook.name)
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (editing) setTimeout(() => inputRef.current?.focus(), 0)
-  }, [editing])
-
-  const handleRename = () => {
-    if (!name.trim() || name.trim() === notebook.name) {
-      setName(notebook.name)
-      setEditing(false)
-      return
-    }
-    onRename(notebook.id, name.trim())
-    setEditing(false)
-  }
-
-  if (editing) {
-    return (
-      <div
-        ref={setNodeRef}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <BookOpen size={14} className="text-muted shrink-0" />
-        <input
-          ref={inputRef}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') handleRename()
-            if (e.key === 'Escape') { setName(notebook.name); setEditing(false) }
-          }}
-          onBlur={handleRename}
-          className="flex-1 bg-transparent text-xs text-foreground outline-none min-w-0"
-          style={{ color: 'var(--color-foreground)' }}
-        />
-      </div>
-    )
-  }
-
-  return (
-    <div
-      ref={setNodeRef}
-      onClick={onClick}
-      className={`group flex items-center justify-between px-3 py-1.5 rounded-lg cursor-pointer transition ${
-        isOver
-          ? 'bg-accent/20 ring-1 ring-accent/40'
-          : isActive
-            ? 'bg-accent/15 text-accent'
-            : 'text-muted hover:bg-surface hover:text-foreground'
-      }`}
-    >
-      <div className="flex items-center gap-2 truncate min-w-0">
-        <BookOpen size={14} className="shrink-0" />
-        <span className="text-xs truncate">{notebook.name}</span>
-      </div>
-      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 shrink-0 ml-1">
-        <button
-          type="button"
-          title="Renombrar libreta"
-          onClick={(e) => { e.stopPropagation(); setEditing(true) }}
-          className="p-0.5 text-muted hover:text-foreground transition cursor-pointer rounded"
-        >
-          <Pencil size={10} />
-        </button>
-        <button
-          type="button"
-          title="Eliminar libreta"
-          onClick={onDelete}
-          className="p-0.5 text-muted hover:text-danger transition cursor-pointer rounded"
-        >
-          <X size={11} />
-        </button>
-      </div>
+    <div className={cn('flex items-center justify-between px-3 pt-4 pb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-subtle', className)}>
+      {children}
     </div>
   )
 }
 
+function FooterIcon({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          onClick={onClick}
+          className="flex-1 flex justify-center p-2 rounded-control text-muted hover:text-foreground hover:bg-foreground/[0.04] transition-colors duration-(--motion-fast) cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        >
+          {children}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="top">{label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** Panel izquierdo "Calma" (Phase 20). */
 export default function Sidebar() {
   const router = useRouter()
   const pathname = usePathname()
   const {
-    notebooks, setNotebooks, addNotebook,
-    deleteNotebook: removeNotebook,
-    renameNotebook,
+    notebooks, setNotebooks, addNotebook, deleteNotebook: removeNotebook, renameNotebook,
     setSelectedNotebook, selectedNotebook,
   } = useNotebookStore()
-  const { currentView, setCurrentView, searchQuery, setSearchQuery, theme, setTheme, isSidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed } = useUIStore()
+  const { notes, selectedNote, setSelectedNote } = useNoteStore()
+  const {
+    currentView, setCurrentView, setSearchQuery, theme, setTheme,
+    isSidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed, setCommandPaletteOpen,
+  } = useUIStore()
   const { setTags } = useTagStore()
   const { profile, setProfile } = useProfileStore()
 
-  const [moreOpen, setMoreOpen] = useState(true)
+  const [organizeOpen, setOrganizeOpen] = useState(false)
+  const [notebooksOpen, setNotebooksOpen] = useState(true)
+  const [counts, setCounts] = useState<Record<string, number>>({})
+  const [pendingCount, setPendingCount] = useState(0)
   const [newName, setNewName] = useState('')
   const [creating, setCreating] = useState(false)
   const [showInput, setShowInput] = useState(false)
-  const [notebooksOpen, setNotebooksOpen] = useState(true)
-  const [pendingCount, setPendingCount] = useState(0)
-  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const [showImportModal, setShowImportModal] = useState(false)
-  const accountMenuRef = useRef<HTMLDivElement>(null)
 
   const accountName = profile?.display_name || 'NoteEvo'
   const accountInitials = (profile?.display_name || 'N').slice(0, 2).toUpperCase()
 
-  // Cerrar el menú de cuenta al hacer click fuera o pulsar Escape
   useEffect(() => {
-    if (!accountMenuOpen) return
-    const handlePointer = (e: MouseEvent) => {
-      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
-        setAccountMenuOpen(false)
-      }
-    }
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAccountMenuOpen(false)
-    }
-    document.addEventListener('mousedown', handlePointer)
-    document.addEventListener('keydown', handleKey)
-    return () => {
-      document.removeEventListener('mousedown', handlePointer)
-      document.removeEventListener('keydown', handleKey)
-    }
-  }, [accountMenuOpen])
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await getNotebooks()
-        setNotebooks(data)
-      } catch {
-        // sin notebooks
-      }
-    }
-    load()
-  }, [setNotebooks])
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await getTags()
-        setTags(data)
-      } catch {
-        // sin tags
-      }
-    }
-    load()
-  }, [setTags])
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const count = await getPendingTaskCount()
-        setPendingCount(count)
-      } catch {
-        // silencioso
-      }
-    }
-    load()
-  }, [])
-
-  useEffect(() => {
+    getNotebooks().then(setNotebooks).catch(() => {})
+    getTags().then(setTags).catch(() => {})
+    getPendingTaskCount().then(setPendingCount).catch(() => {})
     getProfile()
       .then((p) => {
-        if (p) {
-          setProfile(p)
-          if (p.theme) setTheme(p.theme)
-        }
+        if (!p) return
+        setProfile(p)
+        if (p.theme) setTheme(p.theme)
       })
       .catch(() => {})
-  }, [setProfile, setTheme])
+  }, [setNotebooks, setTags, setProfile, setTheme])
 
-  // Hidratar preferencias de sidebar desde localStorage (solo cliente)
+  // Conteos por libreta: se recalculan cuando cambian libretas o notas cargadas.
   useEffect(() => {
-    const saved = localStorage.getItem('noteevo-sidebar-collapsed')
-    if (saved !== null) setCollapsed(saved === 'true')
-    const savedMore = localStorage.getItem('noteevo-sidebar-more-open')
-    if (savedMore !== null) setMoreOpen(savedMore === 'true')
+    getNotebookNoteCounts().then(setCounts).catch(() => {})
+  }, [notebooks, notes])
+
+  // Preferencias de UI (solo cliente)
+  useEffect(() => {
+    try {
+      const c = localStorage.getItem(LS_COLLAPSED)
+      if (c !== null) setCollapsed(c === 'true')
+      const o = localStorage.getItem(LS_ORGANIZE)
+      if (o !== null) setOrganizeOpen(o === 'true')
+    } catch { /* sin almacenamiento */ }
   }, [setCollapsed])
 
   useEffect(() => {
-    localStorage.setItem('noteevo-sidebar-collapsed', String(collapsed))
+    try { localStorage.setItem(LS_COLLAPSED, String(collapsed)) } catch { /* noop */ }
   }, [collapsed])
 
-  useEffect(() => {
-    localStorage.setItem('noteevo-sidebar-more-open', String(moreOpen))
-  }, [moreOpen])
+  const toggleOrganize = () => {
+    setOrganizeOpen((v) => {
+      try { localStorage.setItem(LS_ORGANIZE, String(!v)) } catch { /* noop */ }
+      return !v
+    })
+  }
+
+  const goToDashboard = () => {
+    if (pathname !== '/dashboard' && pathname !== '/dashboard/') router.push('/dashboard')
+  }
+
+  const handleNav = (view: View) => {
+    setCurrentView(view)
+    setSelectedNotebook(null)
+    setSearchQuery('')
+    goToDashboard()
+  }
+
+  const openNotebook = (id: string) => {
+    const nb = notebooks.find((n) => n.id === id)
+    if (!nb) return
+    setSelectedNotebook(nb)
+    setCurrentView('notebooks')
+    setSearchQuery('')
+    goToDashboard()
+  }
 
   const handleCreate = async () => {
     if (!newName.trim()) return
@@ -301,450 +160,259 @@ export default function Sidebar() {
     }
   }
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation()
-    await deleteNotebook(id)
-    removeNotebook(id)
-  }
-
-  const themeIcon = theme === 'light' ? <Sun size={18} /> : theme === 'system' ? <Monitor size={18} /> : <Moon size={18} />
-  const themeLabel = theme === 'light' ? 'Modo claro' : theme === 'system' ? 'Sistema' : 'Modo oscuro'
-
+  const themeIcon = theme === 'light' ? <Sun size={17} /> : theme === 'system' ? <Monitor size={17} /> : <Moon size={17} />
+  const themeLabel = theme === 'light' ? 'Tema: claro' : theme === 'system' ? 'Tema: sistema' : 'Tema: oscuro'
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark'
     setTheme(next)
     updateProfile({ theme: next }).catch(() => {})
   }
 
-  const goToDashboard = () => {
-    if (pathname !== '/dashboard') router.push('/dashboard')
-  }
-
-  const handleNav = (view: View) => {
-    setCurrentView(view)
-    setSelectedNotebook(null)
-    setSearchQuery('')
-    goToDashboard()
-  }
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    setSearchQuery(value)
-    setCurrentView(value.trim() ? 'search' : 'home')
-    goToDashboard()
-  }
-
-  const handleNotebookClick = (notebook: Notebook) => {
-    setSelectedNotebook(notebook)
-    setCurrentView('notebooks')
-    setSearchQuery('')
-    goToDashboard()
-  }
-
-  const isNotebooksActive =
-    currentView === 'notebooks' || currentView === 'notebooks-view'
+  const onSettings = pathname?.startsWith('/dashboard/settings')
+  const isActive = (view: View) => !onSettings && currentView === view
 
   return (
     <>
-    <aside
-      className={`h-screen bg-panel border-r border-border flex flex-col shrink-0 transition-[width] duration-[var(--motion-slow)] ease-[var(--ease-in-out)] ${
-        collapsed ? 'w-14' : 'w-60'
-      }`}
-    >
-      {/* ── Workspace header ── */}
-      <div
-        ref={accountMenuRef}
-        className={`relative h-14 flex items-center border-b border-border shrink-0 ${
-          collapsed ? 'justify-center px-2' : 'px-3 justify-between gap-1'
-        }`}
+      <aside
+        className={cn(
+          'h-screen bg-panel border-r border-border flex flex-col shrink-0 transition-[width] duration-(--motion-slow) ease-(--ease-in-out)',
+          collapsed ? 'w-14' : 'w-60'
+        )}
       >
-        <button
-          type="button"
-          data-testid="account-menu-btn"
-          onClick={() => setAccountMenuOpen((o) => !o)}
-          title={collapsed ? accountName : undefined}
-          aria-haspopup="menu"
-          aria-expanded={accountMenuOpen}
-          className={`flex items-center rounded-lg transition cursor-pointer min-w-0 ${
-            collapsed ? 'justify-center p-1' : 'flex-1 gap-2.5 px-1.5 py-1.5 hover:bg-surface'
-          }`}
-        >
-          {profile?.avatar_url ? (
-            <img
-              src={`${profile.avatar_url}?t=${new Date(profile.updated_at).getTime()}`}
-              alt="Avatar"
-              className="w-8 h-8 rounded-full object-cover shrink-0"
-            />
-          ) : (
-            <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center shrink-0">
-              <span className="text-[11px] font-bold text-white">
-                {accountInitials}
-              </span>
-            </div>
-          )}
+        {/* ── Cabecera ── */}
+        <div className={cn('h-14 flex items-center shrink-0', collapsed ? 'justify-center px-2' : 'px-3 gap-1')}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                data-testid="account-menu-btn"
+                aria-label={collapsed ? accountName : undefined}
+                className={cn(
+                  'flex items-center rounded-control transition-colors cursor-pointer min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/40',
+                  collapsed ? 'justify-center p-1' : 'flex-1 gap-2.5 px-1.5 py-1.5 hover:bg-foreground/[0.04]'
+                )}
+              >
+                <span className="w-7 h-7 rounded-control bg-accent flex items-center justify-center shrink-0 text-[11px] font-bold text-white">
+                  {accountInitials}
+                </span>
+                {!collapsed && (
+                  <>
+                    <span className="text-sm font-semibold text-foreground flex-1 text-left truncate">{accountName}</span>
+                    <ChevronDown size={14} className="shrink-0 text-subtle" />
+                  </>
+                )}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" side={collapsed ? 'right' : 'bottom'} className="w-52">
+              {collapsed && (
+                <DropdownMenuItem onSelect={() => setCollapsed(false)}>
+                  <ChevronRight size={15} /> Expandir panel
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={() => router.push('/dashboard/settings')}>
+                <Settings size={15} /> Configuración
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setShowImportModal(true)}>
+                <Upload size={15} /> Importar notas
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           {!collapsed && (
-            <>
-              <span className="text-sm font-medium text-foreground flex-1 text-left truncate">
-                {accountName}
-              </span>
-              <ChevronDown
-                size={14}
-                className={`shrink-0 text-muted transition-transform duration-150 ${
-                  accountMenuOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </>
+            <button
+              type="button"
+              aria-label="Plegar panel"
+              title="Plegar panel"
+              onClick={() => setCollapsed(true)}
+              className="p-1.5 rounded-control text-subtle hover:text-foreground hover:bg-foreground/[0.04] transition-colors cursor-pointer shrink-0"
+            >
+              <ChevronLeft size={16} />
+            </button>
           )}
-        </button>
+        </div>
 
-        {!collapsed && (
+        {/* ── Buscar o ir a… (abre la paleta) ── */}
+        <div className={cn('shrink-0 pb-2', collapsed ? 'px-2' : 'px-3')}>
           <button
             type="button"
-            title="Colapsar sidebar"
-            onClick={() => setCollapsed(true)}
-            className="p-1.5 rounded-md text-muted hover:bg-surface hover:text-foreground transition cursor-pointer shrink-0"
-          >
-            <ChevronLeft size={16} />
-          </button>
-        )}
-
-        {accountMenuOpen && (
-          <div
-            role="menu"
-            className={`absolute z-50 rounded-xl border border-border bg-elevated shadow-lg py-1 ${
-              collapsed ? 'top-1 left-full ml-2 w-48' : 'top-full left-3 right-3 mt-1'
-            }`}
-          >
-            {collapsed && (
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => { setCollapsed(false); setAccountMenuOpen(false) }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-surface hover:text-foreground transition cursor-pointer"
-              >
-                <ChevronRight size={15} className="shrink-0" />
-                Expandir panel
-              </button>
+            data-testid="sidebar-search"
+            aria-label="Buscar o ir a… (Ctrl K)"
+            onClick={() => setCommandPaletteOpen(true)}
+            className={cn(
+              'w-full flex items-center rounded-control bg-surface border border-border text-subtle hover:text-muted transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent/40',
+              collapsed ? 'justify-center p-2' : 'gap-2 px-2.5 py-1.5'
             )}
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => { router.push('/dashboard/settings'); setAccountMenuOpen(false) }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-surface hover:text-foreground transition cursor-pointer"
-            >
-              <Settings size={15} className="shrink-0" />
-              Configuración
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => { setShowImportModal(true); setAccountMenuOpen(false) }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-surface hover:text-foreground transition cursor-pointer"
-            >
-              <Upload size={15} className="shrink-0" />
-              Importar notas
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* ── Search ── */}
-      {!collapsed ? (
-        <div className="px-3 py-2.5 border-b border-border shrink-0">
-          <div
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition ${
-              currentView === 'search'
-                ? 'bg-accent/10 ring-1 ring-accent/30'
-                : 'bg-surface border border-border'
-            }`}
           >
-            <Search size={13} className="text-muted shrink-0" />
-            <input
-              type="text"
-              data-testid="sidebar-search"
-              placeholder="Buscar notas..."
-              value={searchQuery}
-              onChange={handleSearchChange}
-              className="flex-1 bg-transparent text-sm text-foreground outline-none min-w-0"
-              style={{ color: 'var(--color-foreground)' }}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                title="Limpiar búsqueda"
-                onClick={() => {
-                  setSearchQuery('')
-                  setCurrentView('home')
-                }}
-                className="text-muted hover:text-foreground transition cursor-pointer"
-              >
-                <X size={12} />
-              </button>
+            <Search size={14} className="shrink-0" />
+            {!collapsed && (
+              <>
+                <span className="flex-1 text-left text-[13px]">Buscar o ir a…</span>
+                <kbd className="text-[10px] px-1.5 py-px rounded-item border border-border text-subtle font-sans">Ctrl K</kbd>
+              </>
             )}
-          </div>
-        </div>
-      ) : (
-        <div className="px-2 pt-2 pb-1 shrink-0">
-          <button
-            type="button"
-            title="Buscar"
-            onClick={() => setCollapsed(false)}
-            className={`w-full flex justify-center p-2 rounded-lg transition cursor-pointer ${
-              currentView === 'search'
-                ? 'bg-accent/15 text-accent'
-                : 'text-muted hover:bg-surface hover:text-foreground'
-            }`}
-          >
-            <Search size={18} />
           </button>
         </div>
-      )}
 
-      {/* ── Navigation ── */}
-      <nav className="flex-1 overflow-y-auto px-2 py-2 space-y-0.5 min-h-0">
-        <NavItem
-          icon={<Home size={18} />}
-          label="Inicio"
-          active={currentView === 'home'}
-          onClick={() => handleNav('home')}
-          collapsed={collapsed}
-        />
-        <NavItem
-          icon={<FileText size={18} />}
-          label="Notas"
-          active={currentView === 'all-notes'}
-          onClick={() => handleNav('all-notes')}
-          collapsed={collapsed}
-        />
-        <NavItem
-          icon={<Star size={18} />}
-          label="Favoritos"
-          active={currentView === 'favorites'}
-          onClick={() => handleNav('favorites')}
-          collapsed={collapsed}
-        />
-        <NavItem
-          icon={<SlidersHorizontal size={18} />}
-          label="Búsqueda avanzada"
-          active={currentView === 'advanced-search'}
-          onClick={() => handleNav('advanced-search')}
-          collapsed={collapsed}
-        />
-
-        <Separator />
-
-        {/* Libretas section */}
-        {!collapsed ? (
-          <div>
-            <div className="flex items-center justify-between px-3 py-1">
-              <button
-                type="button"
-                onClick={() => setNotebooksOpen(!notebooksOpen)}
-                className={`flex items-center gap-1 text-xs font-semibold uppercase tracking-wider transition cursor-pointer ${
-                  isNotebooksActive ? 'text-accent' : 'text-muted hover:text-foreground'
-                }`}
-              >
-                {notebooksOpen ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
-                Libretas
-              </button>
-              <button
-                type="button"
-                title="Nueva libreta"
-                data-testid="new-notebook-btn"
-                onClick={() => setShowInput(!showInput)}
-                className="p-0.5 text-muted hover:text-accent transition cursor-pointer rounded"
-              >
-                <Plus size={13} />
-              </button>
+        {/* ── Navegación ── */}
+        <LayoutGroup id="sidebar">
+          <nav className="flex-1 overflow-y-auto px-2 pb-2 min-h-0">
+            <div className="space-y-px">
+              {PRIMARY_NAV.map((item) => (
+                <SidebarNavItem
+                  key={item.view}
+                  icon={<item.icon size={17} />}
+                  label={item.label}
+                  active={isActive(item.view)}
+                  collapsed={collapsed}
+                  count={item.view === 'tasks' ? pendingCount : undefined}
+                  onClick={() => handleNav(item.view)}
+                />
+              ))}
             </div>
 
-            {showInput && (
-              <div className="flex gap-1 px-2 pb-1">
-                <input
-                  type="text"
-                  data-testid="notebook-name-input"
-                  placeholder="Nombre..."
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-                  autoFocus
-                  className="flex-1 px-2 py-1 text-xs bg-elevated border border-border rounded-md outline-none text-foreground"
-                  style={{ color: 'var(--color-foreground)' }}
+            {/* Libretas */}
+            {collapsed ? (
+              <div className="mt-3 space-y-px">
+                <SidebarNavItem
+                  icon={<BookOpen size={17} />}
+                  label="Libretas"
+                  active={!onSettings && (currentView === 'notebooks' || currentView === 'notebooks-view')}
+                  collapsed
+                  onClick={() => { setCollapsed(false); setNotebooksOpen(true) }}
                 />
-                <button
-                  type="button"
-                  data-testid="notebook-create-submit"
-                  onClick={handleCreate}
-                  disabled={creating}
-                  className="px-2 py-1 bg-accent text-white text-xs rounded-md hover:bg-accent-light disabled:opacity-50 cursor-pointer transition"
-                >
-                  {creating ? '…' : 'OK'}
-                </button>
               </div>
+            ) : (
+              <>
+                <GroupLabel>
+                  <span className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label={notebooksOpen ? 'Plegar libretas' : 'Desplegar libretas'}
+                      aria-expanded={notebooksOpen}
+                      onClick={() => setNotebooksOpen((v) => !v)}
+                      className="p-0.5 rounded-item hover:text-foreground cursor-pointer"
+                    >
+                      <ChevronRight size={11} className={cn('transition-transform duration-(--motion-base)', notebooksOpen && 'rotate-90')} />
+                    </button>
+                    <button type="button" onClick={() => handleNav('notebooks-view')} className="hover:text-foreground cursor-pointer uppercase tracking-[0.06em]">
+                      Libretas
+                    </button>
+                  </span>
+                  <button
+                    type="button"
+                    title="Nueva libreta"
+                    aria-label="Nueva libreta"
+                    data-testid="new-notebook-btn"
+                    onClick={() => { setShowInput((v) => !v); setNotebooksOpen(true) }}
+                    className="p-0.5 rounded-item hover:text-accent cursor-pointer"
+                  >
+                    <Plus size={13} />
+                  </button>
+                </GroupLabel>
+                <Collapse open={showInput}>
+                  <div className="flex gap-1 px-1 pb-1">
+                    <input
+                      type="text"
+                      data-testid="notebook-name-input"
+                      placeholder="Nombre de la libreta"
+                      aria-label="Nombre de la libreta"
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleCreate()
+                        if (e.key === 'Escape') { setShowInput(false); setNewName('') }
+                      }}
+                      autoFocus
+                      className="flex-1 min-w-0 px-2 py-1 text-sm bg-surface border border-border rounded-control outline-none text-foreground focus:border-accent/50"
+                    />
+                    <button
+                      type="button"
+                      data-testid="notebook-create-submit"
+                      onClick={handleCreate}
+                      disabled={creating}
+                      className="px-2.5 py-1 bg-accent text-white text-xs font-medium rounded-control hover:bg-accent-light disabled:opacity-50 cursor-pointer transition-colors"
+                    >
+                      Crear
+                    </button>
+                  </div>
+                </Collapse>
+                <Collapse open={notebooksOpen}>
+                  <div className="space-y-px">
+                    {notebooks.map((nb) => (
+                      <NotebookRow
+                        key={nb.id}
+                        notebook={nb}
+                        count={counts[nb.id] ?? 0}
+                        active={!onSettings && currentView === 'notebooks' && selectedNotebook?.id === nb.id}
+                        activeNoteId={selectedNote?.id ?? null}
+                        onOpen={() => openNotebook(nb.id)}
+                        onOpenNote={(note) => { openNotebook(nb.id); setSelectedNote(note) }}
+                        onRename={async (name) => { await updateNotebook(nb.id, name); renameNotebook(nb.id, name) }}
+                        onDelete={async () => { await deleteNotebook(nb.id); removeNotebook(nb.id) }}
+                      />
+                    ))}
+                    {notebooks.length === 0 && <p className="px-3 py-1 text-xs text-subtle">Sin libretas aún</p>}
+                  </div>
+                </Collapse>
+              </>
             )}
 
-            {notebooksOpen && (
-              <div className="space-y-0.5">
-                {notebooks.map((notebook) => (
-                  <DroppableNotebook
-                    key={notebook.id}
-                    notebook={notebook}
-                    isActive={
-                      currentView === 'notebooks' &&
-                      selectedNotebook?.id === notebook.id
-                    }
-                    onClick={() => handleNotebookClick(notebook)}
-                    onDelete={(e) => handleDelete(notebook.id, e)}
-                    onRename={async (id, newName) => {
-                      await updateNotebook(id, newName)
-                      renameNotebook(id, newName)
-                    }}
+            {/* Organizar */}
+            {collapsed ? (
+              <div className="mt-3 space-y-px">
+                {ORGANIZE_NAV.map((item) => (
+                  <SidebarNavItem
+                    key={item.view}
+                    icon={<item.icon size={17} />}
+                    label={item.label}
+                    active={isActive(item.view)}
+                    collapsed
+                    onClick={() => handleNav(item.view)}
                   />
                 ))}
-                {notebooks.length === 0 && (
-                  <p className="text-xs text-subtle px-3 py-1.5">Sin libretas aún</p>
-                )}
               </div>
+            ) : (
+              <>
+                <GroupLabel className="pr-2">
+                  <button
+                    type="button"
+                    aria-expanded={organizeOpen}
+                    onClick={toggleOrganize}
+                    className="flex items-center gap-1 hover:text-foreground cursor-pointer uppercase tracking-[0.06em]"
+                  >
+                    <ChevronRight size={11} className={cn('transition-transform duration-(--motion-base)', organizeOpen && 'rotate-90')} />
+                    Organizar
+                  </button>
+                </GroupLabel>
+                <Collapse open={organizeOpen}>
+                  <div className="space-y-px">
+                    {ORGANIZE_NAV.map((item) => (
+                      <SidebarNavItem
+                        key={item.view}
+                        icon={<item.icon size={17} />}
+                        label={item.label}
+                        active={isActive(item.view)}
+                        collapsed={false}
+                        onClick={() => handleNav(item.view)}
+                      />
+                    ))}
+                  </div>
+                </Collapse>
+              </>
             )}
-          </div>
-        ) : (
-          <NavItem
-            icon={<BookOpen size={18} />}
-            label="Libretas"
-            active={isNotebooksActive}
-            onClick={() => {
-              setCollapsed(false)
-              setNotebooksOpen(true)
-            }}
-            collapsed={collapsed}
-          />
-        )}
+          </nav>
+        </LayoutGroup>
 
-        <Separator />
+        {/* ── Pie: iconos ── */}
+        <div className={cn('shrink-0 border-t border-border p-2 flex gap-1', collapsed && 'flex-col')}>
+          <NotificationBell collapsed />
+          <FooterIcon label={themeLabel} onClick={toggleTheme}>{themeIcon}</FooterIcon>
+          <FooterIcon label="Configuración" onClick={() => router.push('/dashboard/settings')}>
+            <Settings size={17} className={onSettings ? 'text-accent' : undefined} />
+          </FooterIcon>
+        </div>
+      </aside>
 
-        <NavItem
-          icon={<Tag size={18} />}
-          label="Etiquetas"
-          active={currentView === 'tags-view'}
-          onClick={() => handleNav('tags-view')}
-          collapsed={collapsed}
-        />
-        <NavItem
-          icon={<Trash2 size={18} />}
-          label="Papelera"
-          active={currentView === 'trash'}
-          onClick={() => handleNav('trash')}
-          collapsed={collapsed}
-        />
-
-        <Separator />
-
-        <NavItem
-          icon={<CheckSquare size={18} />}
-          label="Tareas"
-          active={currentView === 'tasks'}
-          onClick={() => handleNav('tasks')}
-          collapsed={collapsed}
-          badge={pendingCount}
-        />
-
-        <NavItem
-          icon={<Calendar size={18} />}
-          label="Calendario"
-          active={currentView === 'calendar'}
-          onClick={() => handleNav('calendar')}
-          collapsed={collapsed}
-        />
-        <NavItem
-          icon={<Sparkles size={18} />}
-          label="Asistente IA"
-          active={currentView === 'ai-assistant'}
-          onClick={() => handleNav('ai-assistant')}
-          collapsed={collapsed}
-        />
-        <Separator />
-
-        {/* Sección "Más" colapsable (id:52) */}
-        {!collapsed ? (
-          <div>
-            <button
-              type="button"
-              onClick={() => setMoreOpen(!moreOpen)}
-              className="w-full flex items-center gap-1 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted hover:text-foreground transition cursor-pointer"
-            >
-              {moreOpen ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
-              Más
-            </button>
-            <div
-              className="space-y-0.5"
-              style={{ maxHeight: moreOpen ? 200 : 0, overflow: 'hidden', transition: 'max-height 0.2s ease' }}
-            >
-              <NavItem
-                icon={<Paperclip size={18} />}
-                label="Archivos"
-                active={currentView === 'files'}
-                onClick={() => handleNav('files')}
-                collapsed={collapsed}
-              />
-              <NavItem
-                icon={<LayoutTemplate size={18} />}
-                label="Plantillas"
-                active={currentView === 'templates'}
-                onClick={() => handleNav('templates')}
-                collapsed={collapsed}
-              />
-              <NavItem
-                icon={<Settings size={18} />}
-                label="Configuración"
-                active={pathname === '/dashboard/settings'}
-                onClick={() => router.push('/dashboard/settings')}
-                collapsed={collapsed}
-              />
-            </div>
-          </div>
-        ) : (
-          <>
-            <NavItem
-              icon={<Paperclip size={18} />}
-              label="Archivos"
-              active={currentView === 'files'}
-              onClick={() => handleNav('files')}
-              collapsed={collapsed}
-            />
-            <NavItem
-              icon={<LayoutTemplate size={18} />}
-              label="Plantillas"
-              active={currentView === 'templates'}
-              onClick={() => handleNav('templates')}
-              collapsed={collapsed}
-            />
-          </>
-        )}
-      </nav>
-
-      {/* ── Bottom actions ── */}
-      <div className="border-t border-border p-2 shrink-0 space-y-0.5">
-        <NotificationBell collapsed={collapsed} />
-
-        {/* Theme toggle */}
-        <button
-          type="button"
-          title={collapsed ? themeLabel : undefined}
-          onClick={toggleTheme}
-          className={`w-full flex items-center rounded-lg py-2 transition cursor-pointer text-muted hover:bg-surface hover:text-foreground ${
-            collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
-          }`}
-        >
-          {themeIcon}
-          {!collapsed && (
-            <span className="text-sm font-medium flex-1 text-left truncate">{themeLabel}</span>
-          )}
-        </button>
-
-      </div>
-    </aside>
-
-    {showImportModal && <ImportModal onClose={() => setShowImportModal(false)} />}
-  </>
+      {showImportModal && <ImportModal onClose={() => setShowImportModal(false)} />}
+    </>
   )
 }

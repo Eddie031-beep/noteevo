@@ -48,6 +48,7 @@ export default function CommandPalette() {
     setCommandPaletteOpen,
     setCurrentView,
     setTheme,
+    setSearchQuery,
   } = useUIStore()
   const { notebooks, selectedNotebook, setSelectedNotebook } = useNotebookStore()
   const { selectedNote, addNote, setSelectedNote } = useNoteStore()
@@ -249,7 +250,22 @@ export default function CommandPalette() {
       }),
     }))
 
-    return [...acciones, ...irA, ...libretas, ...notasItems]
+    // "Ver todos los resultados": sustituye a la búsqueda en vivo del panel (Phase 20)
+    const verTodos: CommandItem[] = query.trim()
+      ? [{
+          id: 'search-all',
+          icon: <Search size={15} />,
+          label: `Ver todos los resultados de «${query.trim()}»`,
+          section: 'notas' as SectionKey,
+          onExecute: withClose(() => {
+            setSearchQuery(query.trim())
+            setCurrentView('search')
+            router.push('/dashboard')
+          }),
+        }]
+      : []
+
+    return [...acciones, ...irA, ...libretas, ...notasItems, ...verTodos]
   }, [
     query,
     selectedNote,
@@ -259,6 +275,7 @@ export default function CommandPalette() {
     close,
     applyTheme,
     setCurrentView,
+    setSearchQuery,
     setSelectedNotebook,
     setSelectedNote,
     addNote,
