@@ -20,7 +20,9 @@ export default defineConfig({
         'lib/utils/tiptap.ts',
         'store/noteStore.ts',
         'store/taskStore.ts',
+        'lib/db/**',
       ],
+      exclude: ['lib/db/tauri-driver.ts', 'lib/db/files-tauri.ts'],
       thresholds: {
         lines: 70,
         functions: 70,
