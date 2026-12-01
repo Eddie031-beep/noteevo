@@ -1019,5 +1019,115 @@
     "needs_db": false,
     "files": ["app/globals.css", "components/editor/MermaidComponent.tsx", "components/editor/FormatDropdowns.tsx", "components/dashboard/DashboardStats.tsx", "supabase/functions/send-reminders/index.ts"],
     "notes": "Paleta elegida por el usuario desde una publicación de referencia. Vinos: #800021 #881144 #C41B58 #C24366 #FF69B4 #FFE4D8. Grises: #0B0B0B #1A1A1A #333333 #686868 #D9D9D9 #FFFFFF. Dark: fondo #0b0b0b, acento #c24366, accent-light #ff69b4. Light: fondo #f5f5f5 / panel #ffffff, acento #881144, accent-light #c41b58, code #800021 sobre #ffe4d8. Danger pasa a coral anaranjado (#ff7a45 dark / #d9480f light) para no confundirse con el acento rojo."
+  },
+  {
+    "id": 82,
+    "phase": 19,
+    "name": "db-driver-esquema",
+    "title": "SQLite local: driver (Tauri SQL / sql.js), esquema y migraciones versionadas",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/db/driver.ts", "lib/db/schema.ts", "lib/db/sqljs-driver.ts", "lib/db/tauri-driver.ts"],
+    "notes": "PRAGMA user_version; migraciones sin BEGIN/COMMIT e IF NOT EXISTS (pool del plugin SQL)."
+  },
+  {
+    "id": 83,
+    "phase": 19,
+    "name": "db-notas-tags",
+    "title": "Notas, libretas, tags y backlinks en SQLite (mismas firmas que lib/supabase)",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/db/notes.ts", "lib/db/notebooks.ts", "lib/db/tags.ts", "lib/db/note-links.ts"],
+    "notes": "content_text se recalcula en updateNote para la búsqueda."
+  },
+  {
+    "id": 84,
+    "phase": 19,
+    "name": "db-tareas-ajustes",
+    "title": "Tareas, versiones, plantillas, notificaciones y ajustes locales",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/db/tasks.ts", "lib/db/versions.ts", "lib/db/templates.ts", "lib/db/notifications.ts", "lib/db/settings.ts"],
+    "notes": "El perfil vive como JSON en settings.profile; horas de tarea como reloj literal."
+  },
+  {
+    "id": 85,
+    "phase": 19,
+    "name": "db-busqueda-stats",
+    "title": "Búsqueda local (LIKE con escape) y estadísticas del dashboard",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/db/search.ts", "lib/db/stats.ts"],
+    "notes": "Sin FTS5 (sql.js no lo garantiza). Insensible a mayúsculas solo en ASCII."
+  },
+  {
+    "id": 86,
+    "phase": 19,
+    "name": "archivos-locales",
+    "title": "Imágenes, portadas y adjuntos en $APPDATA/files",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/db/files.ts", "lib/db/files-browser.ts", "lib/db/files-tauri.ts", "lib/db/attachments.ts", "lib/db/storage.ts"],
+    "notes": "Protocolo nefile en Rust. Borrar nota/libreta borra los archivos de sus adjuntos."
+  },
+  {
+    "id": 87,
+    "phase": 19,
+    "name": "ia-importar-local",
+    "title": "IA e importación sin servidor (localFetch) con clave propia de Groq",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/local-api/", "lib/ai/groq.ts", "lib/ai/api-key.ts"],
+    "notes": "Prompts originales; sin límites diarios; errores 400/401/429/red en español."
+  },
+  {
+    "id": 88,
+    "phase": 19,
+    "name": "sin-supabase",
+    "title": "Retirar Supabase, login, Spaces y links públicos; export estático",
+    "status": "done",
+    "needs_db": false,
+    "files": ["next.config.ts", "components/sidebar/Sidebar.tsx", "app/(dashboard)/dashboard/settings/page.tsx"],
+    "notes": "E2E reescritos sin cuenta (base nueva por contexto). Ajustes: pestañas IA y Datos."
+  },
+  {
+    "id": 89,
+    "phase": 19,
+    "name": "contenedor-tauri",
+    "title": "App de escritorio con Tauri 2 (ventana, SQLite, archivos, clave IA, instancia única)",
+    "status": "done",
+    "needs_db": false,
+    "files": ["src-tauri/"],
+    "notes": "Verificado en app:dev: base en %APPDATA%\\com.noteevo.desktop, instancia única, clave en Credential Manager, IA vía plugin-http. Falta verificar a mano adjuntos/imágenes y exportar MD/PDF."
+  },
+  {
+    "id": 90,
+    "phase": 19,
+    "name": "recordatorios-bandeja",
+    "title": "Recordatorios nativos de Windows (7 días / 1 día) y bandeja del sistema",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/reminders/", "src-tauri/src/tray.rs"],
+    "notes": "Lógica con tests. Falta verificar a mano la notificación y el cerrar-a-bandeja."
+  },
+  {
+    "id": 91,
+    "phase": 19,
+    "name": "copia-seguridad",
+    "title": "Exportar y restaurar copia de seguridad (.zip)",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/backup/", "components/settings/BackupSettings.tsx"],
+    "notes": "Verificado en la app real: exportar, restaurar con respaldo automático y reinicio."
+  },
+  {
+    "id": 92,
+    "phase": 19,
+    "name": "instalador-docs",
+    "title": "Instalador NSIS local, icono y documentación",
+    "status": "done",
+    "needs_db": false,
+    "files": ["src-tauri/tauri.conf.json", "README.md", "CLAUDE.md"],
+    "notes": "Microsoft Store (MSIX con firma gratuita) y auto-actualización pospuestos hasta pulir la app."
   }
 ]

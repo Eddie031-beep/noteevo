@@ -7,8 +7,15 @@
 
 ## Identidad del proyecto
 
-NoteEvo es un clon de Evernote construido con Next.js 16 App Router.
+NoteEvo es un bloc de notas **de escritorio para Windows, local y sin cuentas**
+(Phase 19): Next.js 16 en export estático empaquetado con Tauri 2, datos en SQLite
+en el equipo del usuario. Objetivo de producto: un bloc tranquilo, minimalista y
+con animaciones cuidadas.
 Repo: `Eddie031-beep/noteevo`
+
+> **Desde Phase 19 ya NO hay Supabase, login, servidor ni rutas `/api`.** Las
+> secciones de este archivo que hablan de Supabase, RLS, RPCs, Spaces, links
+> públicos o `ai_usage` son **históricas** (fases 1–18). Ver "Phase 19" abajo.
 
 ---
 
@@ -19,9 +26,10 @@ Repo: `Eddie031-beep/noteevo`
 | Next.js | 16.2.6 | App Router, Turbopack en dev |
 | React | 19.2.4 | |
 | TypeScript | ^5 | Strict mode activo |
-| Supabase | ^2.105.4 | Auth + DB + Storage + RPC |
+| Tauri | 2.x | Contenedor de escritorio (Rust, WebView2). Plugins: sql, fs, http, dialog, notification, process, single-instance |
+| SQLite | — | Plugin SQL de Tauri en la app; sql.js (WASM) en navegador/tests |
 | TipTap | ^3.23.6 | Editor rich-text, contenido en JSON |
-| Groq SDK | ^1.2.0 | LLM — llama-3.3-70b-versatile, server-side only |
+| Groq SDK | ^1.2.0 | LLM — llama-3.3-70b-versatile, opcional con la clave del usuario (Credential Manager) |
 | Zustand | ^5.0.13 | Estado global del cliente |
 | Tailwind CSS | v4 | Config via `@import "tailwindcss"` en globals.css |
 | Lucide React | ^1.14.0 | Iconos |
@@ -30,6 +38,35 @@ Repo: `Eddie031-beep/noteevo`
 | @dnd-kit/core | ^6.3.1 | Drag & drop de notas |
 
 ---
+
+## Phase 19 — App de escritorio local (ids 82–92)
+
+Migración completa a escritorio local, sin cuentas. Spec y plan (locales, no
+commiteados): `docs/superpowers/specs/2026-11-30-noteevo-escritorio-local-design.md`
+y `docs/superpowers/plans/2026-11-30-noteevo-escritorio-local.md`.
+
+- **Datos:** `lib/db/` reemplaza a `lib/supabase/` con los MISMOS nombres de funciones.
+  `getDb()` elige driver (Tauri SQL en la app / sql.js+IndexedDB en navegador).
+  Esquema y migraciones versionadas en `lib/db/schema.ts` (`PRAGMA user_version`;
+  NUNCA editar una migración publicada, añadir otra). `user_id` se conserva como
+  `'local'` para no tocar los tipos.
+- **Archivos:** `lib/db/files*.ts` — `$APPDATA/files/<images|covers|attachments>`,
+  servidos por el protocolo Rust `nefile` (`http://nefile.localhost/<ruta>`).
+- **IA e importar:** `lib/local-api/` — handlers `(Request) => Response` con los
+  prompts originales; los componentes usan `localFetch('/api/...')`. Clave de Groq
+  vía `lib/ai/api-key.ts` (Credential Manager en Tauri, localStorage en navegador).
+  Sin límites diarios.
+- **Recordatorios:** `lib/reminders/` — 7 días y 1 día antes, notificación nativa
+  de Windows + campana in-app. Cerrar la ventana la deja en la bandeja.
+- **Copia de seguridad:** `lib/backup/` — zip con manifest + `VACUUM INTO` +
+  `files/`; restaurar valida versión, respalda lo actual en `backups/` y reinicia.
+- **Retirado:** login/registro, middleware, Spaces, compartidos, link público
+  `/n/[slug]`, `ai_usage`, Edge Function de recordatorios, paquetes `@supabase/*`.
+- **Datos del usuario:** `%APPDATA%\com.noteevo.desktop\` (`noteevo.db` en WAL + `files\`).
+- **Distribución:** instalador NSIS local (`npm run app:build`). Microsoft Store
+  (MSIX, firma gratuita) y auto-actualización quedan para cuando la app esté pulida.
+- **Desarrollo en Windows:** Smart App Control debe estar desactivado (bloquea los
+  build scripts de Rust sin firma).
 
 ## Estado actual del proyecto — Phases 1–15 COMPLETAS ✅ (roadmap 100%)
 
@@ -225,7 +262,11 @@ restaurar el botón "Edit" y la rama de promoción en `handleAccessChange`.
 
 ---
 
-## Schema de DB completo (Supabase: blhbvurcconebtelbnlw)
+## Schema de DB completo — HISTÓRICO (Supabase, fases 1–18)
+
+> El esquema vigente es SQLite en `lib/db/schema.ts` (mismas tablas sin RLS ni
+> Spaces/shared_notes/ai_usage/user_profiles; perfil en `settings`, más
+> `notes.content_text` y `blobs` para el modo navegador).
 
 ### Tablas existentes (phases 1–15)
 
@@ -399,15 +440,10 @@ types/index.ts
 
 ---
 
-## Variables de entorno requeridas
+## Variables de entorno
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=       # solo server
-GROQ_API_KEY=                    # solo server (llama-3.3-70b-versatile)
-RESEND_API_KEY=                  # Phase 13
-```
+Ninguna desde Phase 19. La clave de Groq la pone cada usuario en Ajustes → IA.
+NUNCA meter claves del autor en el código ni en el instalador.
 
 ---
 
@@ -415,8 +451,16 @@ RESEND_API_KEY=                  # Phase 13
 
 | Decisión | Razón |
 |---|---|
+| App de escritorio local con Tauri + SQLite, sin cuentas (Phase 19) | Supabase gratis solo admite 2 proyectos; el producto es un bloc personal liviano. Reusa 100% de la UI (Flutter obligaría a reescribir todo) |
+| `lib/db/` con las mismas firmas que `lib/supabase/` (Phase 19) | Migración sin tocar componentes; queries SIEMPRE en `lib/db/` y parametrizadas (`?`) |
+| Búsqueda con `LIKE` sobre `title` + `content_text` (Phase 19) | sql.js no garantiza FTS5; volumen personal. Insensible a mayúsculas solo en ASCII |
+| Migraciones sin BEGIN/COMMIT, todo `IF NOT EXISTS` (Phase 19) | El plugin SQL de Tauri usa pool de conexiones |
+| Protocolo `nefile` para archivos locales (Phase 19) | URL estable que sobrevive a restaurar en otro equipo; rechaza `..` |
+| IA con clave propia en Credential Manager (crate keyring) (Phase 19) | Ninguna clave del autor en el instalador |
+| Versiones npm de plugins Tauri alineadas al minor del crate (Phase 19) | `tauri build` falla si no coinciden (`plugin-sql ~2.6`, `plugin-http ~2.9`) |
+| Identificador `com.noteevo.desktop` (Phase 19) | Tauri desaconseja identificadores que terminan en `.app` |
 | Groq `llama-3.3-70b-versatile` | Gratis, rápido; migrado desde Anthropic |
-| `GROQ_API_KEY` solo server | Seguridad |
+| `GROQ_API_KEY` solo server | HISTÓRICO — ver "IA con clave propia" |
 | Streaming via `ReadableStream` nativo | Compatible con Next.js App Router |
 | Rate limit via tabla `ai_usage` | Sin deps externas |
 | Tailwind v4 config en globals.css | No existe tailwind.config.ts |
@@ -473,8 +517,10 @@ app/(dashboard)/
 ## Comandos
 
 ```bash
-npm run dev          # desarrollo con Turbopack
-npm run build        # build de producción (TypeScript check)
+npm run dev          # navegador (sql.js + IndexedDB, solo desarrollo)
+npm run app:dev      # app de escritorio Tauri con recarga en vivo
+npm run app:build    # instalador NSIS (src-tauri/target/release/bundle/nsis/)
+npm run build        # export estático a out/ (TypeScript check)
 npm run lint         # ESLint
 npm run test         # Vitest
 npm run test:e2e     # Playwright
@@ -486,14 +532,14 @@ npm run test:e2e     # Playwright
 
 1. Sin `any` sin justificación documentada
 2. Sin `console.log()` de debug
-3. RLS activo en todas las tablas
-4. `lib/supabase/client.ts` en componentes cliente, `server.ts` en Route Handlers
+3. SQL siempre parametrizado (`?`); nunca interpolar texto del usuario
+4. Sin rutas `/api` ni código de servidor: todo corre en el cliente/Tauri (export estático)
 5. Mensajes de error siempre en español
 6. `npm run build` verde antes de marcar cualquier feature como done
-7. Queries a Supabase siempre en `lib/supabase/`
-8. `GROQ_API_KEY` y `SUPABASE_SERVICE_ROLE_KEY` solo en server
+7. Queries siempre en `lib/db/`
+8. Ninguna clave del autor en el código ni en el instalador
 9. Columna `is_trashed`, no `is_deleted`
-10. Para la página pública `/n/[slug]`: excluir del middleware de auth
+10. Cambios de esquema = nueva migración al final de `MIGRATIONS` (nunca editar una publicada)
 11. Sin `overflow-hidden` en contenedores de dropdowns que tienen submenús
 12. Editor siempre con `max-w-3xl` centrado — no volver a full-width
-13. Verificar propiedad de FKs que llegan del cliente (`notebook_id`, `note_id`, etc.): RLS sobre `user_id` no impide referenciar recursos ajenos. Comprobar pertenencia explícitamente antes de insertar/actualizar
+13. Verificar que las FKs que llegan de la UI existan antes de insertar (p. ej. la libreta destino al importar)
