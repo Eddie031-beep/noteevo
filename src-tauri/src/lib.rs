@@ -1,5 +1,6 @@
 mod files;
 mod secrets;
+mod tray;
 
 use tauri::Manager;
 
@@ -30,6 +31,7 @@ pub fn run() {
             secrets::secret_delete,
         ])
         .setup(|app| {
+            tray::setup(app)?;
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()
