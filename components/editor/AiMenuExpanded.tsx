@@ -22,6 +22,7 @@ import {
   Maximize2,
 } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
+import { localFetch } from '@/lib/local-api'
 
 // ── Types ─────────────────────────────────────────────────────────────────
 interface SubItem {
@@ -265,7 +266,7 @@ export default function AiMenuExpanded({
             ? JSON.stringify({ text: selectedText })
             : JSON.stringify({ text: selectedText, action })
 
-        const res = await fetch(endpoint, {
+        const res = await localFetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body,

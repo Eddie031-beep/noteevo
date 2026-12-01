@@ -5,6 +5,7 @@ import { Sparkles, Send, Loader2, FileText, Layers, Ban, User, Bot } from 'lucid
 import { useNoteStore } from '@/store/noteStore'
 import { getAllNotesWithNotebook } from '@/lib/supabase/notes'
 import { extractTextPreview } from '@/lib/utils/tiptap'
+import { localFetch } from '@/lib/local-api'
 
 type ContextMode = 'none' | 'active' | 'all'
 
@@ -77,7 +78,7 @@ export default function AiAssistantView() {
     setIsStreaming(true)
 
     try {
-      const res = await fetch('/api/ai/assistant', {
+      const res = await localFetch('/api/ai/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ context: buildContext(), messages: history }),

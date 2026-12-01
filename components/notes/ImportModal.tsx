@@ -5,6 +5,7 @@ import { X, Upload, BookOpen, Search, Check, Loader2, FileText, AlertCircle, Che
 import { useNotebookStore } from '@/store/notebookStore'
 import { useNoteStore } from '@/store/noteStore'
 import type { Note } from '@/types'
+import { localFetch } from '@/lib/local-api'
 
 interface ImportModalProps {
   onClose: () => void
@@ -61,7 +62,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
     files.forEach((f) => fd.append('files', f))
 
     try {
-      const res = await fetch('/api/import', { method: 'POST', body: fd })
+      const res = await localFetch('/api/import', { method: 'POST', body: fd })
       if (!res.ok) { setState('error'); return }
       const json = await res.json() as { imported: number; notes: Note[]; failed: string[] }
       json.notes.forEach((n) => addNote(n))

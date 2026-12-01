@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { X, Sparkles, Send, Loader2, MessageSquare } from 'lucide-react'
+import { localFetch } from '@/lib/local-api'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -41,7 +42,7 @@ export default function AiChatPanel({ noteContent, onClose }: AiChatPanelProps) 
     setError(null)
 
     try {
-      const res = await fetch('/api/ai/chat', {
+      const res = await localFetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Sparkles, Check, X, Loader2, Tag } from 'lucide-react'
 import { createTag, addTagToNote, getTagsByNote } from '@/lib/supabase/tags'
 import { useTagStore } from '@/store/tagStore'
+import { localFetch } from '@/lib/local-api'
 
 interface AiSmartTagsProps {
   noteId: string
@@ -50,7 +51,7 @@ export default function AiSmartTags({
     setSuggestions([])
 
     try {
-      const res = await fetch('/api/ai/suggest-tags', {
+      const res = await localFetch('/api/ai/suggest-tags', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: noteContent }),

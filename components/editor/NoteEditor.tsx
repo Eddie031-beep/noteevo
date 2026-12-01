@@ -50,6 +50,7 @@ import { NoteLinkExtension } from '@/lib/editor/notelink-extension'
 import BacklinksPanel from './BacklinksPanel'
 import NoteLinkMenu from './NoteLinkMenu'
 import type { NoteVersion } from '@/types'
+import { localFetch } from '@/lib/local-api'
 
 function collectNoteLinkIds(json: Record<string, unknown>): string[] {
   const ids: string[] = []
@@ -283,7 +284,7 @@ export default function NoteEditor() {
     setSummary(null)
     setSummaryError(null)
     try {
-      const res = await fetch('/api/ai/summarize', {
+      const res = await localFetch('/api/ai/summarize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: text }),

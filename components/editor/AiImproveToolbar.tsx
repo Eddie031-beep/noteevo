@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { Sparkles, Check, X, Loader2 } from 'lucide-react'
+import { localFetch } from '@/lib/local-api'
 
 interface AiImproveToolbarProps {
   position: { top: number; left: number }
@@ -27,7 +28,7 @@ export default function AiImproveToolbar({
     setError(null)
 
     try {
-      const res = await fetch('/api/ai/improve', {
+      const res = await localFetch('/api/ai/improve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: selectedText }),
