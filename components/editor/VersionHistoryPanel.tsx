@@ -100,7 +100,7 @@ export default function VersionHistoryPanel({
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="w-full flex items-center justify-center gap-2 py-2 bg-accent text-white text-xs font-medium rounded-lg hover:bg-accent-light disabled:opacity-50 transition cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-2 bg-accent text-white text-xs font-medium rounded-control hover:bg-accent-light disabled:opacity-50 transition cursor-pointer"
         >
           {saving ? (
             <Loader2 size={12} className="animate-spin" />
@@ -155,7 +155,7 @@ export default function VersionHistoryPanel({
                   title="Eliminar versión"
                   onClick={(e) => { e.stopPropagation(); handleDelete(v) }}
                   disabled={deletingId === v.id}
-                  className="opacity-0 group-hover:opacity-100 p-1.5 text-muted hover:text-danger rounded-lg hover:bg-surface transition cursor-pointer shrink-0"
+                  className="opacity-0 group-hover:opacity-100 p-1.5 text-muted hover:text-danger rounded-control hover:bg-surface transition cursor-pointer shrink-0"
                 >
                   {deletingId === v.id ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -182,7 +182,7 @@ export default function VersionHistoryPanel({
               <button
                 type="button"
                 onClick={handleRestore}
-                className="mt-3 w-full flex items-center justify-center gap-2 py-2 bg-surface border border-border text-foreground text-xs font-medium rounded-lg hover:border-accent/40 hover:bg-elevated transition cursor-pointer"
+                className="mt-3 w-full flex items-center justify-center gap-2 py-2 bg-surface border border-border text-foreground text-xs font-medium rounded-control hover:border-accent/40 hover:bg-elevated transition cursor-pointer"
               >
                 <RotateCcw size={12} />
                 Restaurar esta versión

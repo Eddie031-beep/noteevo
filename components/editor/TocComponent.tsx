@@ -39,7 +39,7 @@ export default function TocComponent({ editor, deleteNode, selected }: NodeViewP
   return (
     <NodeViewWrapper>
       <div
-        className={`my-4 rounded-xl border border-border bg-panel overflow-hidden ${
+        className={`my-4 rounded-card border border-border bg-surface overflow-hidden ${
           selected ? 'ring-1 ring-accent/30' : ''
         }`}
       >

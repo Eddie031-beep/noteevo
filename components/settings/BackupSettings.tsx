@@ -27,7 +27,7 @@ export default function BackupSettings() {
   }
 
   return (
-    <div className="p-4 bg-surface rounded-xl border border-border">
+    <div className="p-4 bg-surface rounded-card border border-border">
       <p className="text-sm font-medium text-foreground flex items-center gap-2">
         <HardDrive size={15} className="text-accent" />
         Copia de seguridad
@@ -41,7 +41,7 @@ export default function BackupSettings() {
           type="button"
           onClick={() => run('export')}
           disabled={busy !== null}
-          className="flex items-center gap-2 px-4 py-2.5 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light disabled:opacity-60 transition cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2.5 bg-accent text-white rounded-control text-sm font-medium hover:bg-accent-light disabled:opacity-60 transition cursor-pointer"
         >
           {busy === 'export' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
           Exportar copia
@@ -50,7 +50,7 @@ export default function BackupSettings() {
           type="button"
           onClick={() => run('restore')}
           disabled={busy !== null}
-          className="flex items-center gap-2 px-4 py-2.5 border border-border rounded-lg text-sm text-muted hover:text-foreground transition cursor-pointer disabled:opacity-60"
+          className="flex items-center gap-2 px-4 py-2.5 border border-border rounded-control text-sm text-muted hover:text-foreground transition cursor-pointer disabled:opacity-60"
         >
           {busy === 'restore' ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
           Restaurar copia

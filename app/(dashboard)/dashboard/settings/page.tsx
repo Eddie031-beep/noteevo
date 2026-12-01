@@ -55,7 +55,7 @@ function SaveButton({
       type="button"
       onClick={onClick}
       disabled={saving}
-      className="flex items-center gap-2 px-5 py-2.5 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light disabled:opacity-60 transition cursor-pointer"
+      className="flex items-center gap-2 px-5 py-2.5 bg-accent text-white rounded-control text-sm font-medium hover:bg-accent-light disabled:opacity-60 transition cursor-pointer"
     >
       {saving && <Loader2 size={14} className="animate-spin" />}
       {!saving && saved && <Check size={14} />}
@@ -191,7 +191,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="p-1.5 text-muted hover:text-foreground hover:bg-surface rounded-lg transition cursor-pointer"
+            className="p-1.5 text-muted hover:text-foreground hover:bg-surface rounded-control transition cursor-pointer"
           >
             <ArrowLeft size={18} />
           </button>
@@ -202,13 +202,13 @@ export default function SettingsPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 p-1 bg-surface rounded-xl mb-8">
+        <div className="flex gap-1 p-1 bg-surface rounded-card mb-8">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-sm font-medium transition cursor-pointer ${
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-control text-sm font-medium transition cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-elevated text-foreground shadow-sm'
                   : 'text-muted hover:text-foreground'
@@ -227,7 +227,7 @@ export default function SettingsPage() {
         ) : (
           <>
             {error && (
-              <div className="mb-5 px-4 py-3 bg-danger/10 border border-danger/20 rounded-lg text-sm text-danger">
+              <div className="mb-5 px-4 py-3 bg-danger/10 border border-danger/20 rounded-control text-sm text-danger">
                 {error}
               </div>
             )}
@@ -245,7 +245,7 @@ export default function SettingsPage() {
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Tu nombre"
                     maxLength={60}
-                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition"
+                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-control text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition"
                     style={{ color: 'var(--color-foreground)' }}
                   />
                 </div>
@@ -259,7 +259,7 @@ export default function SettingsPage() {
                     placeholder="Cuéntanos algo sobre ti..."
                     maxLength={200}
                     rows={3}
-                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition resize-none"
+                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-control text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition resize-none"
                     style={{ color: 'var(--color-foreground)' }}
                   />
                   <p className="text-xs text-subtle mt-1 text-right">{bio.length}/200</p>
@@ -287,7 +287,7 @@ export default function SettingsPage() {
                         key={value}
                         type="button"
                         onClick={() => setTheme(value)}
-                        className={`py-3 px-4 rounded-lg border text-sm font-medium transition cursor-pointer ${
+                        className={`py-3 px-4 rounded-control border text-sm font-medium transition cursor-pointer ${
                           theme === value
                             ? 'border-accent bg-accent/10 text-accent'
                             : 'border-border bg-surface text-muted hover:text-foreground'
@@ -305,7 +305,7 @@ export default function SettingsPage() {
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition cursor-pointer"
+                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-control text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition cursor-pointer"
                     style={{ color: 'var(--color-foreground)', backgroundColor: 'var(--color-surface)' }}
                   >
                     {LANGUAGES.map((l) => (
@@ -324,7 +324,7 @@ export default function SettingsPage() {
                   <select
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition cursor-pointer"
+                    className="w-full px-3 py-2.5 bg-surface border border-border rounded-control text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition cursor-pointer"
                     style={{ color: 'var(--color-foreground)', backgroundColor: 'var(--color-surface)' }}
                   >
                     {TIMEZONES.map((tz) => (
@@ -352,7 +352,7 @@ export default function SettingsPage() {
                           type="button"
                           onClick={() => handleEditorFont(f.key)}
                           style={{ fontFamily: f.stack }}
-                          className={`py-2.5 px-3 rounded-lg border text-sm transition cursor-pointer truncate ${
+                          className={`py-2.5 px-3 rounded-control border text-sm transition cursor-pointer truncate ${
                             editorFontFamily === f.key
                               ? 'border-accent bg-accent/10 text-accent'
                               : 'border-border bg-surface text-muted hover:text-foreground'
@@ -373,7 +373,7 @@ export default function SettingsPage() {
                         aria-label="Reducir tamaño"
                         onClick={() => handleEditorSize(editorFontSize - 1)}
                         disabled={editorFontSize <= MIN_EDITOR_FONT_SIZE}
-                        className="w-9 h-9 flex items-center justify-center rounded-lg border border-border bg-surface text-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                        className="w-9 h-9 flex items-center justify-center rounded-control border border-border bg-surface text-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                       >
                         <Minus size={15} />
                       </button>
@@ -385,7 +385,7 @@ export default function SettingsPage() {
                         aria-label="Aumentar tamaño"
                         onClick={() => handleEditorSize(editorFontSize + 1)}
                         disabled={editorFontSize >= MAX_EDITOR_FONT_SIZE}
-                        className="w-9 h-9 flex items-center justify-center rounded-lg border border-border bg-surface text-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                        className="w-9 h-9 flex items-center justify-center rounded-control border border-border bg-surface text-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                       >
                         <Plus size={15} />
                       </button>
@@ -407,7 +407,7 @@ export default function SettingsPage() {
                           key={opt.value}
                           type="button"
                           onClick={() => handleEditorLineHeight(opt.value)}
-                          className={`py-2.5 px-3 rounded-lg border text-sm font-medium transition cursor-pointer ${
+                          className={`py-2.5 px-3 rounded-control border text-sm font-medium transition cursor-pointer ${
                             editorLineHeight === opt.value
                               ? 'border-accent bg-accent/10 text-accent'
                               : 'border-border bg-surface text-muted hover:text-foreground'

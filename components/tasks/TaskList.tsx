@@ -207,7 +207,7 @@ export default function TaskList() {
             type="button"
             title="Filtros"
             onClick={() => setShowFilters(!showFilters)}
-            className={`p-1.5 rounded-lg transition cursor-pointer ${
+            className={`p-1.5 rounded-control transition cursor-pointer ${
               showFilters || hasActiveFilters
                 ? 'bg-accent/15 text-accent'
                 : 'text-muted hover:bg-surface hover:text-foreground'
@@ -219,7 +219,7 @@ export default function TaskList() {
             type="button"
             data-testid="new-task-btn"
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs font-medium rounded-lg hover:bg-accent-light transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs font-medium rounded-control hover:bg-accent-light transition cursor-pointer"
           >
             <Plus size={14} />
             Nueva tarea
@@ -257,7 +257,7 @@ export default function TaskList() {
                   key={f}
                   type="button"
                   onClick={() => setStatusFilter(f)}
-                  className={`px-2.5 py-1 text-xs rounded-md transition cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs rounded-item transition cursor-pointer ${
                     statusFilter === f
                       ? 'bg-accent/15 text-accent font-medium'
                       : 'text-muted hover:bg-surface hover:text-foreground'
@@ -276,7 +276,7 @@ export default function TaskList() {
                   key={f}
                   type="button"
                   onClick={() => setPriorityFilter(f)}
-                  className={`px-2.5 py-1 text-xs rounded-md transition cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs rounded-item transition cursor-pointer ${
                     priorityFilter === f
                       ? 'bg-accent/15 text-accent font-medium'
                       : 'text-muted hover:bg-surface hover:text-foreground'
@@ -295,7 +295,7 @@ export default function TaskList() {
                   key={f}
                   type="button"
                   onClick={() => setDateFilter(f)}
-                  className={`px-2.5 py-1 text-xs rounded-md transition cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs rounded-item transition cursor-pointer ${
                     dateFilter === f
                       ? 'bg-accent/15 text-accent font-medium'
                       : 'text-muted hover:bg-surface hover:text-foreground'
@@ -450,7 +450,7 @@ function TaskItem({
 
   return (
     <div
-      className={`group bg-panel border rounded-xl px-4 py-3 transition hover:border-accent/30 ${
+      className={`group bg-surface border rounded-card px-4 py-3 transition hover:border-accent/30 ${
         task.is_completed ? 'border-border opacity-60' : 'border-border'
       }`}
     >
@@ -466,7 +466,7 @@ function TaskItem({
           type="button"
           title={task.is_completed ? 'Marcar pendiente' : 'Completar'}
           onClick={onToggle}
-          className={`mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-90 ${
+          className={`mt-0.5 w-6 h-6 rounded-control border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-90 ${
             task.is_completed
               ? 'border-accent bg-accent'
               : 'border-border hover:border-accent'

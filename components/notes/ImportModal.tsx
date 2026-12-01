@@ -90,7 +90,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
             type="button"
             title="Cerrar"
             onClick={onClose}
-            className="p-1.5 text-muted hover:text-foreground transition rounded-lg hover:bg-surface cursor-pointer"
+            className="p-1.5 text-muted hover:text-foreground transition rounded-control hover:bg-surface cursor-pointer"
           >
             <X size={15} />
           </button>
@@ -114,7 +114,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
                 )}
               </div>
               {failed.length > 0 && (
-                <div className="w-full text-left bg-danger/5 border border-danger/20 rounded-xl p-3">
+                <div className="w-full text-left bg-danger/5 border border-danger/20 rounded-card p-3">
                   <p className="text-xs font-medium text-danger mb-1.5">Con errores:</p>
                   <ul className="space-y-0.5">
                     {failed.map((f) => (
@@ -129,7 +129,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-light transition cursor-pointer font-medium"
+                className="px-5 py-2 bg-accent text-white text-sm rounded-control hover:bg-accent-light transition cursor-pointer font-medium"
               >
                 Listo
               </button>
@@ -146,7 +146,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
               <button
                 type="button"
                 onClick={() => setState('idle')}
-                className="px-5 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-light transition cursor-pointer font-medium"
+                className="px-5 py-2 bg-accent text-white text-sm rounded-control hover:bg-accent-light transition cursor-pointer font-medium"
               >
                 Reintentar
               </button>
@@ -165,7 +165,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
                   onDragOver={onDragOver}
                   onDragLeave={onDragLeave}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-xl p-6 flex flex-col items-center gap-2 cursor-pointer transition ${
+                  className={`border-2 border-dashed rounded-card p-6 flex flex-col items-center gap-2 cursor-pointer transition ${
                     isDragging
                       ? 'border-accent bg-accent/5'
                       : 'border-border hover:border-accent/50 hover:bg-surface'
@@ -194,7 +194,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
                     {files.length} archivo{files.length !== 1 ? 's' : ''} seleccionado{files.length !== 1 ? 's' : ''}
                   </p>
                   {files.map((f) => (
-                    <div key={f.name} className="flex items-center gap-2.5 px-3 py-2 bg-surface border border-border rounded-lg">
+                    <div key={f.name} className="flex items-center gap-2.5 px-3 py-2 bg-surface border border-border rounded-control">
                       <FileText size={13} className="text-accent shrink-0" />
                       <span className="text-sm text-foreground flex-1 truncate">{f.name}</span>
                       <span className="text-xs text-muted shrink-0">{(f.size / 1024).toFixed(0)} KB</span>
@@ -213,7 +213,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
               {/* Notebook picker */}
               <div>
                 <p className="text-xs font-medium text-muted mb-2">Libreta destino</p>
-                <div className="flex items-center gap-2 px-3 py-2 bg-surface rounded-lg border border-border focus-within:border-accent/50 transition mb-2">
+                <div className="flex items-center gap-2 px-3 py-2 bg-surface rounded-control border border-border focus-within:border-accent/50 transition mb-2">
                   <Search size={12} className="text-muted shrink-0" />
                   <input
                     type="text"
@@ -224,7 +224,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
                     style={{ color: 'var(--color-foreground)' }}
                   />
                 </div>
-                <div className="max-h-44 overflow-y-auto rounded-xl border border-border">
+                <div className="max-h-44 overflow-y-auto rounded-card border border-border">
                   {filteredNotebooks.length === 0 ? (
                     <p className="text-xs text-muted text-center py-4">Sin resultados</p>
                   ) : (
@@ -239,7 +239,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
                             isSelected ? 'bg-accent/10' : 'hover:bg-surface'
                           }`}
                         >
-                          <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${isSelected ? 'bg-accent/20' : 'bg-elevated'}`}>
+                          <div className={`w-6 h-6 rounded-item flex items-center justify-center shrink-0 ${isSelected ? 'bg-accent/20' : 'bg-elevated'}`}>
                             <BookOpen size={12} className={isSelected ? 'text-accent' : 'text-muted'} />
                           </div>
                           <span className={`text-sm flex-1 truncate ${isSelected ? 'text-accent font-medium' : 'text-foreground'}`}>
@@ -266,7 +266,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-sm text-muted hover:text-foreground transition cursor-pointer rounded-lg hover:bg-surface"
+                className="px-4 py-2 text-sm text-muted hover:text-foreground transition cursor-pointer rounded-control hover:bg-surface"
               >
                 Cancelar
               </button>
@@ -274,7 +274,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
                 type="button"
                 onClick={handleImport}
                 disabled={!canImport}
-                className="flex items-center gap-2 px-4 py-2 text-sm bg-accent text-white rounded-lg hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-medium"
+                className="flex items-center gap-2 px-4 py-2 text-sm bg-accent text-white rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-medium"
               >
                 {isImporting && <Loader2 size={13} className="animate-spin" />}
                 {isImporting ? 'Importando...' : 'Importar'}

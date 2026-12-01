@@ -319,7 +319,7 @@ export default function NoteEditor() {
   if (!selectedNote) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-4 bg-background">
-        <div className="w-16 h-16 bg-panel border border-border rounded-2xl flex items-center justify-center">
+        <div className="w-16 h-16 bg-surface border border-border rounded-card flex items-center justify-center">
           <FileCode size={28} className="text-subtle" />
         </div>
         <div className="text-center">

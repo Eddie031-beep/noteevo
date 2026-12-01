@@ -90,7 +90,7 @@ function DashboardInner({ children }: { children: React.ReactNode }) {
 
       <DragOverlay>
         {activeDragTitle ? (
-          <div className="px-3 py-2 bg-panel border border-accent/40 rounded-lg shadow-xl text-sm text-foreground font-medium max-w-[240px] truncate opacity-90">
+          <div className="px-3 py-2 bg-panel border border-accent/40 rounded-control shadow-xl text-sm text-foreground font-medium max-w-[240px] truncate opacity-90">
             {activeDragTitle}
           </div>
         ) : null}

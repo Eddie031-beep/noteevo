@@ -14,7 +14,7 @@ export default function ToggleComponent({
 
   return (
     <NodeViewWrapper>
-      <div className={`my-2 rounded-lg transition ${selected ? 'ring-1 ring-accent/30' : ''}`}>
+      <div className={`my-2 rounded-control transition ${selected ? 'ring-1 ring-accent/30' : ''}`}>
         {/* Header row */}
         <div className="flex items-center gap-2 py-1 group">
           <button

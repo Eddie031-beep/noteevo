@@ -1,0 +1,35 @@
+// @vitest-environment node
+import { describe, it, expect } from 'vitest'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
+
+const ROOT = process.cwd()
+
+function files(dir: string, ext: RegExp, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) files(p, ext, out)
+    else if (ext.test(name)) out.push(p)
+  }
+  return out
+}
+
+function offenders(paths: string[], re: RegExp, skip: (rel: string) => boolean): string[] {
+  const found: string[] = []
+  for (const p of paths) {
+    const rel = relative(ROOT, p).replace(/\\/g, '/')
+    if (skip(rel)) continue
+    readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
+      if (re.test(line)) found.push(`${rel}:${i + 1}`)
+    })
+  }
+  return found
+}
+
+describe('guardias del sistema "Borde fino"', () => {
+  it('solo radios por rol fuera de components/ui', () => {
+    const tsx = [...files(join(ROOT, 'components'), /\.tsx$/), ...files(join(ROOT, 'app'), /\.tsx$/)]
+    const bad = offenders(tsx, /\brounded-(sm|md|lg|xl|2xl|3xl)\b|\brounded-\[/, (rel) => rel.startsWith('components/ui/'))
+    expect(bad, `Radios fuera del sistema:\n${bad.join('\n')}`).toEqual([])
+  })
+})

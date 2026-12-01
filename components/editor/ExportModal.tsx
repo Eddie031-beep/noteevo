@@ -143,7 +143,7 @@ export default function ExportModal({ title, content, onClose }: ExportModalProp
             type="button"
             title="Cerrar"
             onClick={onClose}
-            className="p-1.5 text-muted hover:text-foreground transition rounded-lg hover:bg-surface cursor-pointer"
+            className="p-1.5 text-muted hover:text-foreground transition rounded-control hover:bg-surface cursor-pointer"
           >
             <X size={15} />
           </button>
@@ -156,9 +156,9 @@ export default function ExportModal({ title, content, onClose }: ExportModalProp
             type="button"
             onClick={handleMarkdown}
             disabled={exporting !== null}
-            className="flex items-center gap-4 p-4 bg-surface border border-border rounded-xl hover:border-accent/40 hover:bg-elevated transition cursor-pointer text-left disabled:opacity-50"
+            className="flex items-center gap-4 p-4 bg-surface border border-border rounded-card hover:border-accent/40 hover:bg-elevated transition cursor-pointer text-left disabled:opacity-50"
           >
-            <div className="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-accent/10 rounded-control flex items-center justify-center shrink-0">
               <FileText size={20} className="text-accent" />
             </div>
             <div className="min-w-0">
@@ -173,9 +173,9 @@ export default function ExportModal({ title, content, onClose }: ExportModalProp
             type="button"
             onClick={handlePdf}
             disabled={exporting !== null}
-            className="flex items-center gap-4 p-4 bg-surface border border-border rounded-xl hover:border-accent/40 hover:bg-elevated transition cursor-pointer text-left disabled:opacity-50"
+            className="flex items-center gap-4 p-4 bg-surface border border-border rounded-card hover:border-accent/40 hover:bg-elevated transition cursor-pointer text-left disabled:opacity-50"
           >
-            <div className="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-red-500/10 rounded-control flex items-center justify-center shrink-0">
               <FileDown size={20} className="text-red-400" />
             </div>
             <div className="min-w-0">

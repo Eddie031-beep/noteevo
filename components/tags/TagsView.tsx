@@ -81,11 +81,11 @@ function TagCard({ tag, onOpen, onRenamed, onDeleted }: TagCardProps) {
   }
 
   return (
-    <div className="group relative flex flex-col gap-3 p-4 bg-panel border border-border rounded-xl transition-all duration-200 hover:border-accent/40 hover:shadow-sm">
+    <div className="group relative flex flex-col gap-3 p-4 bg-surface border border-border rounded-card transition-all duration-200 hover:border-accent/40">
       {/* Top row: icon + name + count */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-9 h-9 rounded-lg bg-accent/15 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-control bg-accent/15 flex items-center justify-center shrink-0">
             <TagIcon size={16} className="text-accent" />
           </div>
 
@@ -99,7 +99,7 @@ function TagCard({ tag, onOpen, onRenamed, onDeleted }: TagCardProps) {
                 if (e.key === 'Enter') handleRename()
                 if (e.key === 'Escape') setIsEditing(false)
               }}
-              className="flex-1 min-w-0 bg-surface border border-accent/40 rounded-md px-2 py-1 text-sm text-foreground outline-none focus:border-accent"
+              className="flex-1 min-w-0 bg-surface border border-accent/40 rounded-item px-2 py-1 text-sm text-foreground outline-none focus:border-accent"
             />
           ) : (
             <button
@@ -140,7 +140,7 @@ function TagCard({ tag, onOpen, onRenamed, onDeleted }: TagCardProps) {
             type="button"
             onClick={handleRename}
             disabled={busy}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-white text-xs font-medium hover:bg-accent/90 transition disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-item bg-accent text-white text-xs font-medium hover:bg-accent/90 transition disabled:opacity-50 cursor-pointer"
           >
             <Check size={13} /> Guardar
           </button>
@@ -148,7 +148,7 @@ function TagCard({ tag, onOpen, onRenamed, onDeleted }: TagCardProps) {
             type="button"
             onClick={() => setIsEditing(false)}
             disabled={busy}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface text-muted text-xs hover:text-foreground transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-item bg-surface text-muted text-xs hover:text-foreground transition cursor-pointer"
           >
             <X size={13} /> Cancelar
           </button>
@@ -160,7 +160,7 @@ function TagCard({ tag, onOpen, onRenamed, onDeleted }: TagCardProps) {
             type="button"
             onClick={handleDelete}
             disabled={busy}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-500 text-white text-xs font-medium hover:bg-red-600 transition disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-item bg-red-500 text-white text-xs font-medium hover:bg-red-600 transition disabled:opacity-50 cursor-pointer"
           >
             <Trash2 size={13} /> Eliminar
           </button>
@@ -168,7 +168,7 @@ function TagCard({ tag, onOpen, onRenamed, onDeleted }: TagCardProps) {
             type="button"
             onClick={() => setConfirmingDelete(false)}
             disabled={busy}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface text-muted text-xs hover:text-foreground transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-item bg-surface text-muted text-xs hover:text-foreground transition cursor-pointer"
           >
             Cancelar
           </button>
@@ -178,14 +178,14 @@ function TagCard({ tag, onOpen, onRenamed, onDeleted }: TagCardProps) {
           <button
             type="button"
             onClick={startEditing}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs text-muted hover:text-foreground hover:bg-surface transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-item text-xs text-muted hover:text-foreground hover:bg-surface transition cursor-pointer"
           >
             <Pencil size={12} /> Renombrar
           </button>
           <button
             type="button"
             onClick={() => setConfirmingDelete(true)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs text-muted hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-item text-xs text-muted hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
           >
             <Trash2 size={12} /> Eliminar
           </button>
@@ -238,13 +238,13 @@ function TagNotesPanel({ tag, onBack }: TagNotesPanelProps) {
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-lg text-muted hover:text-foreground hover:bg-surface transition cursor-pointer"
+            className="p-2 rounded-control text-muted hover:text-foreground hover:bg-surface transition cursor-pointer"
             title="Volver a etiquetas"
           >
             <ArrowLeft size={18} />
           </button>
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-accent/15 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-control bg-accent/15 flex items-center justify-center shrink-0">
               <TagIcon size={16} className="text-accent" />
             </div>
             <div className="min-w-0">
@@ -270,7 +270,7 @@ function TagNotesPanel({ tag, onBack }: TagNotesPanelProps) {
                 key={note.id}
                 type="button"
                 onClick={() => handleOpenNote(note)}
-                className="text-left p-4 bg-panel border border-border rounded-xl hover:border-accent/40 hover:bg-surface transition cursor-pointer"
+                className="text-left p-4 bg-surface border border-border rounded-card hover:border-accent/40 hover:bg-surface transition cursor-pointer"
               >
                 <p className="text-sm font-medium text-foreground truncate">
                   {note.title || 'Sin título'}
@@ -359,7 +359,7 @@ export default function TagsView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar etiquetas..."
-              className="w-full pl-9 pr-3 py-2 bg-panel border border-border rounded-lg text-sm text-foreground placeholder:text-subtle outline-none focus:border-accent/50 transition"
+              className="w-full pl-9 pr-3 py-2 bg-panel border border-border rounded-control text-sm text-foreground placeholder:text-subtle outline-none focus:border-accent/50 transition"
             />
           </div>
         </div>
@@ -371,7 +371,7 @@ export default function TagsView() {
           <p className="text-sm text-red-400 text-center py-16">{error}</p>
         ) : tags.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-20 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-panel border border-border flex items-center justify-center">
+            <div className="w-14 h-14 rounded-card bg-surface border border-border flex items-center justify-center">
               <TagIcon size={26} className="text-subtle" />
             </div>
             <div>

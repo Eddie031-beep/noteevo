@@ -59,7 +59,7 @@ function renderSnippet(text: string, query: string): ReactNode {
     }
     if (found > cursor) nodes.push(snippet.slice(cursor, found))
     nodes.push(
-      <mark key={key++} className="bg-accent/25 text-foreground rounded-sm px-0.5">
+      <mark key={key++} className="bg-accent/25 text-foreground rounded-item px-0.5">
         {snippet.slice(found, found + trimmed.length)}
       </mark>,
     )
@@ -158,7 +158,7 @@ export default function AdvancedSearchPanel() {
   }
 
   const inputBase =
-    'w-full px-3 py-2 rounded-lg bg-surface border border-border text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/40 transition'
+    'w-full px-3 py-2 rounded-control bg-surface border border-border text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/40 transition'
   const labelBase = 'block text-[11px] font-medium text-muted mb-1.5 uppercase tracking-wide'
 
   return (
@@ -167,7 +167,7 @@ export default function AdvancedSearchPanel() {
         {/* Header */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-accent/15 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-card bg-accent/15 flex items-center justify-center shrink-0">
               <SlidersHorizontal size={18} className="text-accent" />
             </div>
             <div>
@@ -179,7 +179,7 @@ export default function AdvancedSearchPanel() {
             <button
               type="button"
               onClick={clearFilters}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-foreground hover:bg-surface transition cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-control text-xs font-medium text-muted hover:text-foreground hover:bg-surface transition cursor-pointer shrink-0"
             >
               <X size={13} />
               Limpiar filtros
@@ -188,9 +188,9 @@ export default function AdvancedSearchPanel() {
         </div>
 
         {/* Filters */}
-        <div className="bg-panel border border-border rounded-2xl p-5 flex flex-col gap-4">
+        <div className="bg-surface border border-border rounded-card p-5 flex flex-col gap-4">
           {/* Text search */}
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface border border-border focus-within:ring-1 focus-within:ring-accent/40 transition">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-control bg-surface border border-border focus-within:ring-1 focus-within:ring-accent/40 transition">
             <Search size={15} className="text-muted shrink-0" />
             <input
               type="text"
@@ -234,7 +234,7 @@ export default function AdvancedSearchPanel() {
               <button
                 type="button"
                 onClick={() => setFavoritesOnly((v) => !v)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-control text-sm font-medium border transition cursor-pointer ${
                   favoritesOnly
                     ? 'bg-accent text-white border-accent'
                     : 'bg-surface text-muted border-border hover:text-foreground'
@@ -307,7 +307,7 @@ export default function AdvancedSearchPanel() {
           </p>
 
           {error && (
-            <div className="px-4 py-3 rounded-xl bg-danger/10 border border-danger/20 text-danger text-sm">
+            <div className="px-4 py-3 rounded-card bg-danger/10 border border-danger/20 text-danger text-sm">
               {error}
             </div>
           )}
@@ -318,7 +318,7 @@ export default function AdvancedSearchPanel() {
             </div>
           ) : !error && results.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-16 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-panel border border-border flex items-center justify-center">
+              <div className="w-14 h-14 rounded-card bg-surface border border-border flex items-center justify-center">
                 <FileSearch size={26} className="text-subtle" />
               </div>
               <div>
@@ -336,7 +336,7 @@ export default function AdvancedSearchPanel() {
                   key={note.id}
                   type="button"
                   onClick={() => handleResultClick(note)}
-                  className="w-full text-left bg-panel border border-border rounded-xl p-4 hover:border-accent/40 hover:bg-surface transition cursor-pointer"
+                  className="w-full text-left bg-surface border border-border rounded-card p-4 hover:border-accent/40 hover:bg-surface transition cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-medium text-foreground truncate">

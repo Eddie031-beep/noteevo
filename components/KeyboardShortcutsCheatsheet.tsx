@@ -34,7 +34,7 @@ const SHORTCUTS: { category: string; items: Shortcut[] }[] = [
 
 function Key({ label }: { label: string }) {
   return (
-    <kbd className="px-1.5 py-0.5 text-[10px] font-semibold text-muted bg-elevated border border-border rounded-md">
+    <kbd className="px-1.5 py-0.5 text-[10px] font-semibold text-muted bg-elevated border border-border rounded-item">
       {label}
     </kbd>
   )
@@ -57,7 +57,7 @@ export default function KeyboardShortcutsCheatsheet() {
             type="button"
             title="Cerrar"
             onClick={() => setCheatsheetOpen(false)}
-            className="p-1.5 text-muted hover:text-foreground transition rounded-lg hover:bg-surface cursor-pointer"
+            className="p-1.5 text-muted hover:text-foreground transition rounded-control hover:bg-surface cursor-pointer"
           >
             <X size={16} />
           </button>

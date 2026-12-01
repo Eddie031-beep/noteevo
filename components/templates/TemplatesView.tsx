@@ -57,7 +57,7 @@ function TemplateCard({
     <button
       type="button"
       onClick={onClick}
-      className={`group text-left bg-panel border rounded-xl overflow-hidden transition cursor-pointer flex flex-col ${
+      className={`group text-left bg-surface border rounded-card overflow-hidden transition cursor-pointer flex flex-col ${
         active ? 'border-accent ring-1 ring-accent/30' : 'border-border hover:border-accent/40'
       }`}
     >
@@ -157,7 +157,7 @@ function TemplateDetail({
 
       {/* Vista previa con scroll */}
       <div className="flex-1 overflow-y-auto px-5 py-4 bg-surface/30">
-        <div className="bg-panel border border-border rounded-xl p-4 tiptap-preview text-sm">
+        <div className="bg-surface border border-border rounded-card p-4 tiptap-preview text-sm">
           <TemplatePreview content={template.content} />
         </div>
       </div>
@@ -171,7 +171,7 @@ function TemplateDetail({
           type="button"
           onClick={handleUse}
           disabled={importing || success || !notebook}
-          className="w-full py-2.5 bg-accent text-white text-sm font-semibold rounded-lg hover:bg-accent-light disabled:opacity-40 transition cursor-pointer flex items-center justify-center gap-2"
+          className="w-full py-2.5 bg-accent text-white text-sm font-semibold rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer flex items-center justify-center gap-2"
         >
           {importing && <Loader2 size={14} className="animate-spin" />}
           {importing ? 'Creando…' : 'Usar esta plantilla'}
@@ -184,7 +184,7 @@ function TemplateDetail({
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
-                className="flex-1 py-2 bg-danger text-white text-xs font-semibold rounded-lg hover:opacity-90 disabled:opacity-40 transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 bg-danger text-white text-xs font-semibold rounded-control hover:opacity-90 disabled:opacity-40 transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 {deleting && <Loader2 size={13} className="animate-spin" />}
                 {deleting ? 'Eliminando…' : 'Confirmar'}
@@ -193,7 +193,7 @@ function TemplateDetail({
                 type="button"
                 onClick={() => setConfirmDelete(false)}
                 disabled={deleting}
-                className="flex-1 py-2 bg-surface border border-border text-muted text-xs rounded-lg hover:text-foreground transition cursor-pointer"
+                className="flex-1 py-2 bg-surface border border-border text-muted text-xs rounded-control hover:text-foreground transition cursor-pointer"
               >
                 Cancelar
               </button>
@@ -202,7 +202,7 @@ function TemplateDetail({
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="w-full py-2 text-xs text-muted hover:text-danger border border-border hover:border-danger/30 rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full py-2 text-xs text-muted hover:text-danger border border-border hover:border-danger/30 rounded-control transition cursor-pointer flex items-center justify-center gap-1.5"
             >
               <Trash2 size={13} />
               Eliminar plantilla
@@ -273,7 +273,7 @@ export default function TemplatesView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar…"
-              className="w-full pl-8 pr-3 py-1.5 bg-surface border border-border rounded-lg text-sm text-foreground outline-none focus:border-accent/50 transition placeholder-subtle"
+              className="w-full pl-8 pr-3 py-1.5 bg-surface border border-border rounded-control text-sm text-foreground outline-none focus:border-accent/50 transition placeholder-subtle"
               style={{ color: 'var(--color-foreground)' }}
             />
           </div>
@@ -288,7 +288,7 @@ export default function TemplatesView() {
               key={f.key}
               type="button"
               onClick={() => setFilter(f.key)}
-              className={`w-full text-left px-3 py-1.5 text-xs rounded-lg border transition cursor-pointer font-medium ${
+              className={`w-full text-left px-3 py-1.5 text-xs rounded-control border transition cursor-pointer font-medium ${
                 filter === f.key
                   ? 'bg-accent/15 text-accent border-accent/30'
                   : 'bg-transparent border-transparent text-muted hover:bg-surface hover:text-foreground'

@@ -142,7 +142,7 @@ export default function TaskModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="w-full bg-surface border border-border rounded-lg px-3 py-2.5 text-sm text-foreground outline-none resize-none placeholder-subtle focus:border-accent/50 transition"
+              className="w-full bg-surface border border-border rounded-control px-3 py-2.5 text-sm text-foreground outline-none resize-none placeholder-subtle focus:border-accent/50 transition"
               style={{ color: 'var(--color-foreground)' }}
             />
           </div>
@@ -158,7 +158,7 @@ export default function TaskModal({
                     key={p.value}
                     type="button"
                     onClick={() => setPriority(p.value)}
-                    className={`flex items-center justify-center gap-1.5 py-2 rounded-lg border text-xs font-medium transition cursor-pointer ${
+                    className={`flex items-center justify-center gap-1.5 py-2 rounded-control border text-xs font-medium transition cursor-pointer ${
                       active
                         ? `${p.activeBg} ${p.activeText}`
                         : 'bg-surface border-border text-muted hover:text-foreground'
@@ -183,7 +183,7 @@ export default function TaskModal({
                 value={dueDate}
                 min={TODAY}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
+                className="w-full bg-surface border border-border rounded-control px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
                 style={{ color: 'var(--color-foreground)' }}
                 title="Fecha límite"
               />
@@ -193,7 +193,7 @@ export default function TaskModal({
               <button
                 type="button"
                 onClick={() => setIsFlagged(!isFlagged)}
-                className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border text-xs font-medium transition cursor-pointer ${
+                className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-control border text-xs font-medium transition cursor-pointer ${
                   isFlagged
                     ? 'bg-orange-500/15 border-orange-500/45 text-orange-400'
                     : 'bg-surface border-border text-muted hover:text-foreground'
@@ -217,7 +217,7 @@ export default function TaskModal({
                 onChange={(e) => setStartTime(e.target.value)}
                 aria-label="Hora de inicio"
                 title="Hora de inicio"
-                className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
+                className="w-full bg-surface border border-border rounded-control px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
                 style={{ color: 'var(--color-foreground)' }}
               />
               <input
@@ -226,7 +226,7 @@ export default function TaskModal({
                 onChange={(e) => setEndTime(e.target.value)}
                 aria-label="Hora de fin"
                 title="Hora de fin"
-                className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
+                className="w-full bg-surface border border-border rounded-control px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
                 style={{ color: 'var(--color-foreground)' }}
               />
             </div>
@@ -246,7 +246,7 @@ export default function TaskModal({
             <button
               type="button"
               onClick={() => setShowNotePicker(!showNotePicker)}
-              className="w-full flex items-center justify-between gap-2 bg-surface border border-border rounded-lg px-3 py-2 text-xs cursor-pointer hover:border-accent/50 transition"
+              className="w-full flex items-center justify-between gap-2 bg-surface border border-border rounded-control px-3 py-2 text-xs cursor-pointer hover:border-accent/50 transition"
             >
               <span className={`truncate ${selectedNote ? 'text-foreground' : 'text-subtle'}`}>
                 {selectedNote ? (selectedNote.title || 'Sin título') : 'Ninguna (opcional)'}
@@ -314,7 +314,7 @@ export default function TaskModal({
             data-testid="task-submit"
             onClick={handleSave}
             disabled={!canSave}
-            className="px-6 py-2.5 text-sm bg-accent text-white rounded-lg hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-semibold shadow-sm shadow-accent/20"
+            className="px-6 py-2.5 text-sm bg-accent text-white rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-semibold shadow-sm shadow-accent/20"
           >
             {saving ? 'Guardando…' : 'Crear tarea'}
           </button>

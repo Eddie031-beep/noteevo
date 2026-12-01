@@ -43,7 +43,7 @@ function StatsGrid({ stats }: { stats: UserStats }) {
       {cards.map(({ label, value, icon }) => (
         <div
           key={label}
-          className="bg-panel border border-border rounded-xl p-4 flex flex-col gap-2"
+          className="bg-surface border border-border rounded-card p-4 flex flex-col gap-2"
         >
           <span className="text-accent">{icon}</span>
           <p className="text-2xl font-bold text-foreground tabular-nums">{value}</p>
@@ -62,7 +62,7 @@ function ActivityChart({ data }: { data: DashboardExtras['activity_7d'] }) {
   const hasActivity = data.some((p) => p.count > 0)
 
   return (
-    <div className="bg-panel border border-border rounded-xl p-5">
+    <div className="bg-surface border border-border rounded-card p-5">
       <div className="flex items-baseline justify-between mb-4">
         <h2 className="text-sm font-semibold text-foreground">Actividad — últimos 7 días</h2>
         <span className="text-xs text-muted">Notas creadas</span>
@@ -134,7 +134,7 @@ function RankedList({
   const max = Math.max(1, ...items.map((i) => i.count))
 
   return (
-    <div className="bg-panel border border-border rounded-xl p-5">
+    <div className="bg-surface border border-border rounded-card p-5">
       <h2 className="text-sm font-semibold text-foreground mb-4">{title}</h2>
       {items.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
@@ -183,17 +183,17 @@ export default function DashboardStats() {
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-panel border border-border rounded-xl h-24 animate-pulse" />
+            <div key={i} className="bg-surface border border-border rounded-card h-24 animate-pulse" />
           ))}
         </div>
-        <div className="bg-panel border border-border rounded-xl h-56 animate-pulse" />
+        <div className="bg-surface border border-border rounded-card h-56 animate-pulse" />
       </div>
     )
   }
 
   if (!stats || !extras) {
     return (
-      <div className="bg-panel border border-border rounded-xl p-5 text-sm text-muted">
+      <div className="bg-surface border border-border rounded-card p-5 text-sm text-muted">
         No se pudieron cargar las estadísticas.
       </div>
     )

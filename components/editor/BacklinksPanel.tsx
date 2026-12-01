@@ -72,7 +72,7 @@ export default function BacklinksPanel({ noteId, onClose }: BacklinksPanelProps)
                 key={bl.id}
                 type="button"
                 onClick={() => handleOpen(bl.id)}
-                className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface transition-colors group"
+                className="w-full text-left px-3 py-2 rounded-control hover:bg-surface transition-colors group"
               >
                 <div className="text-sm font-medium text-foreground truncate group-hover:text-accent transition-colors">
                   {bl.title}

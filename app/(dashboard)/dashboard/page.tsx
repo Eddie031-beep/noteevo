@@ -72,7 +72,7 @@ function AllNotesView() {
           title="Nueva nota"
           onClick={handleCreate}
           disabled={creating || notebooks.length === 0}
-          className="p-1.5 text-muted hover:text-accent hover:bg-accent/10 rounded-lg transition cursor-pointer shrink-0 disabled:opacity-40"
+          className="p-1.5 text-muted hover:text-accent hover:bg-accent/10 rounded-control transition cursor-pointer shrink-0 disabled:opacity-40"
         >
           <Plus size={18} />
         </button>

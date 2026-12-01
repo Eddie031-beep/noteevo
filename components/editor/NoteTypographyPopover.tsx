@@ -116,7 +116,7 @@ export default function NoteTypographyPopover({
           </p>
 
           {error && (
-            <div className="mb-3 px-2.5 py-2 bg-danger/10 border border-danger/20 rounded-lg text-[11px] text-danger">
+            <div className="mb-3 px-2.5 py-2 bg-danger/10 border border-danger/20 rounded-control text-[11px] text-danger">
               {error}
             </div>
           )}
@@ -130,7 +130,7 @@ export default function NoteTypographyPopover({
                 type="button"
                 onClick={() => void applyToNote({ fontFamily: f.key })}
                 style={{ fontFamily: f.stack }}
-                className={`py-2 px-2 rounded-lg border text-xs transition cursor-pointer truncate ${
+                className={`py-2 px-2 rounded-control border text-xs transition cursor-pointer truncate ${
                   effectiveFontFamily === f.key
                     ? 'border-accent bg-accent/10 text-accent'
                     : 'border-border bg-surface text-muted hover:text-foreground'
@@ -149,7 +149,7 @@ export default function NoteTypographyPopover({
               aria-label="Reducir tamaño"
               onClick={() => handleSize(effectiveFontSize - 1)}
               disabled={effectiveFontSize <= MIN_EDITOR_FONT_SIZE}
-              className="w-8 h-8 flex items-center justify-center rounded-lg border border-border bg-surface text-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-control border border-border bg-surface text-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <Minus size={14} />
             </button>
@@ -161,7 +161,7 @@ export default function NoteTypographyPopover({
               aria-label="Aumentar tamaño"
               onClick={() => handleSize(effectiveFontSize + 1)}
               disabled={effectiveFontSize >= MAX_EDITOR_FONT_SIZE}
-              className="w-8 h-8 flex items-center justify-center rounded-lg border border-border bg-surface text-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-control border border-border bg-surface text-muted hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <Plus size={14} />
             </button>
@@ -181,7 +181,7 @@ export default function NoteTypographyPopover({
                 key={opt.value}
                 type="button"
                 onClick={() => void applyToNote({ lineHeight: opt.value })}
-                className={`py-2 px-2 rounded-lg border text-xs font-medium transition cursor-pointer ${
+                className={`py-2 px-2 rounded-control border text-xs font-medium transition cursor-pointer ${
                   effectiveLineHeight === opt.value
                     ? 'border-accent bg-accent/10 text-accent'
                     : 'border-border bg-surface text-muted hover:text-foreground'
@@ -206,7 +206,7 @@ export default function NoteTypographyPopover({
             <button
               type="button"
               onClick={handleUseForAll}
-              className="mt-3 w-full py-2 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-light transition cursor-pointer"
+              className="mt-3 w-full py-2 rounded-control bg-accent text-white text-xs font-medium hover:bg-accent-light transition cursor-pointer"
             >
               Usar para todas mis notas
             </button>

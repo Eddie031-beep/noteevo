@@ -213,27 +213,27 @@ export default function CalendarView() {
       <div className="h-14 px-6 border-b border-border flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <button type="button" title="Anterior" onClick={prev}
-            className="p-1.5 text-muted hover:text-foreground hover:bg-surface rounded-lg transition cursor-pointer">
+            className="p-1.5 text-muted hover:text-foreground hover:bg-surface rounded-control transition cursor-pointer">
             <ChevronLeft size={16} />
           </button>
           <h2 className="font-semibold text-foreground text-sm capitalize min-w-[220px] text-center">
             {title}
           </h2>
           <button type="button" title="Siguiente" onClick={next}
-            className="p-1.5 text-muted hover:text-foreground hover:bg-surface rounded-lg transition cursor-pointer">
+            className="p-1.5 text-muted hover:text-foreground hover:bg-surface rounded-control transition cursor-pointer">
             <ChevronRight size={16} />
           </button>
           <button type="button" onClick={() => setCurrent(new Date())}
-            className="px-2.5 py-1 text-xs font-medium text-foreground bg-surface hover:bg-elevated border border-border rounded-lg transition cursor-pointer ml-1">
+            className="px-2.5 py-1 text-xs font-medium text-foreground bg-surface hover:bg-elevated border border-border rounded-control transition cursor-pointer ml-1">
             Hoy
           </button>
         </div>
 
         {/* View switcher */}
-        <div className="flex items-center gap-0.5 bg-surface rounded-lg p-0.5">
+        <div className="flex items-center gap-0.5 bg-surface rounded-control p-0.5">
           {(['month', 'week', 'day'] as CalView[]).map((v) => (
             <button key={v} type="button" onClick={() => setView(v)}
-              className={`px-3 py-1.5 text-xs rounded-md transition cursor-pointer font-medium ${
+              className={`px-3 py-1.5 text-xs rounded-item transition cursor-pointer font-medium ${
                 view === v ? 'bg-panel text-foreground shadow-sm' : 'text-muted hover:text-foreground'
               }`}>
               {v === 'month' ? 'Mes' : v === 'week' ? 'Semana' : 'Día'}
@@ -339,7 +339,7 @@ function QuickCreatePopover({
             onChange={(e) => setTime(e.target.value)}
             aria-label="Hora"
             title="Hora (puedes ajustar al minuto, ej. 23:59)"
-            className="bg-surface border border-border rounded-lg px-2 py-1 text-xs text-foreground outline-none focus:border-accent/50 transition tabular-nums"
+            className="bg-surface border border-border rounded-control px-2 py-1 text-xs text-foreground outline-none focus:border-accent/50 transition tabular-nums"
             style={{ color: 'var(--color-foreground)' }}
           />
         </div>
@@ -351,7 +351,7 @@ function QuickCreatePopover({
         placeholder="Título de la tarea"
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') submit() }}
-        className="w-full bg-surface border border-border rounded-lg px-3 py-2 text-sm text-foreground outline-none placeholder-subtle focus:border-accent/50 transition"
+        className="w-full bg-surface border border-border rounded-control px-3 py-2 text-sm text-foreground outline-none placeholder-subtle focus:border-accent/50 transition"
         style={{ color: 'var(--color-foreground)' }}
       />
       <div className="flex items-center justify-between gap-2 mt-2.5">
@@ -366,7 +366,7 @@ function QuickCreatePopover({
           type="button"
           onClick={submit}
           disabled={!title.trim() || saving}
-          className="px-3.5 py-1.5 text-xs font-semibold bg-accent text-white rounded-lg hover:bg-accent-light disabled:opacity-40 transition cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-semibold bg-accent text-white rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer"
         >
           {saving ? 'Creando…' : 'Crear'}
         </button>
@@ -586,7 +586,7 @@ function WeekView({ current, tasks, onQuick, onAddFull }: {
                         key={t.id}
                         title={`${t.title}${timeLabel(t) ? ` · ${timeLabel(t)}` : ''}`}
                         onClick={(e) => e.stopPropagation()}
-                        className={`absolute left-0.5 right-0.5 rounded-md px-1.5 py-0.5 text-left overflow-hidden ${pillClass(t, today)} ${
+                        className={`absolute left-0.5 right-0.5 rounded-item px-1.5 py-0.5 text-left overflow-hidden ${pillClass(t, today)} ${
                           t.is_completed ? 'opacity-40 line-through' : ''
                         }`}
                         style={{ top, height }}
@@ -617,7 +617,7 @@ function WeekView({ current, tasks, onQuick, onAddFull }: {
       {/* Acción para crear con detalles */}
       <div className="shrink-0 border-t border-border px-6 py-2 flex justify-end">
         <button type="button" onClick={() => onAddFull(weekHasToday ? today : days[0])}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs font-medium rounded-lg hover:bg-accent-light transition cursor-pointer">
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs font-medium rounded-control hover:bg-accent-light transition cursor-pointer">
           <Plus size={13} /> Nueva tarea
         </button>
       </div>
@@ -641,7 +641,7 @@ function DayView({ current, tasks, onAdd }: {
         <div className="flex items-center justify-between mb-5">
           <p className="text-xs text-muted">{dayTasks.length} tarea{dayTasks.length !== 1 ? 's' : ''}</p>
           <button type="button" onClick={onAdd}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs font-medium rounded-lg hover:bg-accent-light transition cursor-pointer">
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-xs font-medium rounded-control hover:bg-accent-light transition cursor-pointer">
             <Plus size={13} /> Nueva tarea
           </button>
         </div>
@@ -663,7 +663,7 @@ function DayView({ current, tasks, onAdd }: {
               const time = timeLabel(t)
               return (
                 <div key={t.id}
-                  className={`flex items-center gap-3 p-3.5 bg-panel border rounded-xl ${urgencyBorder} ${t.is_completed ? 'opacity-55' : ''}`}>
+                  className={`flex items-center gap-3 p-3.5 bg-surface border rounded-card ${urgencyBorder} ${t.is_completed ? 'opacity-55' : ''}`}>
                   <div className={`w-2 h-2 rounded-full shrink-0 ${
                     urgency !== 'none' ? URGENCY_DOT[urgency] : PRIORITY_DOT[t.priority]
                   }`} />

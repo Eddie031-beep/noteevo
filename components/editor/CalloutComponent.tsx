@@ -82,7 +82,7 @@ export default function CalloutComponent({
   return (
     <NodeViewWrapper>
       <div
-        className={`my-3 rounded-xl border overflow-hidden ${cfg.outer} ${
+        className={`my-3 rounded-card border overflow-hidden ${cfg.outer} ${
           selected ? 'ring-1 ring-accent/30' : ''
         }`}
       >
@@ -101,7 +101,7 @@ export default function CalloutComponent({
             </button>
 
             {pickerOpen && (
-              <div className="absolute left-0 top-7 z-40 bg-panel border border-border rounded-xl shadow-2xl py-1 w-36 overflow-hidden">
+              <div className="absolute left-0 top-7 z-40 bg-elevated border border-border rounded-float shadow-float p-1 w-36">
                 {(Object.keys(CONFIGS) as CalloutType[]).map((k) => {
                   const c = CONFIGS[k]
                   const ItemIcon = c.icon

@@ -187,7 +187,7 @@ export default function FilesView() {
 
         <div className="flex items-center gap-2 shrink-0">
           {/* Buscador */}
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-surface rounded-lg w-44">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-surface rounded-control w-44">
             <Search size={13} className="text-muted shrink-0" />
             <input
               type="text"
@@ -213,12 +213,12 @@ export default function FilesView() {
           <SortDropdown value={sortBy} onChange={setSortBy} />
 
           {/* Toggle vista */}
-          <div className="flex items-center bg-surface rounded-lg p-0.5">
+          <div className="flex items-center bg-surface rounded-control p-0.5">
             <button
               type="button"
               title="Vista de cuadrícula"
               onClick={() => setView('grid')}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 rounded-item transition cursor-pointer ${
                 view === 'grid' ? 'bg-panel text-accent shadow-sm' : 'text-muted hover:text-foreground'
               }`}
             >
@@ -228,7 +228,7 @@ export default function FilesView() {
               type="button"
               title="Vista de lista"
               onClick={() => setView('list')}
-              className={`p-1.5 rounded-md transition cursor-pointer ${
+              className={`p-1.5 rounded-item transition cursor-pointer ${
                 view === 'list' ? 'bg-panel text-accent shadow-sm' : 'text-muted hover:text-foreground'
               }`}
             >
@@ -307,7 +307,7 @@ export default function FilesView() {
       {/* Overlay de drag & drop */}
       {dragOver && (
         <div className="absolute inset-0 z-30 bg-accent/10 backdrop-blur-sm flex items-center justify-center pointer-events-none">
-          <div className="flex flex-col items-center gap-3 px-8 py-6 bg-panel border-2 border-dashed border-accent rounded-2xl">
+          <div className="flex flex-col items-center gap-3 px-8 py-6 bg-surface border-2 border-dashed border-accent rounded-card">
             <Upload size={32} className="text-accent" />
             <p className="text-sm font-medium text-foreground">Suelta para subir archivos</p>
             <p className="text-xs text-muted">Elegirás a qué nota adjuntarlos</p>
@@ -352,7 +352,7 @@ function GridCard({
   const isImage = categoryOf(att.file_type) === 'image'
 
   return (
-    <div className="group relative flex flex-col bg-panel border border-border rounded-xl overflow-hidden hover:border-accent/40 transition">
+    <div className="group relative flex flex-col bg-surface border border-border rounded-card overflow-hidden hover:border-accent/40 transition">
       {/* Preview cuadrado */}
       <button
         type="button"
@@ -394,12 +394,12 @@ function GridCard({
 
       {/* Acciones hover */}
       <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-        <DownloadButton storagePath={att.storage_path} fileName={att.file_name} iconSize={12} className="p-1.5 bg-panel/90 backdrop-blur text-muted hover:text-foreground rounded-lg border border-border transition cursor-pointer" />
+        <DownloadButton storagePath={att.storage_path} fileName={att.file_name} iconSize={12} className="p-1.5 bg-panel/90 backdrop-blur text-muted hover:text-foreground rounded-control border border-border transition cursor-pointer" />
         <button
           type="button"
           title="Eliminar archivo"
           onClick={onDelete}
-          className="p-1.5 bg-panel/90 backdrop-blur text-muted hover:text-danger rounded-lg border border-border transition cursor-pointer"
+          className="p-1.5 bg-panel/90 backdrop-blur text-muted hover:text-danger rounded-control border border-border transition cursor-pointer"
         >
           <Trash2 size={12} />
         </button>
@@ -421,12 +421,12 @@ function FileRow({
   const isImage = categoryOf(att.file_type) === 'image'
 
   return (
-    <div className="group flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-panel transition">
+    <div className="group flex items-center gap-4 px-4 py-3 rounded-card hover:bg-surface transition">
       {/* Thumbnail */}
       <button
         type="button"
         onClick={isImage ? onPreview : undefined}
-        className={`w-10 h-10 rounded-lg overflow-hidden bg-surface border border-border flex items-center justify-center shrink-0 ${
+        className={`w-10 h-10 rounded-control overflow-hidden bg-surface border border-border flex items-center justify-center shrink-0 ${
           isImage ? 'cursor-zoom-in' : 'cursor-default'
         }`}
       >
@@ -468,12 +468,12 @@ function FileRow({
       </div>
 
       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
-        <DownloadButton storagePath={att.storage_path} fileName={att.file_name} iconSize={14} className="p-2 text-muted hover:text-foreground rounded-lg hover:bg-surface transition cursor-pointer" />
+        <DownloadButton storagePath={att.storage_path} fileName={att.file_name} iconSize={14} className="p-2 text-muted hover:text-foreground rounded-control hover:bg-surface transition cursor-pointer" />
         <button
           type="button"
           title="Eliminar archivo"
           onClick={onDelete}
-          className="p-2 text-muted hover:text-danger rounded-lg hover:bg-surface transition cursor-pointer"
+          className="p-2 text-muted hover:text-danger rounded-control hover:bg-surface transition cursor-pointer"
         >
           <Trash2 size={14} />
         </button>
@@ -505,7 +505,7 @@ function SortDropdown({ value, onChange }: { value: SortBy; onChange: (v: SortBy
         type="button"
         title="Ordenar"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-surface rounded-lg text-xs text-muted hover:text-foreground transition cursor-pointer"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-surface rounded-control text-xs text-muted hover:text-foreground transition cursor-pointer"
       >
         <ArrowUpDown size={13} />
         <span className="hidden sm:inline">{current?.label}</span>
@@ -619,7 +619,7 @@ function NotePickerModal({
             title="Cerrar"
             onClick={onClose}
             disabled={!!uploadingTo}
-            className="p-1.5 text-muted hover:text-foreground rounded-lg hover:bg-surface transition cursor-pointer disabled:opacity-40"
+            className="p-1.5 text-muted hover:text-foreground rounded-control hover:bg-surface transition cursor-pointer disabled:opacity-40"
           >
             <X size={16} />
           </button>
@@ -627,7 +627,7 @@ function NotePickerModal({
 
         {/* Buscador */}
         <div className="px-5 py-3 border-b border-border">
-          <div className="flex items-center gap-2 px-3 py-2 bg-surface rounded-lg">
+          <div className="flex items-center gap-2 px-3 py-2 bg-surface rounded-control">
             <Search size={13} className="text-muted shrink-0" />
             <input
               type="text"
@@ -657,7 +657,7 @@ function NotePickerModal({
                 disabled={!!uploadingTo}
                 className="w-full flex items-center gap-3 px-5 py-2.5 text-left hover:bg-surface transition cursor-pointer disabled:opacity-50"
               >
-                <div className="w-8 h-8 bg-accent/15 rounded-lg flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 bg-accent/15 rounded-control flex items-center justify-center shrink-0">
                   <FileText size={14} className="text-accent" />
                 </div>
                 <div className="min-w-0 flex-1">

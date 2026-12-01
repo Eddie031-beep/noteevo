@@ -98,7 +98,7 @@ export default function TemplateSelector({ onSelectBlank, onClose }: TemplateSel
             type="button"
             title="Cerrar"
             onClick={onClose}
-            className="p-1.5 text-muted hover:text-foreground transition rounded-lg hover:bg-surface cursor-pointer"
+            className="p-1.5 text-muted hover:text-foreground transition rounded-control hover:bg-surface cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -110,9 +110,9 @@ export default function TemplateSelector({ onSelectBlank, onClose }: TemplateSel
             <button
               type="button"
               onClick={onSelectBlank}
-              className="w-full flex items-center gap-4 p-4 bg-surface border-2 border-accent/30 rounded-xl hover:border-accent hover:bg-elevated transition cursor-pointer text-left"
+              className="w-full flex items-center gap-4 p-4 bg-surface border-2 border-accent/30 rounded-card hover:border-accent hover:bg-elevated transition cursor-pointer text-left"
             >
-              <div className="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 bg-accent/10 rounded-control flex items-center justify-center shrink-0">
                 <FileText size={20} className="text-accent" />
               </div>
               <div>
@@ -183,7 +183,7 @@ export default function TemplateSelector({ onSelectBlank, onClose }: TemplateSel
                     type="button"
                     onClick={handleUse}
                     disabled={importing || !notebook}
-                    className="w-full py-2.5 bg-accent text-white text-sm font-semibold rounded-lg hover:bg-accent-light disabled:opacity-40 transition cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-2.5 bg-accent text-white text-sm font-semibold rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer flex items-center justify-center gap-2"
                   >
                     {importing && <Loader2 size={14} className="animate-spin" />}
                     {importing ? 'Creando…' : 'Usar plantilla'}
@@ -202,9 +202,9 @@ function TemplateRow({ template, onClick }: { template: Template; onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 p-3.5 bg-surface border border-border rounded-xl hover:border-accent/40 hover:bg-elevated transition cursor-pointer text-left"
+      className="w-full flex items-center gap-3 p-3.5 bg-surface border border-border rounded-card hover:border-accent/40 hover:bg-elevated transition cursor-pointer text-left"
     >
-      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+      <div className={`w-9 h-9 rounded-control flex items-center justify-center shrink-0 ${
         template.is_builtin ? 'bg-accent/10' : 'bg-elevated border border-border'
       }`}>
         <LayoutTemplate size={16} className={template.is_builtin ? 'text-accent' : 'text-muted'} />

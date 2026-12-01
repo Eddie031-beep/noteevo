@@ -95,14 +95,14 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
               <button
                 type="button"
                 onClick={openPicker}
-                className="flex items-center gap-1 text-xs bg-panel/90 backdrop-blur border border-border text-foreground px-2.5 py-1.5 rounded-md hover:bg-panel transition cursor-pointer shadow-md"
+                className="flex items-center gap-1 text-xs bg-panel/90 backdrop-blur border border-border text-foreground px-2.5 py-1.5 rounded-item hover:bg-panel transition cursor-pointer shadow-md"
               >
                 <RefreshCw size={12} /> Cambiar portada
               </button>
               <button
                 type="button"
                 onClick={handleRemove}
-                className="flex items-center gap-1 text-xs bg-panel/90 backdrop-blur border border-border text-danger px-2.5 py-1.5 rounded-md hover:bg-danger/10 transition cursor-pointer shadow-md"
+                className="flex items-center gap-1 text-xs bg-panel/90 backdrop-blur border border-border text-danger px-2.5 py-1.5 rounded-item hover:bg-danger/10 transition cursor-pointer shadow-md"
               >
                 <Trash2 size={12} /> Quitar portada
               </button>
@@ -115,7 +115,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
             <button
               type="button"
               onClick={openPicker}
-              className="flex items-center gap-1.5 text-xs text-muted hover:text-foreground opacity-0 group-hover/head:opacity-100 transition px-2 py-1 -mx-2 rounded-md hover:bg-surface cursor-pointer"
+              className="flex items-center gap-1.5 text-xs text-muted hover:text-foreground opacity-0 group-hover/head:opacity-100 transition px-2 py-1 -mx-2 rounded-item hover:bg-surface cursor-pointer"
             >
               <ImagePlus size={14} /> Añadir portada
             </button>
@@ -131,7 +131,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
                 <button
                   type="button"
                   onClick={() => setTab('gradients')}
-                  className={`text-xs px-3 py-1.5 rounded-md transition cursor-pointer ${
+                  className={`text-xs px-3 py-1.5 rounded-item transition cursor-pointer ${
                     tab === 'gradients'
                       ? 'bg-surface text-foreground'
                       : 'text-muted hover:text-foreground'
@@ -142,7 +142,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
                 <button
                   type="button"
                   onClick={() => setTab('upload')}
-                  className={`text-xs px-3 py-1.5 rounded-md transition cursor-pointer ${
+                  className={`text-xs px-3 py-1.5 rounded-item transition cursor-pointer ${
                     tab === 'upload'
                       ? 'bg-surface text-foreground'
                       : 'text-muted hover:text-foreground'
@@ -155,7 +155,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
                 type="button"
                 title="Cerrar"
                 onClick={() => setPickerOpen(false)}
-                className="p-1 rounded-md text-muted hover:text-foreground hover:bg-surface transition cursor-pointer"
+                className="p-1 rounded-item text-muted hover:text-foreground hover:bg-surface transition cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -170,7 +170,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
                       type="button"
                       onClick={() => handleGradient(g)}
                       style={{ background: g }}
-                      className="h-[60px] w-full rounded-lg cursor-pointer ring-1 ring-border hover:ring-2 hover:ring-accent transition"
+                      className="h-[60px] w-full rounded-control cursor-pointer ring-1 ring-border hover:ring-2 hover:ring-accent transition"
                       aria-label="Aplicar gradiente"
                     />
                   ))}
@@ -189,7 +189,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
                     type="button"
                     onClick={() => fileRef.current?.click()}
                     disabled={uploading}
-                    className="flex items-center gap-2 text-sm bg-surface hover:bg-elevated text-foreground px-4 py-2.5 rounded-lg transition cursor-pointer disabled:opacity-50"
+                    className="flex items-center gap-2 text-sm bg-surface hover:bg-elevated text-foreground px-4 py-2.5 rounded-control transition cursor-pointer disabled:opacity-50"
                   >
                     {uploading ? <Loader2 size={15} className="animate-spin" /> : <ImagePlus size={15} />}
                     {uploading ? 'Subiendo...' : 'Seleccionar imagen'}

@@ -124,7 +124,7 @@ export default function AiSmartTags({
   const pendingOrAccepted = suggestions.filter((s) => s.state !== 'rejected')
 
   return (
-    <div className="border border-border rounded-xl bg-panel shadow-xl overflow-hidden w-72">
+    <div className="bg-elevated border border-border rounded-float shadow-float overflow-hidden w-72">
       <div className="flex items-center justify-between px-3 py-2 border-b border-border">
         <div className="flex items-center gap-2">
           <Sparkles size={13} className="text-accent" />
@@ -239,7 +239,7 @@ export default function AiSmartTags({
               type="button"
               onClick={handleApply}
               disabled={acceptedCount === 0 || saving}
-              className="flex items-center gap-1 px-2.5 py-1 bg-accent text-white text-[10px] rounded-lg hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-medium"
+              className="flex items-center gap-1 px-2.5 py-1 bg-accent text-white text-[10px] rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-medium"
             >
               {saving ? (
                 <Loader2 size={10} className="animate-spin" />

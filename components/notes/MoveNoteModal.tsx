@@ -53,7 +53,7 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-sm font-semibold text-foreground">Mover</span>
-            <span className="px-2 py-0.5 bg-surface border border-border rounded-md text-xs text-muted truncate max-w-[160px]">
+            <span className="px-2 py-0.5 bg-surface border border-border rounded-item text-xs text-muted truncate max-w-[160px]">
               {note.title || 'Sin título'}
             </span>
           </div>
@@ -61,7 +61,7 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
             type="button"
             title="Cerrar"
             onClick={onClose}
-            className="p-1.5 text-muted hover:text-foreground transition rounded-lg hover:bg-surface cursor-pointer shrink-0"
+            className="p-1.5 text-muted hover:text-foreground transition rounded-control hover:bg-surface cursor-pointer shrink-0"
           >
             <X size={15} />
           </button>
@@ -69,7 +69,7 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
 
         {/* Search */}
         <div className="px-4 py-3 border-b border-border">
-          <div className="flex items-center gap-2 px-3 py-2 bg-surface rounded-lg border border-border focus-within:border-accent/50 transition">
+          <div className="flex items-center gap-2 px-3 py-2 bg-surface rounded-control border border-border focus-within:border-accent/50 transition">
             <Search size={13} className="text-muted shrink-0" />
             <input
               ref={inputRef}
@@ -102,7 +102,7 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                    <div className={`w-7 h-7 rounded-control flex items-center justify-center shrink-0 ${
                       isSelected ? 'bg-accent/20' : 'bg-elevated'
                     }`}>
                       <BookOpen size={13} className={isSelected ? 'text-accent' : 'text-muted'} />
@@ -138,7 +138,7 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm text-muted hover:text-foreground transition cursor-pointer rounded-lg hover:bg-surface"
+              className="px-4 py-2 text-sm text-muted hover:text-foreground transition cursor-pointer rounded-control hover:bg-surface"
             >
               Cancelar
             </button>
@@ -146,7 +146,7 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
               type="button"
               onClick={handleMove}
               disabled={!hasChanged || moving}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-accent text-white rounded-lg hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-medium"
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-accent text-white rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-medium"
             >
               {moving && <Loader2 size={13} className="animate-spin" />}
               {moving ? 'Moviendo...' : 'Mover aquí'}

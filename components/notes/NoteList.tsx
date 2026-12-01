@@ -86,7 +86,7 @@ function SortDropdown({ sort, onChange }: SortDropdownProps) {
         title="Ordenar notas"
         onClick={() => setOpen((v) => !v)}
         className={[
-          'flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] transition-all duration-150 cursor-pointer',
+          'flex items-center gap-1.5 px-2 py-1 rounded-item text-[11px] transition-all duration-150 cursor-pointer',
           open
             ? 'bg-surface text-foreground'
             : 'text-muted hover:bg-surface hover:text-foreground',
@@ -148,7 +148,7 @@ function NoteCard({ note, isSelected, onSelect, onTogglePin, onMenuClick, index,
         onTogglePin()
       }}
       className={[
-        'absolute top-2 right-2 z-10 p-1 rounded-md transition-all duration-150 cursor-pointer',
+        'absolute top-2 right-2 z-10 p-1 rounded-item transition-all duration-150 cursor-pointer',
         note.is_pinned
           ? 'text-accent opacity-100'
           : 'text-muted opacity-0 group-hover:opacity-100 hover:text-foreground hover:bg-surface',
@@ -163,7 +163,7 @@ function NoteCard({ note, isSelected, onSelect, onTogglePin, onMenuClick, index,
       type="button"
       title="Más opciones"
       onClick={onMenuClick}
-      className="absolute top-2 right-9 z-10 p-1 rounded-md text-muted opacity-0 group-hover:opacity-100 hover:text-foreground hover:bg-surface transition-all duration-150 cursor-pointer"
+      className="absolute top-2 right-9 z-10 p-1 rounded-item text-muted opacity-0 group-hover:opacity-100 hover:text-foreground hover:bg-surface transition-all duration-150 cursor-pointer"
     >
       <MoreHorizontal size={14} />
     </button>
@@ -187,7 +187,7 @@ function NoteCard({ note, isSelected, onSelect, onTogglePin, onMenuClick, index,
           data-testid="note-card"
           onClick={onSelect}
           className={[
-            'w-full h-full text-left p-3 rounded-lg flex flex-col gap-1.5 cursor-pointer',
+            'w-full h-full text-left p-3 rounded-control flex flex-col gap-1.5 cursor-pointer',
             'border transition-all duration-200 ease-out',
             isSelected
               ? 'bg-foreground/5 border-accent/60'
@@ -464,7 +464,7 @@ export default function NoteList() {
               title="Nueva nota"
               data-testid="new-note-btn"
               onClick={() => createNote(selectedNotebook.id)}
-              className="p-1.5 rounded-lg hover:bg-surface text-muted hover:text-foreground transition-all duration-150 active:scale-90 cursor-pointer"
+              className="p-1.5 rounded-control hover:bg-surface text-muted hover:text-foreground transition-all duration-150 active:scale-90 cursor-pointer"
             >
               <Plus size={14} />
             </button>
@@ -473,7 +473,7 @@ export default function NoteList() {
             type="button"
             title="Ocultar panel"
             onClick={() => setNoteListCollapsed(true)}
-            className="p-1.5 rounded-lg hover:bg-surface text-muted hover:text-foreground transition-all duration-150 active:scale-90 cursor-pointer"
+            className="p-1.5 rounded-control hover:bg-surface text-muted hover:text-foreground transition-all duration-150 active:scale-90 cursor-pointer"
           >
             <PanelLeftClose size={14} />
           </button>
@@ -491,7 +491,7 @@ export default function NoteList() {
               title="Vista de lista"
               onClick={() => changeView('list')}
               className={[
-                'p-1.5 rounded-md transition-all duration-150 cursor-pointer',
+                'p-1.5 rounded-item transition-all duration-150 cursor-pointer',
                 view === 'list'
                   ? 'bg-surface text-foreground'
                   : 'text-muted hover:bg-surface hover:text-foreground',
@@ -504,7 +504,7 @@ export default function NoteList() {
               title="Vista de galería"
               onClick={() => changeView('grid')}
               className={[
-                'p-1.5 rounded-md transition-all duration-150 cursor-pointer',
+                'p-1.5 rounded-item transition-all duration-150 cursor-pointer',
                 view === 'grid'
                   ? 'bg-surface text-foreground'
                   : 'text-muted hover:bg-surface hover:text-foreground',
@@ -523,7 +523,7 @@ export default function NoteList() {
             type="button"
             onClick={() => setColorFilter(null)}
             className={[
-              'text-[11px] px-2 py-0.5 rounded-md transition cursor-pointer whitespace-nowrap shrink-0',
+              'text-[11px] px-2 py-0.5 rounded-item transition cursor-pointer whitespace-nowrap shrink-0',
               colorFilter === null
                 ? 'bg-surface text-foreground'
                 : 'text-muted hover:text-foreground',
@@ -538,7 +538,7 @@ export default function NoteList() {
               title={c}
               onClick={() => setColorFilter(c)}
               className={[
-                'shrink-0 w-6 h-6 rounded-md flex items-center justify-center transition cursor-pointer',
+                'shrink-0 w-6 h-6 rounded-item flex items-center justify-center transition cursor-pointer',
                 colorFilter === c ? 'bg-surface ring-1 ring-border' : 'hover:bg-surface',
               ].join(' ')}
             >

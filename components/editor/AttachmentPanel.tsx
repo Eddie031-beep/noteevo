@@ -135,7 +135,7 @@ export default function AttachmentPanel({ noteId }: { noteId: string }) {
 
       {/* Drop hint */}
       {dragging && (
-        <div className="mb-3 rounded-xl border-2 border-dashed border-accent bg-accent/5 py-6 text-center">
+        <div className="mb-3 rounded-card border-2 border-dashed border-accent bg-accent/5 py-6 text-center">
           <Paperclip size={20} className="mx-auto mb-1.5 text-accent" />
           <p className="text-xs text-accent">Suelta los archivos aquí</p>
         </div>
@@ -145,7 +145,7 @@ export default function AttachmentPanel({ noteId }: { noteId: string }) {
       {uploads.length > 0 && (
         <div className="mb-2 space-y-2">
           {uploads.map((upload) => (
-            <div key={upload.id} className="flex items-center gap-3 bg-surface rounded-lg px-3 py-2.5">
+            <div key={upload.id} className="flex items-center gap-3 bg-surface rounded-control px-3 py-2.5">
               <Loader2 size={14} className="text-accent animate-spin shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-foreground truncate">{upload.name}</p>
@@ -201,7 +201,7 @@ export default function AttachmentPanel({ noteId }: { noteId: string }) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="w-full py-5 rounded-xl border border-dashed border-border hover:border-accent/50 hover:bg-surface text-center transition cursor-pointer group"
+          className="w-full py-5 rounded-card border border-dashed border-border hover:border-accent/50 hover:bg-surface text-center transition cursor-pointer group"
         >
           <Paperclip size={16} className="mx-auto mb-1.5 text-subtle group-hover:text-accent transition" />
           <p className="text-xs text-subtle group-hover:text-muted transition">

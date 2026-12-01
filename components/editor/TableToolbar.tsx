@@ -55,7 +55,7 @@ export default function TableToolbar({ editor }: Props) {
       style={{ position: 'fixed', top: position.top, left: position.left, zIndex: 50 }}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <div className="flex items-center gap-0.5 bg-panel border border-border rounded-xl px-2 py-1.5 shadow-2xl">
+      <div className="flex items-center gap-0.5 bg-elevated border border-border rounded-float shadow-float px-2 py-1.5">
         {/* Rows */}
         <span className="text-[10px] text-subtle uppercase tracking-wider px-1">Fila</span>
         <button
@@ -119,7 +119,7 @@ export default function TableToolbar({ editor }: Props) {
           type="button"
           title="Eliminar tabla"
           onClick={() => editor.chain().focus().deleteTable().run()}
-          className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-red-500/10 text-muted hover:text-red-400 transition text-xs cursor-pointer"
+          className="flex items-center gap-1 px-2 py-1 rounded-control hover:bg-red-500/10 text-muted hover:text-red-400 transition text-xs cursor-pointer"
         >
           <Trash2 size={12} />
           <span>Eliminar</span>

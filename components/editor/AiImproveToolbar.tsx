@@ -73,7 +73,7 @@ export default function AiImproveToolbar({
 
   return (
     <div ref={containerRef} style={style} onMouseDown={(e) => e.preventDefault()}>
-      <div className="bg-panel border border-border rounded-xl shadow-2xl overflow-hidden">
+      <div className="bg-elevated border border-border rounded-float shadow-float overflow-hidden">
         {/* Header */}
         <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
           <Sparkles size={13} className="text-accent shrink-0" />
@@ -114,7 +114,7 @@ export default function AiImproveToolbar({
               <button
                 type="button"
                 onClick={() => onAccept(improvedText)}
-                className="flex items-center gap-1.5 px-2.5 py-1 bg-accent text-white text-xs rounded-lg hover:bg-accent-light transition cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-1 bg-accent text-white text-xs rounded-control hover:bg-accent-light transition cursor-pointer"
               >
                 <Check size={12} />
                 Aceptar
@@ -123,7 +123,7 @@ export default function AiImproveToolbar({
             <button
               type="button"
               onClick={onReject}
-              className="flex items-center gap-1.5 px-2.5 py-1 bg-surface text-muted text-xs rounded-lg hover:bg-elevated hover:text-foreground transition cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1 bg-surface text-muted text-xs rounded-control hover:bg-elevated hover:text-foreground transition cursor-pointer"
             >
               <X size={12} />
               Cancelar

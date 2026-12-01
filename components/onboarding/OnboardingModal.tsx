@@ -121,7 +121,7 @@ export default function OnboardingModal() {
           {step === 0 && (
             <>
               <div className="flex flex-col items-center text-center gap-3">
-                <div className="w-14 h-14 bg-accent/15 rounded-2xl flex items-center justify-center">
+                <div className="w-14 h-14 bg-accent/15 rounded-card flex items-center justify-center">
                   <Sparkles size={26} className="text-accent" />
                 </div>
                 <div>
@@ -140,7 +140,7 @@ export default function OnboardingModal() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Tu nombre"
                   autoFocus
-                  className="w-full px-3 py-2.5 bg-elevated border border-border rounded-lg text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 transition"
+                  className="w-full px-3 py-2.5 bg-elevated border border-border rounded-control text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 transition"
                 />
               </div>
               <div className="flex items-center justify-between">
@@ -155,7 +155,7 @@ export default function OnboardingModal() {
                 <button
                   type="button"
                   onClick={goToNotebookStep}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm font-medium rounded-lg hover:bg-accent-light transition cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm font-medium rounded-control hover:bg-accent-light transition cursor-pointer"
                 >
                   Siguiente <ArrowRight size={15} />
                 </button>
@@ -166,7 +166,7 @@ export default function OnboardingModal() {
           {step === 1 && (
             <>
               <div className="flex flex-col items-center text-center gap-3">
-                <div className="w-14 h-14 bg-accent/15 rounded-2xl flex items-center justify-center">
+                <div className="w-14 h-14 bg-accent/15 rounded-card flex items-center justify-center">
                   <BookOpen size={26} className="text-accent" />
                 </div>
                 <div>
@@ -184,7 +184,7 @@ export default function OnboardingModal() {
                   value={notebookName}
                   onChange={(e) => setNotebookName(e.target.value)}
                   autoFocus
-                  className="w-full px-3 py-2.5 bg-elevated border border-border rounded-lg text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 transition"
+                  className="w-full px-3 py-2.5 bg-elevated border border-border rounded-control text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 transition"
                 />
               </div>
               {error && <p className="text-sm text-danger">{error}</p>}
@@ -201,7 +201,7 @@ export default function OnboardingModal() {
                   type="button"
                   onClick={createNotebookAndContinue}
                   disabled={busy || !notebookName.trim()}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm font-medium rounded-lg hover:bg-accent-light transition cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm font-medium rounded-control hover:bg-accent-light transition cursor-pointer disabled:opacity-50"
                 >
                   {busy ? <Loader2 size={15} className="animate-spin" /> : <ArrowRight size={15} />}
                   Crear y seguir
@@ -213,7 +213,7 @@ export default function OnboardingModal() {
           {step === 2 && (
             <>
               <div className="flex flex-col items-center text-center gap-3">
-                <div className="w-14 h-14 bg-accent/15 rounded-2xl flex items-center justify-center">
+                <div className="w-14 h-14 bg-accent/15 rounded-card flex items-center justify-center">
                   <FileText size={26} className="text-accent" />
                 </div>
                 <div>
@@ -229,7 +229,7 @@ export default function OnboardingModal() {
                   type="button"
                   onClick={() => finish(true)}
                   disabled={busy}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-accent text-white text-sm font-medium rounded-lg hover:bg-accent-light transition cursor-pointer disabled:opacity-50"
+                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-accent text-white text-sm font-medium rounded-control hover:bg-accent-light transition cursor-pointer disabled:opacity-50"
                 >
                   {busy ? <Loader2 size={15} className="animate-spin" /> : <FileText size={15} />}
                   Crear mi primera nota
@@ -238,7 +238,7 @@ export default function OnboardingModal() {
                   type="button"
                   onClick={() => finish(false)}
                   disabled={busy}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-elevated border border-border text-foreground text-sm font-medium rounded-lg hover:bg-surface transition cursor-pointer disabled:opacity-50"
+                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-elevated border border-border text-foreground text-sm font-medium rounded-control hover:bg-surface transition cursor-pointer disabled:opacity-50"
                 >
                   <Check size={15} /> Terminar
                 </button>

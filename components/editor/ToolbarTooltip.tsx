@@ -46,7 +46,7 @@ export default function ToolbarTooltip({ label, shortcut, children }: ToolbarToo
       {visible && (
         <span
           role="tooltip"
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[calc(100%+6px)] z-50 flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-elevated px-2 py-1 text-xs text-foreground shadow-xl"
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[calc(100%+6px)] z-50 flex items-center gap-1.5 whitespace-nowrap rounded-item border border-border bg-elevated px-2 py-1 text-xs text-foreground shadow-xl"
         >
           {label}
           {shortcut && (

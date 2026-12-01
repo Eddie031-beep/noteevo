@@ -167,7 +167,7 @@ export default function HomeView() {
       key={note.id}
       type="button"
       onClick={() => openNote(note)}
-      className="flex flex-col gap-1.5 p-4 bg-panel border border-border rounded-xl text-left hover:border-accent/40 hover:bg-surface transition cursor-pointer group"
+      className="flex flex-col gap-1.5 p-4 bg-surface border border-border rounded-card text-left hover:border-accent/40 hover:bg-surface transition cursor-pointer group"
     >
       <div className="flex items-center gap-2 min-w-0">
         {note.is_pinned && <Pin size={12} className="text-accent shrink-0" />}
@@ -216,14 +216,14 @@ export default function HomeView() {
             onKeyDown={(e) => e.key === 'Enter' && handleCapture(captureText)}
             placeholder="Captura rápida… (Enter para crear una nota)"
             disabled={creating}
-            className="flex-1 px-4 py-3 bg-panel border border-border rounded-xl text-[15px] text-foreground placeholder:text-subtle outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/60 transition disabled:opacity-60"
+            className="flex-1 px-4 py-3 bg-surface border border-border rounded-card text-[15px] text-foreground placeholder:text-subtle outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/60 transition disabled:opacity-60"
           />
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => handleCapture(captureText)}
               disabled={creating}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-3 bg-accent text-white text-sm font-medium rounded-xl hover:bg-accent-light active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-3 bg-accent text-white text-sm font-medium rounded-card hover:bg-accent-light active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
             >
               <Plus size={16} />
               Nueva nota
@@ -231,7 +231,7 @@ export default function HomeView() {
             <button
               type="button"
               onClick={() => setShowTaskModal(true)}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-3 bg-panel border border-border text-foreground text-sm font-medium rounded-xl hover:bg-surface hover:border-accent/40 active:scale-[0.98] transition cursor-pointer"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-3 bg-surface border border-border text-foreground text-sm font-medium rounded-card hover:bg-surface hover:border-accent/40 active:scale-[0.98] transition cursor-pointer"
             >
               <CheckSquare size={16} />
               Nueva tarea
@@ -278,13 +278,13 @@ export default function HomeView() {
                     return (
                       <div
                         key={task.id}
-                        className="flex items-center gap-3 px-4 py-3 bg-panel border border-border rounded-xl"
+                        className="flex items-center gap-3 px-4 py-3 bg-surface border border-border rounded-card"
                       >
                         <button
                           type="button"
                           title="Completar tarea"
                           onClick={() => handleCompleteTask(task)}
-                          className="w-6 h-6 shrink-0 rounded-md border-2 border-muted hover:border-accent hover:bg-accent/10 transition cursor-pointer active:scale-90"
+                          className="w-6 h-6 shrink-0 rounded-item border-2 border-muted hover:border-accent hover:bg-accent/10 transition cursor-pointer active:scale-90"
                         />
                         <span className="text-sm text-foreground flex-1 truncate">{task.title}</span>
                         <span

@@ -48,7 +48,7 @@ export default function AiKeySettings() {
 
   return (
     <div className="space-y-5">
-      <div className="p-4 bg-surface rounded-xl border border-border">
+      <div className="p-4 bg-surface rounded-card border border-border">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-foreground flex items-center gap-2">
@@ -77,14 +77,14 @@ export default function AiKeySettings() {
             placeholder="gsk_..."
             autoComplete="off"
             spellCheck={false}
-            className="flex-1 px-3 py-2.5 bg-panel border border-border rounded-lg text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition"
+            className="flex-1 px-3 py-2.5 bg-panel border border-border rounded-control text-sm text-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition"
             style={{ color: 'var(--color-foreground)' }}
           />
           <button
             type="button"
             onClick={save}
             disabled={busy || !value.trim()}
-            className="flex items-center gap-2 px-4 py-2.5 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light disabled:opacity-60 transition cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-accent text-white rounded-control text-sm font-medium hover:bg-accent-light disabled:opacity-60 transition cursor-pointer"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
             Guardar
@@ -94,7 +94,7 @@ export default function AiKeySettings() {
               type="button"
               onClick={remove}
               disabled={busy}
-              className="px-4 py-2.5 border border-border rounded-lg text-sm text-muted hover:text-danger hover:border-danger/40 transition cursor-pointer"
+              className="px-4 py-2.5 border border-border rounded-control text-sm text-muted hover:text-danger hover:border-danger/40 transition cursor-pointer"
             >
               Quitar
             </button>

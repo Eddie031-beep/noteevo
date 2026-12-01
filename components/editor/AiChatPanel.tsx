@@ -112,7 +112,7 @@ export default function AiChatPanel({ noteContent, onClose }: AiChatPanelProps) 
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {messages.length === 0 && (
           <div className="flex flex-col items-center gap-3 mt-8 text-center">
-            <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-accent/10 rounded-card flex items-center justify-center">
               <MessageSquare size={18} className="text-accent" />
             </div>
             <div>
@@ -133,7 +133,7 @@ export default function AiChatPanel({ noteContent, onClose }: AiChatPanelProps) 
               {msg.role === 'user' ? 'Tú' : 'IA'}
             </span>
             <div
-              className={`px-3 py-2 rounded-xl text-xs leading-relaxed max-w-[90%] whitespace-pre-wrap ${
+              className={`px-3 py-2 rounded-card text-xs leading-relaxed max-w-[90%] whitespace-pre-wrap ${
                 msg.role === 'user'
                   ? 'bg-accent text-white rounded-tr-sm'
                   : 'bg-surface text-foreground rounded-tl-sm'
@@ -163,7 +163,7 @@ export default function AiChatPanel({ noteContent, onClose }: AiChatPanelProps) 
             onKeyDown={handleKeyDown}
             placeholder="Pregunta algo sobre la nota..."
             rows={2}
-            className="flex-1 bg-surface border border-border rounded-xl px-3 py-2 text-xs text-foreground outline-none resize-none focus:border-accent/50 transition placeholder-subtle"
+            className="flex-1 bg-surface border border-border rounded-card px-3 py-2 text-xs text-foreground outline-none resize-none focus:border-accent/50 transition placeholder-subtle"
             style={{ color: 'var(--color-foreground)' }}
           />
           <button
@@ -171,7 +171,7 @@ export default function AiChatPanel({ noteContent, onClose }: AiChatPanelProps) 
             title="Enviar"
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
-            className="p-2 bg-accent text-white rounded-xl hover:bg-accent-light disabled:opacity-40 transition cursor-pointer shrink-0"
+            className="p-2 bg-accent text-white rounded-card hover:bg-accent-light disabled:opacity-40 transition cursor-pointer shrink-0"
           >
             {isLoading ? (
               <Loader2 size={14} className="animate-spin" />

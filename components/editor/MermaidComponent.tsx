@@ -162,7 +162,7 @@ export default function MermaidComponent({
   return (
     <NodeViewWrapper>
       <div
-        className={`my-4 rounded-xl border overflow-hidden transition ${
+        className={`my-4 rounded-card border overflow-hidden transition ${
           selected ? 'border-accent/50 ring-1 ring-accent/20' : 'border-border'
         }`}
       >
@@ -186,7 +186,7 @@ export default function MermaidComponent({
           <div className="flex-1" />
 
           {/* Tabs */}
-          <div className="flex items-center gap-0.5 bg-elevated rounded-lg p-0.5">
+          <div className="flex items-center gap-0.5 bg-elevated rounded-control p-0.5">
             {([
               { key: 'code' as ViewMode, label: 'Código' },
               { key: 'split' as ViewMode, label: 'Split' },
@@ -196,7 +196,7 @@ export default function MermaidComponent({
                 key={key}
                 type="button"
                 onClick={() => setMode(key)}
-                className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition cursor-pointer ${
+                className={`px-2.5 py-1 text-[11px] font-medium rounded-item transition cursor-pointer ${
                   mode === key
                     ? 'bg-panel text-foreground shadow-sm'
                     : 'text-muted hover:text-foreground'
@@ -250,7 +250,7 @@ export default function MermaidComponent({
             </button>
 
             {showMenu && (
-              <div className="absolute right-0 top-8 z-30 bg-panel border border-border rounded-xl shadow-2xl w-44 py-1 overflow-hidden">
+              <div className="absolute right-0 top-8 z-30 bg-elevated border border-border rounded-float shadow-float w-44 p-1">
                 <button
                   type="button"
                   onClick={handleCopyCode}

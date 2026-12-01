@@ -128,7 +128,7 @@ export default function AiAssistantView() {
       <div className="px-8 pt-8 pb-4 border-b border-border shrink-0">
         <div className="max-w-3xl mx-auto w-full flex flex-col gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-accent/15 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-card bg-accent/15 flex items-center justify-center">
               <Sparkles size={18} className="text-accent" />
             </div>
             <div>
@@ -157,14 +157,14 @@ export default function AiAssistantView() {
             ))}
           </div>
           {hasKey === false && (
-            <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border border-accent/30 bg-accent/10">
+            <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-control border border-accent/30 bg-accent/10">
               <p className="text-xs text-foreground flex items-center gap-2">
                 <KeyRound size={14} className="text-accent shrink-0" />
                 Para usar el asistente, agrega tu clave gratuita de Groq en Ajustes.
               </p>
               <Link
                 href="/dashboard/settings"
-                className="shrink-0 text-xs font-medium px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-light transition"
+                className="shrink-0 text-xs font-medium px-3 py-1.5 rounded-item bg-accent text-white hover:bg-accent-light transition"
               >
                 Ir a Ajustes
               </Link>
@@ -181,7 +181,7 @@ export default function AiAssistantView() {
         <div className="max-w-3xl mx-auto w-full flex flex-col gap-5">
           {messages.length === 0 && (
             <div className="flex flex-col items-center gap-5 py-12 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-panel border border-border flex items-center justify-center">
+              <div className="w-14 h-14 rounded-card bg-surface border border-border flex items-center justify-center">
                 <Sparkles size={26} className="text-subtle" />
               </div>
               <div>
@@ -216,7 +216,7 @@ export default function AiAssistantView() {
                 {msg.role === 'user' ? <User size={15} /> : <Bot size={15} />}
               </div>
               <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
+                className={`max-w-[80%] rounded-card px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
                   msg.role === 'user'
                     ? 'bg-accent text-white rounded-tr-sm'
                     : 'bg-panel border border-border text-foreground rounded-tl-sm'
@@ -240,7 +240,7 @@ export default function AiAssistantView() {
           {error && <p className="text-red-400 text-xs mb-2">{error}</p>}
           <form
             onSubmit={(e) => { e.preventDefault(); send(input) }}
-            className="flex items-end gap-2 bg-panel border border-border rounded-2xl p-2 focus-within:border-accent transition"
+            className="flex items-end gap-2 bg-surface border border-border rounded-card p-2 focus-within:border-accent transition"
           >
             <textarea
               value={input}
@@ -259,7 +259,7 @@ export default function AiAssistantView() {
               type="submit"
               disabled={!input.trim() || isStreaming}
               title="Enviar"
-              className="w-9 h-9 flex items-center justify-center bg-accent text-white rounded-xl hover:bg-accent/90 disabled:opacity-40 disabled:cursor-not-allowed transition shrink-0"
+              className="w-9 h-9 flex items-center justify-center bg-accent text-white rounded-card hover:bg-accent/90 disabled:opacity-40 disabled:cursor-not-allowed transition shrink-0"
             >
               {isStreaming ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
             </button>

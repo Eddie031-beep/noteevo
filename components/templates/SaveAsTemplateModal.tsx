@@ -62,7 +62,7 @@ export default function SaveAsTemplateModal({
             type="button"
             title="Cerrar"
             onClick={onClose}
-            className="p-1.5 text-muted hover:text-foreground transition rounded-lg hover:bg-surface cursor-pointer"
+            className="p-1.5 text-muted hover:text-foreground transition rounded-control hover:bg-surface cursor-pointer"
           >
             <X size={15} />
           </button>
@@ -80,7 +80,7 @@ export default function SaveAsTemplateModal({
               onKeyDown={(e) => e.key === 'Enter' && handleSave()}
               placeholder="Ej: Mi plantilla"
               autoFocus
-              className="w-full px-3 py-2 bg-elevated border border-border rounded-lg text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 transition"
+              className="w-full px-3 py-2 bg-elevated border border-border rounded-control text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 transition"
               style={{ color: 'var(--color-foreground)' }}
             />
           </div>
@@ -94,7 +94,7 @@ export default function SaveAsTemplateModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Breve descripción opcional"
-              className="w-full px-3 py-2 bg-elevated border border-border rounded-lg text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 transition"
+              className="w-full px-3 py-2 bg-elevated border border-border rounded-control text-sm text-foreground outline-none focus:ring-1 focus:ring-accent/50 focus:border-accent/50 transition"
               style={{ color: 'var(--color-foreground)' }}
             />
           </div>
@@ -109,7 +109,7 @@ export default function SaveAsTemplateModal({
                   key={cat.value}
                   type="button"
                   onClick={() => setCategory(cat.value)}
-                  className={`px-3 py-1.5 text-xs rounded-lg border transition cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs rounded-control border transition cursor-pointer ${
                     category === cat.value
                       ? 'bg-accent/10 border-accent/40 text-accent'
                       : 'bg-surface border-border text-muted hover:border-accent/30 hover:text-foreground'
@@ -136,7 +136,7 @@ export default function SaveAsTemplateModal({
             type="button"
             onClick={handleSave}
             disabled={!name.trim() || saving}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-accent text-white rounded-lg hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-medium"
+            className="flex items-center gap-2 px-4 py-2 text-sm bg-accent text-white rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-medium"
           >
             {saving && <Loader2 size={14} className="animate-spin" />}
             {saving ? 'Guardando...' : 'Guardar'}
