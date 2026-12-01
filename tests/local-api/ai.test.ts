@@ -48,8 +48,11 @@ describe('handlers locales de IA', () => {
       choices: [{ message: { content: 'Resumen' } }],
       usage: { total_tokens: 3 },
     }))
+    const client = groqMock.client as ReturnType<typeof fakeGroq>
     const res = await post('/api/ai/summarize', { content: 'texto largo' })
     expect(await res.json()).toEqual({ success: true, data: { summary: 'Resumen' } })
+    const sent = JSON.stringify(client.chat.completions.create.mock.calls[0][0])
+    expect(sent).toContain('No uses emojis.')
   })
 
   it('clave inválida (401) produce un mensaje claro', async () => {

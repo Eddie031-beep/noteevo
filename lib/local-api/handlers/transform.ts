@@ -1,4 +1,4 @@
-import { getGroq, AI_MODEL } from '@/lib/ai/groq'
+import { getGroq, AI_MODEL, NO_EMOJI } from '@/lib/ai/groq'
 import { aiError, json, textStream } from '../common'
 
 type TransformAction =
@@ -125,7 +125,7 @@ export async function transform(req: Request): Promise<Response> {
       model: AI_MODEL,
       max_tokens: 1024,
       stream: true,
-      messages: [{ role: 'user', content: `${prompt}\n\n${text}` }],
+      messages: [{ role: 'system', content: NO_EMOJI },{ role: 'user', content: `${prompt}\n\n${text}` }],
     })
     return textStream(stream)
   } catch (err) {

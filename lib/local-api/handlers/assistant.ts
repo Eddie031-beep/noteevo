@@ -1,5 +1,5 @@
 import type Groq from 'groq-sdk'
-import { getGroq, AI_MODEL } from '@/lib/ai/groq'
+import { getGroq, AI_MODEL, NO_EMOJI } from '@/lib/ai/groq'
 import { aiError, json, textStream } from '../common'
 
 export async function assistant(req: Request): Promise<Response> {
@@ -32,7 +32,7 @@ export async function assistant(req: Request): Promise<Response> {
       model: AI_MODEL,
       max_tokens: 1024,
       stream: true,
-      messages: [{ role: 'system', content: systemPrompt }, ...chatHistory],
+      messages: [{ role: 'system', content: NO_EMOJI },{ role: 'system', content: systemPrompt }, ...chatHistory],
     })
     return textStream(stream)
   } catch (err) {

@@ -32,4 +32,14 @@ describe('guardias del sistema "Borde fino"', () => {
     const bad = offenders(tsx, /\brounded-(sm|md|lg|xl|2xl|3xl)\b|\brounded-\[/, (rel) => rel.startsWith('components/ui/'))
     expect(bad, `Radios fuera del sistema:\n${bad.join('\n')}`).toEqual([])
   })
+
+  it('ningún emoji en la interfaz, plantillas ni prompts', () => {
+    const src = [
+      ...files(join(ROOT, 'components'), /\.tsx?$/),
+      ...files(join(ROOT, 'app'), /\.tsx?$/),
+      ...files(join(ROOT, 'lib'), /\.tsx?$/),
+    ]
+    const bad = offenders(src, /\p{Extended_Pictographic}|✓|✔/u, (rel) => rel === 'components/editor/ExportModal.tsx')
+    expect(bad, `Emojis encontrados:\n${bad.join('\n')}`).toEqual([])
+  })
 })

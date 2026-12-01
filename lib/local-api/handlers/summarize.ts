@@ -1,4 +1,4 @@
-import { getGroq, AI_MODEL } from '@/lib/ai/groq'
+import { getGroq, AI_MODEL, NO_EMOJI } from '@/lib/ai/groq'
 import { aiError, json } from '../common'
 
 export async function summarize(req: Request): Promise<Response> {
@@ -11,7 +11,7 @@ export async function summarize(req: Request): Promise<Response> {
     const completion = await groq.chat.completions.create({
       model: AI_MODEL,
       max_tokens: 512,
-      messages: [
+      messages: [{ role: 'system', content: NO_EMOJI },
         {
           role: 'user',
           content: `Resume el siguiente contenido de nota de forma concisa en español, en 3-4 oraciones máximo. Devuelve solo el resumen, sin introducción ni formato extra:\n\n${content}`,

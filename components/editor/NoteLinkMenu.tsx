@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import NoteIcon from '@/components/notes/NoteIcon'
 import type { Editor } from '@tiptap/react'
 import { useNoteStore } from '@/store/noteStore'
 import type { Note } from '@/types'
@@ -96,7 +97,7 @@ export default function NoteLinkMenu({ editor, query, anchor, onClose }: NoteLin
                 : 'text-foreground hover:bg-surface'
             }`}
           >
-            {note.emoji && <span className="mr-1.5">{note.emoji}</span>}
+            <NoteIcon value={note.emoji} size={13} className="inline mr-1.5 -mt-0.5 opacity-70" />
             {note.title}
           </button>
         ))}

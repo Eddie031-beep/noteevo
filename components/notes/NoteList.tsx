@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import NoteIcon from '@/components/notes/NoteIcon'
 import { useDraggable } from '@dnd-kit/core'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { toast } from 'sonner'
@@ -204,9 +205,7 @@ function NoteCard({ note, isSelected, onSelect, onTogglePin, onMenuClick, index,
               }
             />
           )}
-          {note.emoji && (
-            <span className="block text-2xl leading-none mb-0.5">{note.emoji}</span>
-          )}
+          <NoteIcon value={note.emoji} size={20} className="block mb-1 text-muted" />
           <p
             className={[
               'text-sm font-medium leading-snug truncate pr-14 transition-colors duration-150',
@@ -277,7 +276,7 @@ function NoteCard({ note, isSelected, onSelect, onTogglePin, onMenuClick, index,
             isSelected ? 'text-foreground' : 'text-foreground/85 group-hover:text-foreground',
           ].join(' ')}
         >
-          {note.emoji && <span className="text-base mr-1.5 align-middle">{note.emoji}</span>}
+          <NoteIcon value={note.emoji} size={14} className="inline mr-1.5 -mt-0.5 text-muted" />
           {note.title || 'Sin título'}
         </p>
 

@@ -1,5 +1,5 @@
 import type Groq from 'groq-sdk'
-import { getGroq, AI_MODEL } from '@/lib/ai/groq'
+import { getGroq, AI_MODEL, NO_EMOJI } from '@/lib/ai/groq'
 import { aiError, json, textStream } from '../common'
 
 export async function chat(req: Request): Promise<Response> {
@@ -25,7 +25,7 @@ export async function chat(req: Request): Promise<Response> {
       model: AI_MODEL,
       max_tokens: 1024,
       stream: true,
-      messages: [
+      messages: [{ role: 'system', content: NO_EMOJI },
         {
           role: 'system',
           content: `Eres un asistente que responde preguntas sobre el contenido de una nota. Responde siempre en español, de forma concisa y útil. Solo usa la información de la nota para responder — si algo no está en la nota, dilo claramente.\n\nContenido de la nota:\n\n${noteContent}`,

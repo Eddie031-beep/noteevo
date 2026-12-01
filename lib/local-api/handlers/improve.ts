@@ -1,4 +1,4 @@
-import { getGroq, AI_MODEL } from '@/lib/ai/groq'
+import { getGroq, AI_MODEL, NO_EMOJI } from '@/lib/ai/groq'
 import { aiError, json, textStream } from '../common'
 
 export async function improve(req: Request): Promise<Response> {
@@ -12,7 +12,7 @@ export async function improve(req: Request): Promise<Response> {
       model: AI_MODEL,
       max_tokens: 1024,
       stream: true,
-      messages: [
+      messages: [{ role: 'system', content: NO_EMOJI },
         {
           role: 'user',
           content: `Mejora el siguiente texto: claridad, fluidez y estilo. Devuelve SOLO el texto mejorado, sin explicaciones ni comillas:\n\n${text}`,

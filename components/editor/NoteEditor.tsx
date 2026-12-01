@@ -23,7 +23,7 @@ import {
   Link as LinkIcon,
 } from 'lucide-react'
 import TagInput from './TagInput'
-import NoteEmojiButton from './NoteEmojiButton'
+import NoteIconButton from './NoteIconButton'
 import NoteCover from './NoteCover'
 import ToolbarTooltip from './ToolbarTooltip'
 import AttachmentPanel from './AttachmentPanel'
@@ -535,9 +535,9 @@ export default function NoteEditor() {
               coverGradient={selectedNote.cover_gradient}
               editable={!isReadOnly}
             />
-            <NoteEmojiButton
+            <NoteIconButton
               noteId={selectedNote.id}
-              emoji={selectedNote.emoji}
+              value={selectedNote.emoji}
               editable={!isReadOnly}
             />
             <input

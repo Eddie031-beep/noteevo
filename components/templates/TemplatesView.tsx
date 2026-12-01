@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Loader2, Search, Sparkles, Trash2, LayoutTemplate } from 'lucide-react'
+import { Check, Loader2, Search, Sparkles, Trash2, LayoutTemplate } from 'lucide-react'
 import { getTemplates, deleteTemplate } from '@/lib/db/templates'
 import { createNote, updateNote } from '@/lib/db/notes'
 import { useNotebookStore } from '@/store/notebookStore'
@@ -166,7 +166,7 @@ function TemplateDetail({
       <div className="px-5 py-4 border-t border-border shrink-0 space-y-3">
         <NotebookPicker notebooks={notebooks} selected={notebook} onSelect={setChosen} dropUp />
         {error && <p className="text-xs text-danger">{error}</p>}
-        {success && <p className="text-xs text-accent font-medium">✓ Abriendo en el editor…</p>}
+        {success && <p className="flex items-center gap-1 text-xs text-accent font-medium"><Check size={12} /> Abriendo en el editor…</p>}
         <button
           type="button"
           onClick={handleUse}

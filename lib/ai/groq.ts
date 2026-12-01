@@ -26,3 +26,6 @@ export async function getGroq(): Promise<Groq> {
     ...(customFetch ? { fetch: customFetch } : {}),
   })
 }
+
+/** Phase 20: la IA tampoco debe devolver emojis. */
+export const NO_EMOJI = 'No uses emojis.'

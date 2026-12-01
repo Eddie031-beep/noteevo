@@ -54,7 +54,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'meeting',
     is_builtin: true,
     content: doc(
-      h(2, '📋 Reunión de trabajo'),
+      h(2, 'Reunión de trabajo'),
       rich(bold('Fecha: '), text('')),
       rich(bold('Asistentes: '), text('')),
       h(3, 'Agenda'),
@@ -74,7 +74,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'journal',
     is_builtin: true,
     content: doc(
-      h(2, '📓 Diario personal'),
+      h(2, 'Diario personal'),
       rich(bold('Fecha: '), text('')),
       h(3, '¿Cómo me siento hoy?'),
       p(''),
@@ -93,7 +93,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'work',
     is_builtin: true,
     content: doc(
-      h(2, '🚀 Plan de proyecto'),
+      h(2, 'Plan de proyecto'),
       rich(bold('Proyecto: '), text('')),
       rich(bold('Fecha de inicio: '), text(''), bold('   Entrega: '), text('')),
       h(3, 'Objetivo'),
@@ -113,15 +113,15 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'personal',
     is_builtin: true,
     content: doc(
-      h(2, '📅 Revisión semanal'),
+      h(2, 'Revisión semanal'),
       rich(bold('Semana del: '), text('')),
-      h(3, '✅ Logros de la semana'),
+      h(3, 'Logros de la semana'),
       bullet(['']),
-      h(3, '⚡ Desafíos encontrados'),
+      h(3, 'Desafíos encontrados'),
       bullet(['']),
-      h(3, '💡 Aprendizajes'),
+      h(3, 'Aprendizajes'),
       p(''),
-      h(3, '🎯 Prioridades próxima semana'),
+      h(3, 'Prioridades próxima semana'),
       tasks(['']),
     ),
   },
@@ -134,7 +134,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'viaje',
     is_builtin: true,
     content: doc(
-      h(2, '✈️ Plan de viaje'),
+      h(2, 'Plan de viaje'),
       rich(bold('Destino: '), text('')),
       rich(bold('Fechas: '), text('')),
       rich(bold('Presupuesto: '), text('')),
@@ -157,7 +157,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'educacion',
     is_builtin: true,
     content: doc(
-      h(2, '📚 Notas de clase'),
+      h(2, 'Notas de clase'),
       rich(bold('Fecha: '), text('')),
       rich(bold('Materia: '), text('')),
       rich(bold('Profesor: '), text('')),
@@ -178,7 +178,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'proyecto',
     is_builtin: true,
     content: doc(
-      h(2, '💡 Lluvia de ideas'),
+      h(2, 'Lluvia de ideas'),
       rich(bold('Tema: '), text('')),
       rich(bold('Fecha: '), text('')),
       rich(bold('Participantes: '), text('')),
@@ -200,7 +200,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'personal',
     is_builtin: true,
     content: doc(
-      h(2, '📅 Agenda semanal'),
+      h(2, 'Agenda semanal'),
       rich(bold('Semana del / al: '), text('')),
       table(
         ['Día', 'Tareas principales', 'Notas'],
@@ -219,7 +219,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'personal',
     is_builtin: true,
     content: doc(
-      h(2, '📚 Lista de lectura'),
+      h(2, 'Lista de lectura'),
       h(3, 'Por leer'),
       bullet(['', '', '']),
       h(3, 'Leyendo ahora'),
@@ -237,7 +237,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'trabajo',
     is_builtin: true,
     content: doc(
-      h(2, '👥 Gestión de clientes'),
+      h(2, 'Gestión de clientes'),
       rich(bold('Empresa: '), text('')),
       rich(bold('Contacto: '), text('')),
       rich(bold('Email: '), text(''), bold('   Tel: '), text('')),
@@ -258,7 +258,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'personal',
     is_builtin: true,
     content: doc(
-      h(2, '🛒 Lista de compras'),
+      h(2, 'Lista de compras'),
       rich(bold('Fecha: '), text('')),
       rich(bold('Tienda: '), text('')),
       h(3, 'Frutas y verduras'),
@@ -278,7 +278,7 @@ export const BUILTIN_TEMPLATES: Builtin[] = [
     category: 'diario',
     is_builtin: true,
     content: doc(
-      h(2, '🌅 Diario del día'),
+      h(2, 'Diario del día'),
       rich(bold('Fecha: '), text('')),
       rich(bold('Clima: '), text(''), bold('   Estado de ánimo: '), text('')),
       h(3, 'Mañana'),

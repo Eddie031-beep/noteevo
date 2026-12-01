@@ -1,4 +1,4 @@
-import { getGroq, AI_MODEL } from '@/lib/ai/groq'
+import { getGroq, AI_MODEL, NO_EMOJI } from '@/lib/ai/groq'
 import { aiError, json } from '../common'
 
 export async function suggestTags(req: Request): Promise<Response> {
@@ -11,7 +11,7 @@ export async function suggestTags(req: Request): Promise<Response> {
     const completion = await groq.chat.completions.create({
       model: AI_MODEL,
       max_tokens: 100,
-      messages: [
+      messages: [{ role: 'system', content: NO_EMOJI },
         {
           role: 'user',
           content: `Analiza el siguiente texto y sugiere entre 3 y 5 etiquetas (tags) muy cortas y relevantes en español. Devuelve SOLO un array JSON con las etiquetas, sin explicaciones ni texto adicional. Ejemplo: ["trabajo","reunión","pendiente"]\n\nTexto:\n${content.slice(0, 2000)}`,
