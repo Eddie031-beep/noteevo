@@ -20,7 +20,7 @@ import {
   type UserStats, type DashboardExtras,
 } from '@/lib/supabase/stats'
 
-const ACCENT = '#2e9e68'
+const ACCENT = '#c24366'
 
 interface StatCard {
   label: string

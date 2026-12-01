@@ -27,25 +27,25 @@ function getMermaidTheme(isDark: boolean) {
     ? {
         theme: 'dark' as const,
         themeVariables: {
-          background: '#151a17',
-          mainBkg: '#1d2420',
-          nodeBorder: '#2b342e',
-          primaryColor: '#2e9e68',
-          primaryTextColor: '#e7ece8',
-          primaryBorderColor: '#2e9e68',
-          lineColor: '#8fa096',
-          secondaryColor: '#1d2420',
-          tertiaryColor: '#252d28',
+          background: '#121212',
+          mainBkg: '#1a1a1a',
+          nodeBorder: '#333333',
+          primaryColor: '#c24366',
+          primaryTextColor: '#f2f2f2',
+          primaryBorderColor: '#c24366',
+          lineColor: '#a3a3a3',
+          secondaryColor: '#1a1a1a',
+          tertiaryColor: '#242424',
           fontFamily: 'var(--font-geist-sans), sans-serif',
         },
       }
     : {
         theme: 'default' as const,
         themeVariables: {
-          primaryColor: '#177347',
-          primaryTextColor: '#20261f',
-          primaryBorderColor: '#177347',
-          lineColor: '#666e66',
+          primaryColor: '#881144',
+          primaryTextColor: '#1a1a1a',
+          primaryBorderColor: '#881144',
+          lineColor: '#686868',
           fontFamily: 'var(--font-geist-sans), sans-serif',
         },
       }

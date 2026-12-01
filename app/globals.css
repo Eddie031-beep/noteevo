@@ -6,23 +6,24 @@
    to the [data-theme='light'] overrides below. Using `@theme inline` here
    bakes the dark literal into every bg / text / border utility, which is
    exactly why light mode failed to flip anything but explicit rules. */
-/* Paleta "Tinta y bosque" (Phase 18): el dark mode es carbón con matiz
-   verde (no gris neutro) y el light mode es papel cálido. El acento
-   esmeralda es más luminoso en dark para legibilidad y más profundo en
-   light para contraste AA sobre papel. */
+/* Paleta "Vino y grafito" (Phase 18, id:81): base de grises neutros
+   (#0B0B0B → #FFFFFF) con acento vino/frambuesa. El acento es más
+   luminoso en dark (#C24366) y más profundo en light (#881144) para
+   contraste AA con texto blanco. El peligro es coral anaranjado para no
+   confundirse con el acento rojo. */
 @theme {
-  --color-background: #0e1210;
-  --color-panel:      #151a17;
-  --color-surface:    #1d2420;
-  --color-elevated:   #252d28;
-  --color-border:     #2b342e;
-  --color-accent:     #2e9e68;
-  --color-accent-light: #3fb87d;
-  --color-danger:     #f0565a;
-  --color-foreground: #e7ece8;
-  --color-muted:      #8fa096;
-  --color-subtle:     #566259;
-  --color-code:       #8be3ad;
+  --color-background: #0b0b0b;
+  --color-panel:      #121212;
+  --color-surface:    #1a1a1a;
+  --color-elevated:   #242424;
+  --color-border:     #333333;
+  --color-accent:     #c24366;
+  --color-accent-light: #ff69b4;
+  --color-danger:     #ff7a45;
+  --color-foreground: #f2f2f2;
+  --color-muted:      #a3a3a3;
+  --color-subtle:     #686868;
+  --color-code:       #ff8fc4;
 }
 
 /* Fonts stay inline — they intentionally resolve to the next/font variables. */
@@ -57,25 +58,25 @@
 
 [data-theme='light'] {
   color-scheme: light;
-  --color-background: #f4f3ee;
-  --color-panel:      #fdfcf9;
-  --color-surface:    #ecebe4;
-  --color-elevated:   #e3e2d9;
-  --color-border:     #d9d6ca;
-  --color-foreground: #20261f;
-  --color-muted:      #666e66;
-  --color-subtle:     #979e95;
-  --color-accent:     #177347;
-  --color-accent-light: #1e8a58;
-  --color-danger:     #dc3b40;
-  --color-code:       #0b6e3f;
+  --color-background: #f5f5f5;
+  --color-panel:      #ffffff;
+  --color-surface:    #efefef;
+  --color-elevated:   #e6e6e6;
+  --color-border:     #d9d9d9;
+  --color-foreground: #1a1a1a;
+  --color-muted:      #686868;
+  --color-subtle:     #9a9a9a;
+  --color-accent:     #881144;
+  --color-accent-light: #c41b58;
+  --color-danger:     #d9480f;
+  --color-code:       #800021;
 }
 
 /* Explicit light-mode background/color for structural containers.
    Guards against any CSS-variable cascade edge-cases in Tailwind v4. */
 [data-theme='light'] body {
-  background-color: #f4f3ee;
-  color: #20261f;
+  background-color: #f5f5f5;
+  color: #1a1a1a;
 }
 
 body {
@@ -88,7 +89,7 @@ body {
 [data-theme='light'] input,
 [data-theme='light'] textarea,
 [data-theme='light'] select {
-  color: #20261f;
+  color: #1a1a1a;
   background-color: transparent;
 }
 
@@ -373,31 +374,31 @@ ul[data-type="taskList"] li > div {
 
 /* ── ProseMirror: light mode overrides ── */
 [data-theme='light'] .ProseMirror {
-  color: #20261f;
+  color: #1a1a1a;
 }
 [data-theme='light'] .ProseMirror h1,
 [data-theme='light'] .ProseMirror h2,
 [data-theme='light'] .ProseMirror h3,
 [data-theme='light'] .ProseMirror h4 {
-  color: #141a15;
+  color: #0b0b0b;
 }
-[data-theme='light'] .ProseMirror strong { color: #141a15; }
-[data-theme='light'] .ProseMirror em { color: #20261f; }
+[data-theme='light'] .ProseMirror strong { color: #0b0b0b; }
+[data-theme='light'] .ProseMirror em { color: #1a1a1a; }
 [data-theme='light'] .ProseMirror code {
-  background: #e7e6dd;
-  color: #0b6e3f;
+  background: #ffe4d8;
+  color: #800021;
 }
 [data-theme='light'] .ProseMirror pre {
-  background: #efeee7;
-  border-color: #d9d6ca;
+  background: #f5f5f5;
+  border-color: #d9d9d9;
 }
 [data-theme='light'] .ProseMirror blockquote {
-  color: #666e66;
-  border-left-color: #d9d6ca;
+  color: #686868;
+  border-left-color: #d9d9d9;
 }
 [data-theme='light'] .ProseMirror th {
-  background: #ecebe4;
-  color: #141a15;
+  background: #efefef;
+  color: #0b0b0b;
 }
 
 /* ── Animaciones ── */

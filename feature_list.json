@@ -1009,5 +1009,15 @@
       "components/sidebar/NotificationBell.tsx"
     ],
     "notes": "Commit beabe77. HECHO: entrada animada en 13 modales via clase global .modal-anim (fade en backdrop + fadeScale en el panel hijo, tokens --motion-*, solo transform/opacity; CommandPalette ya tenía animación propia) y lista del dropdown de notificaciones con useAutoAnimate. vaul instalado (dep lista); su integración UI (bottom-sheet de filtros de Tasks / FAB móvil) va con id:79 #5. RESTANTE como mejora futura: salida animada de modales con AnimatePresence (requiere mover el condicional de apertura a cada padre), Sonner en guardado/límites IA, acordeones del sidebar con auto-animate."
+  },
+  {
+    "id": 81,
+    "phase": 18,
+    "name": "paleta-vino-grafito",
+    "title": "Paleta \"Vino y grafito\": grises neutros + acento vino/frambuesa (reemplaza \"Tinta y bosque\")",
+    "status": "done",
+    "needs_db": false,
+    "files": ["app/globals.css", "components/editor/MermaidComponent.tsx", "components/editor/FormatDropdowns.tsx", "components/dashboard/DashboardStats.tsx", "supabase/functions/send-reminders/index.ts"],
+    "notes": "Paleta elegida por el usuario desde una publicación de referencia. Vinos: #800021 #881144 #C41B58 #C24366 #FF69B4 #FFE4D8. Grises: #0B0B0B #1A1A1A #333333 #686868 #D9D9D9 #FFFFFF. Dark: fondo #0b0b0b, acento #c24366, accent-light #ff69b4. Light: fondo #f5f5f5 / panel #ffffff, acento #881144, accent-light #c41b58, code #800021 sobre #ffe4d8. Danger pasa a coral anaranjado (#ff7a45 dark / #d9480f light) para no confundirse con el acento rojo."
   }
 ]
