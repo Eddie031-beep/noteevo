@@ -1,10 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
   Sparkles,
   ChevronDown,
-  ChevronRight,
   Loader2,
   Check,
   X,
@@ -23,6 +22,10 @@ import {
 } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
 import { localFetch } from '@/lib/local-api'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+  DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 // ── Types ─────────────────────────────────────────────────────────────────
 interface SubItem {
@@ -188,48 +191,11 @@ export default function AiMenuExpanded({
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null)
   const [noSelectionWarning, setNoSelectionWarning] = useState(false)
 
   // Saved selection range to restore on accept
   const savedFromRef = useRef<number>(0)
   const savedToRef = useRef<number>(0)
-
-  // Dropdown + submenu refs
-  const containerRef = useRef<HTMLDivElement>(null)
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false)
-        setActiveSubmenu(null)
-        setResult(null)
-        setError(null)
-      }
-    }
-    if (open) document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [open])
-
-  // Submenu hover helpers
-  const openSubmenu = useCallback((id: string) => {
-    if (closeTimer.current) clearTimeout(closeTimer.current)
-    setActiveSubmenu(id)
-  }, [])
-
-  const scheduleCloseSubmenu = useCallback(() => {
-    closeTimer.current = setTimeout(() => setActiveSubmenu(null), 150)
-  }, [])
-
-  const keepSubmenu = useCallback(
-    (id: string) => {
-      if (closeTimer.current) clearTimeout(closeTimer.current)
-      setActiveSubmenu(id)
-    },
-    []
-  )
 
   // ── Core action handler ────────────────────────────────────────────────
   const handleAction = useCallback(
@@ -246,7 +212,6 @@ export default function AiMenuExpanded({
       if (!editor || from === to) {
         setNoSelectionWarning(true)
         setTimeout(() => setNoSelectionWarning(false), 2000)
-        setActiveSubmenu(null)
         return
       }
 
@@ -257,7 +222,6 @@ export default function AiMenuExpanded({
       setResult(null)
       setError(null)
       setLoading(true)
-      setActiveSubmenu(null)
 
       try {
         const endpoint = action === 'improve' ? '/api/ai/improve' : '/api/ai/transform'
@@ -313,162 +277,105 @@ export default function AiMenuExpanded({
     setError(null)
   }, [])
 
-  // ── Render helpers ─────────────────────────────────────────────────────
+  // ── Render ─────────────────────────────────────────────────────────────
+  // Las acciones de texto dejan el menú abierto para mostrar el resultado
+  // (preventDefault en onSelect); las de análisis lo cierran.
   const renderItem = (item: MenuItem) => {
-    const hasSubmenu = !!item.submenu
-
-    return (
-      <div
-        key={item.id}
-        className="relative"
-        onMouseEnter={() => {
-          if (hasSubmenu) openSubmenu(item.id)
-          else scheduleCloseSubmenu()
-        }}
-        onMouseLeave={() => {
-          if (hasSubmenu) scheduleCloseSubmenu()
-        }}
-      >
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() => {
-            if (!hasSubmenu && item.action) handleAction(item.action)
-          }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-muted hover:bg-surface hover:text-foreground transition rounded-lg disabled:opacity-40 cursor-pointer"
-        >
-          <span className="flex items-center gap-2">
-            <span className="text-subtle shrink-0">{item.icon}</span>
+    if (item.submenu) {
+      return (
+        <DropdownMenuSub key={item.id}>
+          <DropdownMenuSubTrigger disabled={loading}>
+            <span className="text-subtle">{item.icon}</span>
             {item.label}
-          </span>
-          {hasSubmenu && <ChevronRight size={11} className="text-subtle shrink-0" />}
-        </button>
-
-        {/* Submenu panel */}
-        {hasSubmenu && activeSubmenu === item.id && item.submenu && (
-          <div
-            className="absolute left-full top-0 ml-0.5 z-50 bg-panel border border-border rounded-xl shadow-2xl py-1 w-40"
-            onMouseEnter={() => keepSubmenu(item.id)}
-            onMouseLeave={scheduleCloseSubmenu}
-          >
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="w-44 max-h-72 overflow-y-auto">
             {item.submenu.map((sub) => (
-              <button
+              <DropdownMenuItem
                 key={sub.action}
-                type="button"
                 disabled={loading}
-                onClick={() => handleAction(sub.action)}
-                className="w-full px-3 py-2 text-xs text-muted hover:bg-surface hover:text-foreground transition text-left rounded-lg disabled:opacity-40 cursor-pointer"
+                onSelect={(e) => { e.preventDefault(); handleAction(sub.action) }}
               >
                 {sub.label}
-              </button>
+              </DropdownMenuItem>
             ))}
-          </div>
-        )}
-      </div>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      )
+    }
+    const keepsOpen = item.needsSelection
+    return (
+      <DropdownMenuItem
+        key={item.id}
+        disabled={loading}
+        onSelect={(e) => {
+          if (keepsOpen) e.preventDefault()
+          if (item.action) handleAction(item.action)
+        }}
+      >
+        <span className="text-subtle">{item.icon}</span>
+        {item.label}
+      </DropdownMenuItem>
     )
   }
 
-  // ── Main render ────────────────────────────────────────────────────────
   return (
-    <div className="relative" ref={containerRef}>
-      {/* Trigger button */}
-      <button
-        type="button"
-        title="IA"
-        onClick={() => {
-          setOpen(!open)
-          if (open) {
-            setResult(null)
-            setError(null)
-            setActiveSubmenu(null)
-          }
-        }}
-        className="flex items-center gap-1 px-2 py-1.5 rounded text-xs text-muted hover:bg-surface hover:text-foreground transition cursor-pointer"
-      >
-        <Sparkles size={13} className="text-accent" />
-        <span>IA</span>
-        <ChevronDown size={10} />
-      </button>
-
-      {/* Dropdown */}
-      {open && (
-        <div className="absolute left-0 top-9 z-40 bg-panel border border-border rounded-xl shadow-2xl w-52 py-1">
-          {/* No selection warning */}
-          {noSelectionWarning && (
-            <div className="px-3 py-2 text-xs text-amber-400 bg-amber-400/10 mx-1 mb-1 rounded-lg">
-              Selecciona texto primero
-            </div>
-          )}
-
-          {/* Loading state */}
-          {loading && (
-            <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted">
-              <Loader2 size={12} className="animate-spin text-accent" />
-              Procesando…
-            </div>
-          )}
-
-          {/* Result panel */}
-          {result !== null && !loading && (
-            <div className="px-3 py-2 space-y-2">
-              <p className="text-[10px] text-subtle uppercase tracking-wider">Resultado</p>
-              <p className="text-xs text-foreground leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap">
-                {result}
-              </p>
-              <div className="flex items-center gap-1.5 pt-1">
-                <button
-                  type="button"
-                  onClick={acceptResult}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent/90 transition cursor-pointer"
-                >
-                  <Check size={11} />
-                  Aceptar
-                </button>
-                <button
-                  type="button"
-                  onClick={rejectResult}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface text-muted text-xs hover:text-foreground transition cursor-pointer"
-                >
-                  <X size={11} />
-                  Descartar
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Error state */}
-          {error && !loading && (
-            <div className="px-3 py-2 space-y-1.5">
-              <p className="text-xs text-red-400">{error}</p>
-              <button
-                type="button"
-                onClick={rejectResult}
-                className="text-xs text-muted hover:text-foreground transition cursor-pointer"
-              >
-                Cerrar
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) { setResult(null); setError(null) }
+      }}
+    >
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          title="IA"
+          aria-label="IA"
+          className="flex items-center gap-1 px-2 py-1.5 rounded-control text-xs text-muted hover:bg-foreground/5 hover:text-foreground data-[state=open]:bg-foreground/5 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        >
+          <Sparkles size={13} className="text-accent" />
+          <span>IA</span>
+          <ChevronDown size={10} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-56">
+        {noSelectionWarning && (
+          <div className="px-2.5 py-2 mb-1 text-xs text-muted bg-foreground/5 rounded-item">Selecciona texto primero</div>
+        )}
+        {loading && (
+          <div className="flex items-center gap-2 px-2.5 py-2 text-xs text-muted">
+            <Loader2 size={12} className="animate-spin text-accent" />
+            Procesando…
+          </div>
+        )}
+        {result !== null && !loading && (
+          <div className="px-2.5 py-2 space-y-2">
+            <DropdownMenuLabel className="px-0 py-0">Resultado</DropdownMenuLabel>
+            <p className="text-xs text-foreground leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap">{result}</p>
+            <div className="flex items-center gap-1.5 pt-1">
+              <button type="button" onClick={acceptResult} className="flex items-center gap-1 px-2.5 py-1 rounded-control bg-accent text-white text-xs font-medium hover:bg-accent-light transition-colors cursor-pointer">
+                <Check size={11} /> Aceptar
+              </button>
+              <button type="button" onClick={rejectResult} className="flex items-center gap-1 px-2.5 py-1 rounded-control bg-surface text-muted text-xs hover:text-foreground transition-colors cursor-pointer">
+                <X size={11} /> Descartar
               </button>
             </div>
-          )}
-
-          {/* Menu items — only show when not displaying a result */}
-          {result === null && !loading && !error && (
-            <>
-              {/* Analysis group */}
-              <div className="px-2 pt-1">
-                {ANALYSIS_ITEMS.map(renderItem)}
-              </div>
-
-              {/* Divider */}
-              <div className="my-1 border-t border-border/50" />
-
-              {/* Text group */}
-              <div className="px-2 pb-1">
-                {TEXT_ITEMS.map(renderItem)}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-    </div>
+          </div>
+        )}
+        {error && !loading && (
+          <div className="px-2.5 py-2 space-y-1.5">
+            <p className="text-xs text-danger">{error}</p>
+            <button type="button" onClick={rejectResult} className="text-xs text-muted hover:text-foreground transition-colors cursor-pointer">Cerrar</button>
+          </div>
+        )}
+        {result === null && !loading && !error && (
+          <>
+            {ANALYSIS_ITEMS.map(renderItem)}
+            <DropdownMenuSeparator />
+            {TEXT_ITEMS.map(renderItem)}
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
