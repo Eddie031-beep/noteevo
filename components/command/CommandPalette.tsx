@@ -329,7 +329,7 @@ export default function CommandPalette() {
         <div className="fixed inset-0 z-50" role="presentation">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/60"
             onClick={close}
             aria-hidden="true"
           />
@@ -340,7 +340,7 @@ export default function CommandPalette() {
               role="dialog"
               aria-modal="true"
               aria-label="Paleta de comandos"
-              className="w-full max-w-xl bg-panel border border-border rounded-2xl shadow-2xl overflow-hidden pointer-events-auto animate-palette-in"
+              className="w-full max-w-xl bg-panel border border-border rounded-window shadow-window overflow-hidden pointer-events-auto animate-palette-in"
               onKeyDown={handleKeyDown}
             >
               {/* Search input */}

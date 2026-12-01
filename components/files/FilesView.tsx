@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useEffect, useRef, useState } from 'react'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import {
@@ -550,13 +551,13 @@ function ImageLightbox({ url, name, onClose }: { url: string; name: string; onCl
         <img
           src={url}
           alt={name}
-          className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg shadow-2xl"
+          className="max-w-[90vw] max-h-[85vh] object-contain rounded-card shadow-window"
         />
         <button
           type="button"
           title="Cerrar"
           onClick={onClose}
-          className="absolute -top-3 -right-3 p-1.5 bg-panel text-foreground rounded-full border border-border shadow-lg hover:bg-surface transition cursor-pointer"
+          className="absolute -top-3 -right-3 p-1.5 bg-elevated text-foreground rounded-full border border-border shadow-float hover:bg-surface transition-colors cursor-pointer"
         >
           <X size={16} />
         </button>
@@ -604,11 +605,7 @@ function NotePickerModal({
     : notes
 
   return (
-    <div
-      className="modal-anim fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-      onClick={(e) => { if (e.target === e.currentTarget && !uploadingTo) onClose() }}
-    >
-      <div className="bg-panel border border-border rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden">
+    <Modal onClose={() => { if (!uploadingTo) onClose() }} title="Elegir nota de destino" className="w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -679,7 +676,6 @@ function NotePickerModal({
             ))
           )}
         </div>
-      </div>
-    </div>
+      </Modal>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useRef, useState } from 'react'
 import { ImagePlus, Trash2, RefreshCw, Loader2, X } from 'lucide-react'
 import { useNoteStore } from '@/store/noteStore'
@@ -123,14 +124,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
       )}
 
       {pickerOpen && editable && (
-        <div
-          className="modal-anim fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setPickerOpen(false)}
-        >
-          <div
-            className="w-full max-w-md bg-panel border border-border rounded-2xl shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <Modal onClose={() => setPickerOpen(false)} title="Elegir portada" className="w-full max-w-md overflow-hidden">
             {/* Header con tabs */}
             <div className="flex items-center justify-between px-4 pt-3">
               <div className="flex items-center gap-1">
@@ -205,8 +199,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
                 </div>
               )}
             </div>
-          </div>
-        </div>
+          </Modal>
       )}
     </>
   )

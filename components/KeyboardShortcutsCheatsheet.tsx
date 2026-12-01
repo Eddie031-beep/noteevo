@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useUIStore } from '@/store/uiStore'
 import { X } from 'lucide-react'
 
@@ -45,14 +46,7 @@ export default function KeyboardShortcutsCheatsheet() {
   if (!isCheatsheetOpen) return null
 
   return (
-    <div
-      className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-      onClick={() => setCheatsheetOpen(false)}
-    >
-      <div
-        className="bg-panel border border-border rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Modal onClose={() => setCheatsheetOpen(false)} title="Atajos de teclado" className="w-full max-w-lg overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div>
@@ -94,7 +88,6 @@ export default function KeyboardShortcutsCheatsheet() {
             </div>
           ))}
         </div>
-      </div>
-    </div>
+      </Modal>
   )
 }

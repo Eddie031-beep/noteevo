@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useState, useRef, useCallback, DragEvent, ChangeEvent } from 'react'
 import { X, Upload, BookOpen, Search, Check, Loader2, FileText, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useNotebookStore } from '@/store/notebookStore'
@@ -78,15 +79,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
   const canImport = files.length > 0 && !!notebookId && !isImporting
 
   return (
-    <div
-      className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="bg-panel border border-border rounded-2xl shadow-2xl w-full max-w-lg mx-4 flex flex-col overflow-hidden"
-        style={{ maxHeight: '90vh' }}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Modal onClose={onClose} title="Importar notas" className="w-full max-w-lg flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-2">
@@ -289,7 +282,6 @@ export default function ImportModal({ onClose }: ImportModalProps) {
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </Modal>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import { createTemplate } from '@/lib/db/templates'
@@ -54,8 +55,7 @@ export default function SaveAsTemplateModal({
   }
 
   return (
-    <div className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-panel border border-border rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
+    <Modal onClose={onClose} title="Guardar como plantilla" className="w-full max-w-sm overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h2 className="font-semibold text-foreground text-sm">Guardar como plantilla</h2>
           <button
@@ -142,7 +142,6 @@ export default function SaveAsTemplateModal({
             {saving ? 'Guardando...' : 'Guardar'}
           </button>
         </div>
-      </div>
-    </div>
+      </Modal>
   )
 }

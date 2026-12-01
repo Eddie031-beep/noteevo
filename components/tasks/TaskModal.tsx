@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useEffect, useRef, useState } from 'react'
 import { X, Flag, Calendar, AlignLeft, FileText, Search, Check, Clock } from 'lucide-react'
 import type { Task } from '@/types'
@@ -52,7 +53,6 @@ export default function TaskModal({
   const [noteSearch, setNoteSearch] = useState('')
 
   const titleRef = useRef<HTMLInputElement>(null)
-  const backdropRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     titleRef.current?.focus()
@@ -65,10 +65,6 @@ export default function TaskModal({
       .catch(() => { /* error cargando notas */ })
     return () => { active = false }
   }, [])
-
-  const handleBackdrop = (e: React.MouseEvent) => {
-    if (e.target === backdropRef.current) onClose()
-  }
 
   // Una hora solo es válida si hay fecha asociada.
   const timeNeedsDate = (!!startTime || !!endTime) && !dueDate
@@ -107,12 +103,7 @@ export default function TaskModal({
     : notes
 
   return (
-    <div
-      ref={backdropRef}
-      onClick={handleBackdrop}
-      className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-    >
-      <div className="w-full max-w-md bg-panel border border-border rounded-2xl shadow-2xl overflow-hidden">
+    <Modal onClose={onClose} title="Tarea" className="w-full max-w-md overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h2 className="font-semibold text-foreground text-sm">Nueva tarea</h2>
@@ -328,7 +319,6 @@ export default function TaskModal({
             {saving ? 'Guardando…' : 'Crear tarea'}
           </button>
         </div>
-      </div>
-    </div>
+      </Modal>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useEffect, useState } from 'react'
 import { Sparkles, BookOpen, FileText, ArrowRight, Check, Loader2 } from 'lucide-react'
 import { getProfile, updateProfile } from '@/lib/db/settings'
@@ -103,8 +104,7 @@ export default function OnboardingModal() {
   if (!open) return null
 
   return (
-    <div className="modal-anim fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-md bg-panel border border-border rounded-2xl shadow-2xl overflow-hidden">
+    <Modal onClose={skip} title="Bienvenida a NoteEvo" className="w-full max-w-md overflow-hidden">
         {/* Progreso */}
         <div className="flex gap-1.5 p-4 pb-0">
           {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
@@ -246,7 +246,6 @@ export default function OnboardingModal() {
             </>
           )}
         </div>
-      </div>
-    </div>
+      </Modal>
   )
 }

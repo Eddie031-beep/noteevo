@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useState, useEffect, useRef } from 'react'
 import { X, Search, BookOpen, Check, Loader2 } from 'lucide-react'
 import { useNotebookStore } from '@/store/notebookStore'
@@ -47,14 +48,7 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
   }
 
   return (
-    <div
-      className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="bg-panel border border-border rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Modal onClose={onClose} title="Mover nota" className="w-full max-w-sm overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2 min-w-0">
@@ -159,7 +153,6 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </Modal>
   )
 }

@@ -74,3 +74,33 @@ export function DialogTitle({ className, ...props }: React.ComponentProps<typeof
 export function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
   return <DialogPrimitive.Description data-slot="dialog-description" className={cn('text-sm text-muted', className)} {...props} />
 }
+
+/**
+ * Atajo para las ventanas existentes (Phase 20): siempre abierta mientras se
+ * monta; Esc, clic fuera o la X llaman a onClose. `title` da el nombre
+ * accesible (visible o solo para lectores de pantalla con `titleHidden`).
+ */
+export function Modal({
+  onClose,
+  title,
+  titleHidden = true,
+  className,
+  showClose = false,
+  children,
+}: {
+  onClose: () => void
+  title: string
+  titleHidden?: boolean
+  className?: string
+  showClose?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
+      <DialogContent className={cn('p-0', className)} showClose={showClose} aria-describedby={undefined}>
+        <DialogTitle className={titleHidden ? 'sr-only' : undefined}>{title}</DialogTitle>
+        {children}
+      </DialogContent>
+    </Dialog>
+  )
+}

@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useEffect, useMemo, useState } from 'react'
 import { X, FileText, LayoutTemplate, Loader2, ArrowLeft } from 'lucide-react'
 import { getTemplates } from '@/lib/db/templates'
@@ -75,10 +76,7 @@ export default function TemplateSelector({ onSelectBlank, onClose }: TemplateSel
   }
 
   return (
-    <div className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className={`bg-panel border border-border rounded-2xl shadow-2xl w-full mx-4 overflow-hidden ${
-        step === 'preview' ? 'max-w-3xl' : 'max-w-lg'
-      }`}>
+    <Modal onClose={onClose} title="Elegir plantilla" className={`w-full overflow-hidden ${step === 'preview' ? 'max-w-3xl' : 'max-w-lg'}`}>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           {step === 'preview' ? (
@@ -195,8 +193,7 @@ export default function TemplateSelector({ onSelectBlank, onClose }: TemplateSel
             </div>
           )
         )}
-      </div>
-    </div>
+      </Modal>
   )
 }
 

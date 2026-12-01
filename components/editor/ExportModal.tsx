@@ -1,5 +1,6 @@
 'use client'
 
+import { Modal } from '@/components/ui/dialog'
 import { useState } from 'react'
 import { X, FileText, FileDown, Loader2 } from 'lucide-react'
 import { tiptapToMarkdown } from '@/lib/utils/tiptap-to-markdown'
@@ -131,8 +132,7 @@ export default function ExportModal({ title, content, onClose }: ExportModalProp
   }
 
   return (
-    <div className="modal-anim fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-panel border border-border rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
+    <Modal onClose={onClose} title="Exportar nota" className="w-full max-w-sm overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div>
@@ -185,7 +185,6 @@ export default function ExportModal({ title, content, onClose }: ExportModalProp
             {exporting === 'pdf' && <Loader2 size={16} className="text-muted animate-spin ml-auto shrink-0" />}
           </button>
         </div>
-      </div>
-    </div>
+      </Modal>
   )
 }
