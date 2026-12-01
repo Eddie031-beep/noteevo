@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { User, Settings, Sparkles, HardDrive, ArrowLeft, Check, Loader2, Minus, Plus } from 'lucide-react'
 import { getProfile, updateProfile } from '@/lib/db/settings'
 import AiKeySettings from '@/components/settings/AiKeySettings'
+import { Reveal } from '@/components/ui/reveal'
 import BackupSettings from '@/components/settings/BackupSettings'
 import { useProfileStore } from '@/store/profileStore'
 import { useUIStore } from '@/store/uiStore'
@@ -183,7 +184,7 @@ export default function SettingsPage() {
   ]
 
   return (
-    <div className="min-h-full bg-background">
+    <Reveal className="min-h-full bg-background">
       <div className="max-w-2xl mx-auto px-6 py-8">
         {/* Header */}
         <div className="flex items-center gap-3 mb-8">
@@ -436,6 +437,6 @@ export default function SettingsPage() {
 
         )}
       </div>
-    </div>
+    </Reveal>
   )
 }
