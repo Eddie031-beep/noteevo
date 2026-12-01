@@ -13,12 +13,12 @@ import {
 import { format, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import {
-  FileText, BookOpen, Tag, CheckSquare, Paperclip, CalendarClock, Users,
+  FileText, BookOpen, Tag, CheckSquare, Paperclip, CalendarClock,
 } from 'lucide-react'
 import {
   getUserStats, getDashboardExtras,
   type UserStats, type DashboardExtras,
-} from '@/lib/supabase/stats'
+} from '@/lib/db/stats'
 
 const ACCENT = '#c24366'
 
@@ -36,7 +36,6 @@ function StatsGrid({ stats }: { stats: UserStats }) {
     { label: 'Tareas pendientes', value: stats.pending_tasks, icon: <CheckSquare size={16} /> },
     { label: 'Archivos', value: stats.total_attachments, icon: <Paperclip size={16} /> },
     { label: 'Esta semana', value: stats.notes_this_week, icon: <CalendarClock size={16} /> },
-    { label: 'Spaces', value: stats.spaces_count, icon: <Users size={16} /> },
   ]
 
   return (

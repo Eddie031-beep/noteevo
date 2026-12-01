@@ -13,15 +13,13 @@ import AdvancedSearchPanel from '@/components/notes/AdvancedSearchPanel'
 import TaskList from '@/components/tasks/TaskList'
 import FilesView from '@/components/files/FilesView'
 import CalendarView from '@/components/calendar/CalendarView'
-import SpacesView from '@/components/spaces/SpacesView'
-import SharedWithMeView from '@/components/spaces/SharedWithMeView'
 import TemplatesView from '@/components/templates/TemplatesView'
 import TagsView from '@/components/tags/TagsView'
 import AiAssistantView from '@/components/ai/AiAssistantView'
 import HomeView from '@/components/home/HomeView'
 import { AnimatePresence, motion } from 'motion/react'
 import { durations, easeOut } from '@/lib/motion/tokens'
-import { getAllNotesWithNotebook, createQuickNote, type NoteWithNotebook } from '@/lib/supabase/notes'
+import { getAllNotesWithNotebook, createQuickNote, type NoteWithNotebook } from '@/lib/db/notes'
 import { extractTextPreview } from '@/lib/utils/tiptap'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -148,12 +146,10 @@ export default function DashboardPage() {
   const showTasks = currentView === 'tasks'
   const showFiles = currentView === 'files'
   const showCalendar = currentView === 'calendar'
-  const showSpaces = currentView === 'spaces'
-  const showShared = currentView === 'shared'
   const showTemplates = currentView === 'templates'
   const showAiAssistant = currentView === 'ai-assistant'
 
-  const showEditor = !showHome && !showAdvancedSearch && !showTags && !showTasks && !showFiles && !showCalendar && !showSpaces && !showShared && !showTemplates && !showAiAssistant
+  const showEditor = !showHome && !showAdvancedSearch && !showTags && !showTasks && !showFiles && !showCalendar && !showTemplates && !showAiAssistant
 
   return (
     <div className="flex h-full bg-background">
@@ -190,8 +186,6 @@ export default function DashboardPage() {
           {showTasks && <TaskList />}
           {showFiles && <FilesView />}
           {showCalendar && <CalendarView />}
-          {showSpaces && <SpacesView />}
-          {showShared && <SharedWithMeView />}
           {showTemplates && <TemplatesView />}
           {showAiAssistant && <AiAssistantView />}
         </>

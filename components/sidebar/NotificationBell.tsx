@@ -3,17 +3,14 @@
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 
 import { useState, useRef, useEffect } from 'react'
-import { Bell, Users, Clock, Share2, UserMinus, X, CheckCheck, Trash2 } from 'lucide-react'
+import { Bell, Clock, X, CheckCheck, Trash2 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { useNotifications } from '@/hooks/useNotifications'
 import type { Notification, NotificationType } from '@/types'
 
 const typeIcon: Record<NotificationType, React.ReactNode> = {
-  space_invite: <Users size={14} />,
   task_reminder: <Clock size={14} />,
-  note_shared: <Share2 size={14} />,
-  space_removed: <UserMinus size={14} />,
 }
 
 interface NotificationBellProps {

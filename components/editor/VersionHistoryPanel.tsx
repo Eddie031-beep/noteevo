@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { X, History, RotateCcw, Clock, Loader2, Trash2, Save } from 'lucide-react'
-import { getVersions, deleteVersion } from '@/lib/supabase/versions'
+import { getVersions, deleteVersion } from '@/lib/db/versions'
 import type { NoteVersion } from '@/types'
 import { format, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'

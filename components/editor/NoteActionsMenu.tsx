@@ -5,7 +5,7 @@ import {
   MoreHorizontal, FolderInput, Copy, LayoutTemplate,
   Download, History, Maximize2, Minimize2, Trash2, Star, Loader2,
 } from 'lucide-react'
-import { trashNote, toggleFavorite, createNote, updateNote } from '@/lib/supabase/notes'
+import { trashNote, toggleFavorite, createNote, updateNote } from '@/lib/db/notes'
 import { useNoteStore } from '@/store/noteStore'
 import { useUIStore } from '@/store/uiStore'
 import type { Note } from '@/types'

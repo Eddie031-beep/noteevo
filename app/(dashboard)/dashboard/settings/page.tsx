@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { User, Settings, Bell, ArrowLeft, Camera, Check, Loader2, Minus, Plus } from 'lucide-react'
-import { getProfile, updateProfile, uploadAvatar } from '@/lib/supabase/profile'
+import { User, Settings, Sparkles, ArrowLeft, Check, Loader2, Minus, Plus } from 'lucide-react'
+import { getProfile, updateProfile } from '@/lib/db/settings'
+import AiKeySettings from '@/components/settings/AiKeySettings'
 import { useProfileStore } from '@/store/profileStore'
 import { useUIStore } from '@/store/uiStore'
 import {
@@ -13,9 +14,8 @@ import {
   MAX_EDITOR_FONT_SIZE,
   fontStackForKey,
 } from '@/lib/constants/editor-fonts'
-import type { UserProfile } from '@/types'
 
-type Tab = 'perfil' | 'preferencias' | 'notificaciones'
+type Tab = 'perfil' | 'preferencias' | 'ia'
 
 const LANGUAGES = [
   { value: 'es', label: 'Español' },
@@ -76,7 +76,6 @@ export default function SettingsPage() {
   const { setTheme: setStoreTheme } = useUIStore()
 
   const [activeTab, setActiveTab] = useState<Tab>('perfil')
-  const [profile, setLocalProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [savedTab, setSavedTab] = useState<Tab | null>(null)
@@ -85,23 +84,15 @@ export default function SettingsPage() {
   // Perfil
   const [displayName, setDisplayName] = useState('')
   const [bio, setBio] = useState('')
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
-  const [avatarFile, setAvatarFile] = useState<File | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Preferencias
   const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark')
   const [language, setLanguage] = useState('es')
   const [timezone, setTimezone] = useState('America/Panama')
 
-  // Notificaciones
-  const [emailNotifications, setEmailNotifications] = useState(true)
-
   useEffect(() => {
     getProfile()
       .then((p) => {
-        if (!p) return
-        setLocalProfile(p)
         setStoreProfile(p)
         setDisplayName(p.display_name ?? '')
         setBio(p.bio ?? '')
@@ -109,18 +100,10 @@ export default function SettingsPage() {
         setStoreTheme(p.theme ?? 'dark')
         setLanguage(p.language ?? 'es')
         setTimezone(p.timezone ?? 'America/Panama')
-        setEmailNotifications(p.email_notifications ?? true)
       })
       .catch(() => setError('Error al cargar el perfil'))
       .finally(() => setLoading(false))
   }, [setStoreProfile])
-
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setAvatarFile(file)
-    setAvatarPreview(URL.createObjectURL(file))
-  }
 
   const showSaved = (tab: Tab) => {
     setSavedTab(tab)
@@ -131,17 +114,10 @@ export default function SettingsPage() {
     setSaving(true)
     setError(null)
     try {
-      let avatarUrl = profile?.avatar_url ?? null
-      if (avatarFile) {
-        avatarUrl = await uploadAvatar(avatarFile)
-        setAvatarFile(null)
-      }
       const updated = await updateProfile({
         display_name: displayName.trim() || null,
         bio: bio.trim() || null,
-        avatar_url: avatarUrl,
       })
-      setLocalProfile(updated)
       setStoreProfile(updated)
       showSaved('perfil')
     } catch (err) {
@@ -156,27 +132,11 @@ export default function SettingsPage() {
     setError(null)
     try {
       const updated = await updateProfile({ theme, language, timezone })
-      setLocalProfile(updated)
       setStoreProfile(updated)
       setStoreTheme(theme)
       showSaved('preferencias')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al guardar las preferencias')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const saveNotificaciones = async () => {
-    setSaving(true)
-    setError(null)
-    try {
-      const updated = await updateProfile({ email_notifications: emailNotifications })
-      setLocalProfile(updated)
-      setStoreProfile(updated)
-      showSaved('notificaciones')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al guardar las notificaciones')
     } finally {
       setSaving(false)
     }
@@ -214,17 +174,10 @@ export default function SettingsPage() {
 
   const fontPreviewStack = fontStackForKey(editorFontFamily)
 
-  const avatarSrc = avatarPreview ?? (
-    profile?.avatar_url
-      ? `${profile.avatar_url}?t=${new Date(profile.updated_at).getTime()}`
-      : null
-  )
-  const initials = (displayName || 'U').slice(0, 2).toUpperCase()
-
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'perfil', label: 'Perfil', icon: <User size={14} /> },
     { id: 'preferencias', label: 'Preferencias', icon: <Settings size={14} /> },
-    { id: 'notificaciones', label: 'Notificaciones', icon: <Bell size={14} /> },
+    { id: 'ia', label: 'Inteligencia artificial', icon: <Sparkles size={14} /> },
   ]
 
   return (
@@ -241,7 +194,7 @@ export default function SettingsPage() {
           </button>
           <div>
             <h1 className="text-xl font-semibold text-foreground">Configuración</h1>
-            <p className="text-xs text-muted mt-0.5">Personaliza tu cuenta y preferencias</p>
+            <p className="text-xs text-muted mt-0.5">Personaliza NoteEvo en este equipo</p>
           </div>
         </div>
 
@@ -279,49 +232,6 @@ export default function SettingsPage() {
             {/* ── Perfil ── */}
             {activeTab === 'perfil' && (
               <div className="space-y-6">
-                {/* Avatar */}
-                <div className="flex items-center gap-5">
-                  <div className="relative group">
-                    {avatarSrc ? (
-                      <img
-                        src={avatarSrc}
-                        alt="Avatar"
-                        className="w-20 h-20 rounded-2xl object-cover border border-border"
-                      />
-                    ) : (
-                      <div className="w-20 h-20 rounded-2xl bg-accent/20 border border-border flex items-center justify-center">
-                        <span className="text-xl font-bold text-accent">{initials}</span>
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="absolute inset-0 rounded-2xl bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition cursor-pointer"
-                    >
-                      <Camera size={18} className="text-white" />
-                    </button>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Foto de perfil</p>
-                    <p className="text-xs text-muted mt-0.5">JPG, PNG o WebP · Máx. 2 MB</p>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="mt-2 text-xs text-accent hover:text-accent-light transition cursor-pointer"
-                    >
-                      Cambiar foto
-                    </button>
-                  </div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleAvatarChange}
-                    className="hidden"
-                  />
-                </div>
-
-                {/* Nombre */}
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-1.5">
                     Nombre visible
@@ -515,43 +425,10 @@ export default function SettingsPage() {
               </div>
             )}
 
-            {/* ── Notificaciones ── */}
-            {activeTab === 'notificaciones' && (
-              <div className="space-y-6">
-                <div className="flex items-center justify-between p-4 bg-surface rounded-xl border border-border">
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      Notificaciones por email
-                    </p>
-                    <p className="text-xs text-muted mt-0.5">
-                      Recibe recordatorios de tareas y actualizaciones por correo
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={emailNotifications}
-                    onClick={() => setEmailNotifications(!emailNotifications)}
-                    className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                      emailNotifications ? 'bg-accent' : 'bg-border'
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                        emailNotifications ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                <SaveButton
-                  saving={saving}
-                  saved={savedTab === 'notificaciones'}
-                  onClick={saveNotificaciones}
-                />
-              </div>
-            )}
+            {/* ── Inteligencia artificial ── */}
+            {activeTab === 'ia' && <AiKeySettings />}
           </>
+
         )}
       </div>
     </div>

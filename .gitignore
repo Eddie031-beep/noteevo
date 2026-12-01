@@ -49,4 +49,4 @@ next-env.d.ts
 /e2e/.auth/
 
 # sql.js wasm copiado por scripts/copy-sqljs-wasm.mjs
-/public/sql-wasm.wasm
+/public/sql-wasm*.wasm

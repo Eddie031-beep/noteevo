@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useNoteStore } from '@/store/noteStore'
 import { useUIStore } from '@/store/uiStore'
-import { searchNotes } from '@/lib/supabase/search'
+import { searchNotes } from '@/lib/db/search'
 import { extractTextPreview } from '@/lib/utils/tiptap'
 import type { Note } from '@/types'
 import { format } from 'date-fns'

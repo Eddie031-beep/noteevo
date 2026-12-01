@@ -10,7 +10,7 @@ import {
 } from '@/lib/constants/editor-fonts'
 import { useNoteStore } from '@/store/noteStore'
 import { useProfileStore } from '@/store/profileStore'
-import { updateNoteTypography } from '@/lib/supabase/notes'
+import { updateNoteTypography } from '@/lib/db/notes'
 import ToolbarTooltip from './ToolbarTooltip'
 
 interface NoteTypographyPopoverProps {

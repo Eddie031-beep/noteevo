@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { X, Link, FileText, Loader2 } from 'lucide-react'
-import { getBacklinks } from '@/lib/supabase/note-links'
-import type { BacklinkNote } from '@/lib/supabase/note-links'
+import { getBacklinks } from '@/lib/db/note-links'
+import type { BacklinkNote } from '@/lib/db/note-links'
 import { useNoteStore } from '@/store/noteStore'
 import { formatDistanceToNow, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'

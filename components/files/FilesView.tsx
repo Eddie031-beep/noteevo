@@ -7,10 +7,10 @@ import {
   deleteAttachment,
   getAttachmentUrl,
   uploadAttachment,
-} from '@/lib/supabase/attachments'
-import type { AttachmentWithNote } from '@/lib/supabase/attachments'
-import { getNoteById, getAllNotesWithNotebook } from '@/lib/supabase/notes'
-import type { NoteWithNotebook } from '@/lib/supabase/notes'
+} from '@/lib/db/attachments'
+import type { AttachmentWithNote } from '@/lib/db/attachments'
+import { getNoteById, getAllNotesWithNotebook } from '@/lib/db/notes'
+import type { NoteWithNotebook } from '@/lib/db/notes'
 import { useNoteStore } from '@/store/noteStore'
 import { useUIStore } from '@/store/uiStore'
 import {

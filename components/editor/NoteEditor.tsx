@@ -1,18 +1,16 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import Placeholder from '@tiptap/extension-placeholder'
 import { sharedEditorExtensions } from '@/lib/editor/extensions'
 import { ActiveNodeHighlight } from '@/lib/editor/active-node-extension'
 import { useNoteStore } from '@/store/noteStore'
-import { useNotebookStore } from '@/store/notebookStore'
-import { useSpaceStore } from '@/store/spaceStore'
 import { useUIStore } from '@/store/uiStore'
 import { useProfileStore } from '@/store/profileStore'
 import { fontStackForKey } from '@/lib/constants/editor-fonts'
-import { updateNote } from '@/lib/supabase/notes'
-import { uploadNoteImage } from '@/lib/supabase/storage'
+import { updateNote } from '@/lib/db/notes'
+import { uploadNoteImage } from '@/lib/db/storage'
 import {
   Bold, Italic, Underline as UnderlineIcon,
   Strikethrough, Highlighter,
@@ -34,7 +32,6 @@ import AiChatPanel from './AiChatPanel'
 import AiSmartTags from './AiSmartTags'
 import AiImproveToolbar from './AiImproveToolbar'
 import ExportModal from './ExportModal'
-import ShareControls from './ShareControls'
 import VersionHistoryPanel from './VersionHistoryPanel'
 import SaveAsTemplateModal from '@/components/templates/SaveAsTemplateModal'
 import MoveNoteModal from '@/components/notes/MoveNoteModal'
@@ -44,8 +41,8 @@ import NoteTypographyPopover from './NoteTypographyPopover'
 import AiMenuExpanded from './AiMenuExpanded'
 import NoteActionsMenu from './NoteActionsMenu'
 import TableToolbar from './TableToolbar'
-import { saveVersion, getVersionCount } from '@/lib/supabase/versions'
-import { syncNoteLinks } from '@/lib/supabase/note-links'
+import { saveVersion, getVersionCount } from '@/lib/db/versions'
+import { syncNoteLinks } from '@/lib/db/note-links'
 import { NoteLinkExtension } from '@/lib/editor/notelink-extension'
 import BacklinksPanel from './BacklinksPanel'
 import NoteLinkMenu from './NoteLinkMenu'
@@ -113,8 +110,6 @@ function countWords(text: string): number {
 
 export default function NoteEditor() {
   const { selectedNote, updateNote: updateNoteStore } = useNoteStore()
-  const { notebooks } = useNotebookStore()
-  const { spaces } = useSpaceStore()
   const { isFocusMode, currentView, isNoteListCollapsed, setNoteListCollapsed, isTypewriterMode, toggleTypewriterMode } = useUIStore()
   // Tipografía del editor (Phase 17 id:61). Dos capas por UBICACIÓN: el default
   // GLOBAL vive en el perfil (estado vivo abajo); el override POR NOTA en las
@@ -155,13 +150,8 @@ export default function NoteEditor() {
 
   const readingMinutes = Math.max(1, Math.ceil(wordCount / 238))
 
-  const isReadOnly = useMemo(() => {
-    if (!selectedNote?.notebook_id) return false
-    const notebook = notebooks.find((nb) => nb.id === selectedNote.notebook_id)
-    if (!notebook?.space_id) return false
-    const space = spaces.find((sp) => sp.id === notebook.space_id)
-    return space?.user_role === 'viewer'
-  }, [selectedNote, notebooks, spaces])
+  // Sin Spaces no hay notas de solo lectura; se conserva el flag por si vuelve.
+  const isReadOnly = false
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -508,10 +498,6 @@ export default function NoteEditor() {
           {/* Spacer */}
           <div className="flex-1" />
 
-          {/* Share controls */}
-          {selectedNote && (
-            <ShareControls noteId={selectedNote.id} noteTitle={selectedNote.title} />
-          )}
 
           {/* Note Actions ⋯ */}
           {selectedNote && (

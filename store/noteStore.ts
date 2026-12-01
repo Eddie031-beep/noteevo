@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { Note } from '@/types'
-import { getNotesByNotebook, createNote as createNoteApi } from '@/lib/supabase/notes'
+import { getNotesByNotebook, createNote as createNoteApi } from '@/lib/db/notes'
 
 interface NoteStore {
   notes: Note[]

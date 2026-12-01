@@ -19,7 +19,7 @@ import CommandPalette from '@/components/command/CommandPalette'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { useUIStore } from '@/store/uiStore'
 import { useNoteStore } from '@/store/noteStore'
-import { updateNote } from '@/lib/supabase/notes'
+import { updateNote } from '@/lib/db/notes'
 
 function DashboardInner({ children }: { children: React.ReactNode }) {
   useKeyboardShortcuts()

@@ -8,8 +8,6 @@ export interface UserStats {
   pending_tasks: number
   total_attachments: number
   notes_this_week: number
-  /** Siempre 0: Spaces no existe en la versión local. Se conserva por compatibilidad. */
-  spaces_count: number
 }
 
 export interface ActivityPoint {
@@ -61,7 +59,6 @@ export async function getUserStats(): Promise<UserStats> {
     pending_tasks: Number(r.pending_tasks),
     total_attachments: Number(r.total_attachments),
     notes_this_week: Number(r.notes_this_week),
-    spaces_count: 0,
   }
 }
 

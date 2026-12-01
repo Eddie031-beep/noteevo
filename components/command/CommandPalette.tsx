@@ -5,24 +5,23 @@ import { useRouter } from 'next/navigation'
 import { useUIStore } from '@/store/uiStore'
 import { useNotebookStore } from '@/store/notebookStore'
 import { useNoteStore } from '@/store/noteStore'
-import { useSpaceStore } from '@/store/spaceStore'
-import { createNote } from '@/lib/supabase/notes'
-import { searchNotes } from '@/lib/supabase/search'
-import { updateProfile } from '@/lib/supabase/profile'
+import { createNote } from '@/lib/db/notes'
+import { searchNotes } from '@/lib/db/search'
+import { updateProfile } from '@/lib/db/settings'
 import SaveAsTemplateModal from '@/components/templates/SaveAsTemplateModal'
 import {
   Home, FileText, Star, CheckSquare, Calendar, LayoutTemplate,
-  Trash2, Tag, Sparkles, Share2, Settings, Sun, Moon, Monitor,
-  BookOpen, Users, Plus, Search, X,
+  Trash2, Tag, Sparkles, Settings, Sun, Moon, Monitor,
+  BookOpen, Plus, Search, X,
 } from 'lucide-react'
 import type { Note } from '@/types'
 
 type View =
   | 'home' | 'notebooks' | 'all-notes' | 'favorites' | 'trash'
   | 'search' | 'advanced-search' | 'tags-view' | 'notebooks-view' | 'tasks' | 'files'
-  | 'calendar' | 'spaces' | 'shared' | 'settings' | 'templates' | 'ai-assistant'
+  | 'calendar' | 'settings' | 'templates' | 'ai-assistant'
 
-type SectionKey = 'acciones' | 'ir-a' | 'libretas' | 'spaces' | 'notas'
+type SectionKey = 'acciones' | 'ir-a' | 'libretas' | 'notas'
 
 interface CommandItem {
   id: string
@@ -37,11 +36,10 @@ const SECTION_LABELS: Record<SectionKey, string> = {
   acciones: 'Acciones',
   'ir-a': 'Ir a',
   libretas: 'Libretas',
-  spaces: 'Spaces',
   notas: 'Notas',
 }
 
-const SECTION_ORDER: SectionKey[] = ['acciones', 'ir-a', 'libretas', 'spaces', 'notas']
+const SECTION_ORDER: SectionKey[] = ['acciones', 'ir-a', 'libretas', 'notas']
 
 export default function CommandPalette() {
   const router = useRouter()
@@ -53,7 +51,6 @@ export default function CommandPalette() {
   } = useUIStore()
   const { notebooks, selectedNotebook, setSelectedNotebook } = useNotebookStore()
   const { selectedNote, addNote, setSelectedNote } = useNoteStore()
-  const { spaces, setSelectedSpace } = useSpaceStore()
 
   const [query, setQuery] = useState('')
   const [searchResults, setSearchResults] = useState<Note[]>([])
@@ -204,7 +201,6 @@ export default function CommandPalette() {
       { id: 'nav-trash', icon: <Trash2 size={15} />, label: 'Papelera', fn: goTo('trash') },
       { id: 'nav-tags', icon: <Tag size={15} />, label: 'Etiquetas', fn: goTo('tags-view') },
       { id: 'nav-ai', icon: <Sparkles size={15} />, label: 'Asistente IA', fn: goTo('ai-assistant') },
-      { id: 'nav-shared', icon: <Share2 size={15} />, label: 'Compartido conmigo', fn: goTo('shared') },
       {
         id: 'nav-settings',
         icon: <Settings size={15} />,
@@ -238,22 +234,6 @@ export default function CommandPalette() {
         }),
       }))
 
-    // ── SPACES ─────────────────────────────────────────────────
-    const spacesItems: CommandItem[] = spaces
-      .filter(({ name }) => matches(name))
-      .map((sp) => ({
-        id: `space-${sp.id}`,
-        icon: <Users size={15} />,
-        label: sp.name,
-        section: 'spaces' as SectionKey,
-        onExecute: withClose(() => {
-          setSelectedSpace(sp)
-          setCurrentView('spaces')
-          setSelectedNotebook(null)
-          router.push('/dashboard')
-        }),
-      }))
-
     // ── NOTAS (search results) ─────────────────────────────────
     const notasItems: CommandItem[] = searchResults.map((note) => ({
       id: `note-${note.id}`,
@@ -269,20 +249,18 @@ export default function CommandPalette() {
       }),
     }))
 
-    return [...acciones, ...irA, ...libretas, ...spacesItems, ...notasItems]
+    return [...acciones, ...irA, ...libretas, ...notasItems]
   }, [
     query,
     selectedNote,
     selectedNotebook,
     notebooks,
-    spaces,
     searchResults,
     close,
     applyTheme,
     setCurrentView,
     setSelectedNotebook,
     setSelectedNote,
-    setSelectedSpace,
     addNote,
     router,
   ])

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Smile } from 'lucide-react'
 import { useNoteStore } from '@/store/noteStore'
-import { updateNoteEmoji } from '@/lib/supabase/notes'
+import { updateNoteEmoji } from '@/lib/db/notes'
 
 const FREQUENT_EMOJIS = [
   '📝', '✏️', '📌', '📎', '🔖', '💡', '🎯', '🔍',

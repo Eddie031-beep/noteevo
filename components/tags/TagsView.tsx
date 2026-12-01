@@ -20,7 +20,7 @@ import {
   renameTag,
   deleteTagWithRelations,
   getNotesByTag,
-} from '@/lib/supabase/tags'
+} from '@/lib/db/tags'
 import { useTagStore } from '@/store/tagStore'
 import { useNoteStore } from '@/store/noteStore'
 import { useNotebookStore } from '@/store/notebookStore'

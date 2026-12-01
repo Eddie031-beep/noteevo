@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { Note } from '@/types'
 
-// Aislar el store de la capa Supabase
-vi.mock('@/lib/supabase/notes', () => ({
+// Aislar el store de la capa de datos
+vi.mock('@/lib/db/notes', () => ({
   getNotesByNotebook: vi.fn(),
   createNote: vi.fn(),
 }))

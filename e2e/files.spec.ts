@@ -1,14 +1,14 @@
 import path from 'node:path'
 import { test, expect } from '@playwright/test'
 import { PREFIX } from './helpers/constants'
-import { createNotebook, createNote } from './helpers/actions'
+import { openApp, createNotebook, createNote } from './helpers/actions'
 
 const SAMPLE_FILE = `${PREFIX}sample.txt`
 
 test('subir un archivo adjunto a una nota', async ({ page }) => {
   const notebookName = `${PREFIX}NB-${Date.now()}`
 
-  await page.goto('/dashboard')
+  await openApp(page)
   await createNotebook(page, notebookName)
   await createNote(page)
 

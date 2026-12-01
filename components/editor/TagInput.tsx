@@ -8,7 +8,7 @@ import {
   addTagToNote,
   removeTagFromNote,
   createTag,
-} from '@/lib/supabase/tags'
+} from '@/lib/db/tags'
 import type { Tag } from '@/types'
 
 interface Props {

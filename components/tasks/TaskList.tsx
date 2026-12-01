@@ -6,8 +6,8 @@ import { useTaskStore } from '@/store/taskStore'
 import {
   getTasks, createTask, toggleTaskComplete, deleteTask,
   getTasksWithNotebook,
-} from '@/lib/supabase/tasks'
-import type { TaskWithContext } from '@/lib/supabase/tasks'
+} from '@/lib/db/tasks'
+import type { TaskWithContext } from '@/lib/db/tasks'
 import TaskModal from './TaskModal'
 import EmptyState from '@/components/ui/EmptyState'
 import {

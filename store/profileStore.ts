@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { UserProfile } from '@/types'
-import { updateProfile } from '@/lib/supabase/profile'
+import { updateProfile } from '@/lib/db/settings'
 import {
   DEFAULT_EDITOR_FONT,
   DEFAULT_EDITOR_FONT_SIZE,

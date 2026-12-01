@@ -5,6 +5,9 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
 const require = createRequire(import.meta.url)
-const src = join(dirname(require.resolve('sql.js')), 'sql-wasm.wasm')
+const dist = dirname(require.resolve('sql.js'))
 mkdirSync('public', { recursive: true })
-copyFileSync(src, join('public', 'sql-wasm.wasm'))
+// sql.js usa sql-wasm-browser.wasm en el bundle de navegador y sql-wasm.wasm en Node
+for (const name of ['sql-wasm.wasm', 'sql-wasm-browser.wasm']) {
+  copyFileSync(join(dist, name), join('public', name))
+}

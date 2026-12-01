@@ -74,7 +74,7 @@ describe('estadísticas locales', () => {
     const s = await getUserStats()
     expect(s).toMatchObject({
       total_notes: 1, total_notebooks: 1, total_tags: 1, total_tasks: 1,
-      pending_tasks: 1, total_attachments: 0, notes_this_week: 1, spaces_count: 0,
+      pending_tasks: 1, total_attachments: 0, notes_this_week: 1,
     })
   })
 

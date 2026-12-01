@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { X, FileText, LayoutTemplate, Loader2, ArrowLeft } from 'lucide-react'
-import { getTemplates } from '@/lib/supabase/templates'
-import { createNote, updateNote } from '@/lib/supabase/notes'
+import { getTemplates } from '@/lib/db/templates'
+import { createNote, updateNote } from '@/lib/db/notes'
 import { useNotebookStore } from '@/store/notebookStore'
 import { useNoteStore } from '@/store/noteStore'
 import { useUIStore } from '@/store/uiStore'

@@ -2,11 +2,9 @@ import { getDb } from './driver'
 import { newId, now, LOCAL_USER_ID } from './rows'
 import type { Notebook } from '@/types'
 
-type NotebookRow = Omit<Notebook, 'space_id'>
-
 export async function getNotebooks(): Promise<Notebook[]> {
   const db = await getDb()
-  return db.select<NotebookRow>('SELECT * FROM notebooks ORDER BY created_at DESC')
+  return db.select<Notebook>('SELECT * FROM notebooks ORDER BY created_at DESC')
 }
 
 export async function createNotebook(name: string, description?: string): Promise<Notebook> {

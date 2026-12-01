@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTaskStore } from '@/store/taskStore'
-import { getTasks, createTask } from '@/lib/supabase/tasks'
+import { getTasks, createTask } from '@/lib/db/tasks'
 import TaskModal from '@/components/tasks/TaskModal'
 import EmptyState from '@/components/ui/EmptyState'
 import { ChevronLeft, ChevronRight, Plus, Calendar, Clock } from 'lucide-react'

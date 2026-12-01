@@ -1,16 +1,16 @@
 import { test, expect } from '@playwright/test'
 import { PREFIX } from './helpers/constants'
-import { createNotebook, createNote } from './helpers/actions'
+import { openApp, createNotebook, createNote } from './helpers/actions'
 
 test('buscar una nota por su título', async ({ page }) => {
   const notebookName = `${PREFIX}NB-${Date.now()}`
   const noteTitle = `${PREFIX}buscar-${Date.now()}`
 
-  await page.goto('/dashboard')
+  await openApp(page)
   await createNotebook(page, notebookName)
   await createNote(page)
 
-  // Asignar un título único y dar tiempo al autosave (~800ms) + indexación tsvector.
+  // Asignar un título único y dar tiempo al autosave (~800ms).
   const titleInput = page.getByTestId('note-title-input')
   await titleInput.click()
   await titleInput.fill(noteTitle)

@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Sparkles, Send, Loader2, FileText, Layers, Ban, User, Bot } from 'lucide-react'
+import Link from 'next/link'
+import { Sparkles, Send, Loader2, FileText, Layers, Ban, User, Bot, KeyRound } from 'lucide-react'
 import { useNoteStore } from '@/store/noteStore'
-import { getAllNotesWithNotebook } from '@/lib/supabase/notes'
+import { getAllNotesWithNotebook } from '@/lib/db/notes'
 import { extractTextPreview } from '@/lib/utils/tiptap'
 import { localFetch } from '@/lib/local-api'
+import { getApiKey } from '@/lib/ai/api-key'
 
 type ContextMode = 'none' | 'active' | 'all'
 
@@ -35,6 +37,11 @@ export default function AiAssistantView() {
   const [error, setError] = useState<string | null>(null)
   const [allNotesContext, setAllNotesContext] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [hasKey, setHasKey] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    getApiKey().then((k) => setHasKey(!!k)).catch(() => setHasKey(false))
+  }, [])
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
@@ -126,7 +133,7 @@ export default function AiAssistantView() {
             </div>
             <div>
               <h1 className="text-xl font-semibold text-foreground">Asistente IA</h1>
-              <p className="text-xs text-muted">Hasta 20 mensajes al día · el historial se borra al recargar</p>
+              <p className="text-xs text-muted">Usa tu clave de Groq · el historial se borra al recargar</p>
             </div>
           </div>
 
@@ -149,6 +156,20 @@ export default function AiAssistantView() {
               </button>
             ))}
           </div>
+          {hasKey === false && (
+            <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border border-accent/30 bg-accent/10">
+              <p className="text-xs text-foreground flex items-center gap-2">
+                <KeyRound size={14} className="text-accent shrink-0" />
+                Para usar el asistente, agrega tu clave gratuita de Groq en Ajustes.
+              </p>
+              <Link
+                href="/dashboard/settings"
+                className="shrink-0 text-xs font-medium px-3 py-1.5 rounded-md bg-accent text-white hover:bg-accent-light transition"
+              >
+                Ir a Ajustes
+              </Link>
+            </div>
+          )}
           {activeDisabled && (
             <p className="text-xs text-amber-500">No hay ninguna nota abierta; el contexto irá vacío.</p>
           )}

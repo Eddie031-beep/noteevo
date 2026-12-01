@@ -3,8 +3,8 @@
 import { useRef, useState } from 'react'
 import { ImagePlus, Trash2, RefreshCw, Loader2, X } from 'lucide-react'
 import { useNoteStore } from '@/store/noteStore'
-import { updateCover } from '@/lib/supabase/notes'
-import { uploadNoteCover } from '@/lib/supabase/storage'
+import { updateCover } from '@/lib/db/notes'
+import { uploadNoteCover } from '@/lib/db/storage'
 
 const GRADIENTS = [
   'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',

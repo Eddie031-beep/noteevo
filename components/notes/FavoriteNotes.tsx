@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useNoteStore } from '@/store/noteStore'
-import { getFavoriteNotes } from '@/lib/supabase/notes'
+import { getFavoriteNotes } from '@/lib/db/notes'
 import { extractTextPreview } from '@/lib/utils/tiptap'
 import type { Note } from '@/types'
 import { format } from 'date-fns'

@@ -1,13 +1,14 @@
 import { defineConfig, devices } from '@playwright/test'
-import { loadTestEnv } from './e2e/helpers/env'
-
-loadTestEnv()
 
 const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:3000'
 
+/**
+ * E2E contra `npm run dev` en modo navegador: la base es sql.js en IndexedDB,
+ * aislada por contexto de navegador, así que cada test empieza con datos vacíos
+ * y no hace falta cuenta ni limpieza.
+ */
 export default defineConfig({
   testDir: './e2e',
-  // La cuenta de prueba es compartida: corremos en serie para que los tests no se pisen.
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
@@ -23,16 +24,7 @@ export default defineConfig({
     video: 'retain-on-failure',
     viewport: { width: 1440, height: 900 },
   },
-  projects: [
-    { name: 'setup', testMatch: /global\.setup\.ts/ },
-    { name: 'cleanup', testMatch: /global\.teardown\.ts/ },
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/user.json' },
-      dependencies: ['setup'],
-      teardown: 'cleanup',
-    },
-  ],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'npm run dev',
     url: BASE_URL,

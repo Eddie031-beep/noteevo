@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { X, Search, BookOpen, Check, Loader2 } from 'lucide-react'
 import { useNotebookStore } from '@/store/notebookStore'
-import { updateNote } from '@/lib/supabase/notes'
+import { updateNote } from '@/lib/db/notes'
 import type { Note } from '@/types'
 
 interface MoveNoteModalProps {

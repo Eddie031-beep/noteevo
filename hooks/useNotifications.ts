@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import {
   getNotifications,
   markAsRead as markAsReadLib,
   markAllRead as markAllReadLib,
   deleteNotification as deleteNotificationLib,
-} from '@/lib/supabase/notifications'
+  NOTIFICATIONS_CHANGED,
+} from '@/lib/db/notifications'
 import type { Notification } from '@/types'
 
 export function useNotifications() {
@@ -31,37 +31,12 @@ export function useNotifications() {
     load()
   }, [load])
 
+  // Sin Realtime: los recordatorios locales emiten NOTIFICATIONS_CHANGED al crearse.
   useEffect(() => {
-    const supabase = createClient()
-    let channel: ReturnType<typeof supabase.channel> | null = null
-    let cancelled = false
-
-    // getSession() reads from local storage — no network round-trip
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (cancelled || !session?.user) return
-
-      channel = supabase
-        .channel(`notifications-${session.user.id}`)
-        .on(
-          'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'notifications',
-            filter: `user_id=eq.${session.user.id}`,
-          },
-          (payload) => {
-            setNotifications((prev) => [payload.new as Notification, ...prev])
-          }
-        )
-        .subscribe()
-    })
-
-    return () => {
-      cancelled = true
-      if (channel) supabase.removeChannel(channel)
-    }
-  }, [])
+    const onChange = () => { void load() }
+    window.addEventListener(NOTIFICATIONS_CHANGED, onChange)
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED, onChange)
+  }, [load])
 
   const markAsRead = useCallback(async (id: string) => {
     await markAsReadLib(id)

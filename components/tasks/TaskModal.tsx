@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { X, Flag, Calendar, AlignLeft, FileText, Search, Check, Clock } from 'lucide-react'
 import type { Task } from '@/types'
-import { getAllNotesWithNotebook, type NoteWithNotebook } from '@/lib/supabase/notes'
+import { getAllNotesWithNotebook, type NoteWithNotebook } from '@/lib/db/notes'
 
 type Priority = Task['priority']
 

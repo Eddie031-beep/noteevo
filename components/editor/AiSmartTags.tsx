@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Sparkles, Check, X, Loader2, Tag } from 'lucide-react'
-import { createTag, addTagToNote, getTagsByNote } from '@/lib/supabase/tags'
+import { createTag, addTagToNote, getTagsByNote } from '@/lib/db/tags'
 import { useTagStore } from '@/store/tagStore'
 import { localFetch } from '@/lib/local-api'
 

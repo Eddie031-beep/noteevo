@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useUIStore } from '@/store/uiStore'
 import { useNotebookStore } from '@/store/notebookStore'
 import { useNoteStore } from '@/store/noteStore'
-import { createNote } from '@/lib/supabase/notes'
+import { createNote } from '@/lib/db/notes'
 
 export function useKeyboardShortcuts() {
   const { setCurrentView, setCheatsheetOpen, setFocusMode, isFocusMode, toggleSidebarCollapsed, toggleTypewriterMode, setCommandPaletteOpen } = useUIStore()

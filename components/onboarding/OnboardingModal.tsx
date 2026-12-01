@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { Sparkles, BookOpen, FileText, ArrowRight, Check, Loader2 } from 'lucide-react'
-import { getProfile, updateProfile } from '@/lib/supabase/profile'
-import { createNotebook } from '@/lib/supabase/notebooks'
-import { createNote } from '@/lib/supabase/notes'
+import { getProfile, updateProfile } from '@/lib/db/settings'
+import { createNotebook } from '@/lib/db/notebooks'
+import { createNote } from '@/lib/db/notes'
 import { useProfileStore } from '@/store/profileStore'
 import { useNotebookStore } from '@/store/notebookStore'
 import { useNoteStore } from '@/store/noteStore'

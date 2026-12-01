@@ -2,29 +2,26 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { useNotebookStore } from '@/store/notebookStore'
 import { useUIStore } from '@/store/uiStore'
 import { useTagStore } from '@/store/tagStore'
 import { useProfileStore } from '@/store/profileStore'
-import { getNotebooks, createNotebook, deleteNotebook, updateNotebook } from '@/lib/supabase/notebooks'
-import { getTags } from '@/lib/supabase/tags'
-import { getPendingTaskCount } from '@/lib/supabase/tasks'
-import { getMySpaces } from '@/lib/supabase/spaces'
-import { getProfile, updateProfile } from '@/lib/supabase/profile'
-import { useSpaceStore } from '@/store/spaceStore'
+import { getNotebooks, createNotebook, deleteNotebook, updateNotebook } from '@/lib/db/notebooks'
+import { getTags } from '@/lib/db/tags'
+import { getPendingTaskCount } from '@/lib/db/tasks'
+import { getProfile, updateProfile } from '@/lib/db/settings'
 import {
-  Home, FileText, BookOpen, Star, Trash2, LogOut,
+  Home, FileText, BookOpen, Star, Trash2,
   Plus, X, Search, Tag, CheckSquare, Paperclip,
-  Calendar, Users, Sparkles, ChevronDown, ChevronRight, ChevronLeft, Share2, LayoutTemplate, Pencil, Settings,
+  Calendar, Sparkles, ChevronDown, ChevronRight, ChevronLeft, LayoutTemplate, Pencil, Settings,
   Sun, Moon, Monitor, SlidersHorizontal, Upload,
 } from 'lucide-react'
 import NotificationBell from './NotificationBell'
 import ImportModal from '@/components/notes/ImportModal'
 import { useDroppable } from '@dnd-kit/core'
-import type { Notebook, Space } from '@/types'
+import type { Notebook } from '@/types'
 
-type View = 'home' | 'notebooks' | 'all-notes' | 'favorites' | 'trash' | 'search' | 'advanced-search' | 'tags-view' | 'notebooks-view' | 'tasks' | 'files' | 'calendar' | 'spaces' | 'shared' | 'settings' | 'templates' | 'ai-assistant'
+type View = 'home' | 'notebooks' | 'all-notes' | 'favorites' | 'trash' | 'search' | 'advanced-search' | 'tags-view' | 'notebooks-view' | 'tasks' | 'files' | 'calendar' | 'settings' | 'templates' | 'ai-assistant'
 
 interface NavItemProps {
   icon: React.ReactNode
@@ -190,7 +187,6 @@ export default function Sidebar() {
   } = useNotebookStore()
   const { currentView, setCurrentView, searchQuery, setSearchQuery, theme, setTheme, isSidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed } = useUIStore()
   const { setTags } = useTagStore()
-  const { spaces, setSpaces, selectedSpace, setSelectedSpace, removeSpace } = useSpaceStore()
   const { profile, setProfile } = useProfileStore()
 
   const [moreOpen, setMoreOpen] = useState(true)
@@ -198,15 +194,13 @@ export default function Sidebar() {
   const [creating, setCreating] = useState(false)
   const [showInput, setShowInput] = useState(false)
   const [notebooksOpen, setNotebooksOpen] = useState(true)
-  const [spacesOpen, setSpacesOpen] = useState(true)
   const [pendingCount, setPendingCount] = useState(0)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
-  const [userEmail, setUserEmail] = useState<string | null>(null)
   const [showImportModal, setShowImportModal] = useState(false)
   const accountMenuRef = useRef<HTMLDivElement>(null)
 
-  const accountName = profile?.display_name || userEmail || 'NoteEvo'
-  const accountInitials = (profile?.display_name || userEmail || 'N').slice(0, 2).toUpperCase()
+  const accountName = profile?.display_name || 'NoteEvo'
+  const accountInitials = (profile?.display_name || 'N').slice(0, 2).toUpperCase()
 
   // Cerrar el menú de cuenta al hacer click fuera o pulsar Escape
   useEffect(() => {
@@ -250,55 +244,6 @@ export default function Sidebar() {
     }
     load()
   }, [setTags])
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await getMySpaces()
-        setSpaces(data)
-        if (selectedSpace && !data.find((s) => s.id === selectedSpace.id)) {
-          setSelectedSpace(null)
-          setCurrentView('home')
-        }
-      } catch {
-        // sin spaces
-      }
-    }
-    load()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setSpaces])
-
-  useEffect(() => {
-    const supabase = createClient()
-    let userId: string | null = null
-
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      userId = user?.id ?? null
-      setUserEmail(user?.email ?? null)
-    })
-
-    const channel = supabase
-      .channel('my-space-memberships')
-      .on(
-        'postgres_changes',
-        {
-          event: 'DELETE',
-          schema: 'public',
-          table: 'space_members',
-        },
-        (payload) => {
-          if (payload.old && (payload.old as { user_id: string }).user_id === userId) {
-            const spaceId = (payload.old as { space_id: string }).space_id
-            removeSpace(spaceId)
-          }
-        }
-      )
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(channel)
-    }
-  }, [removeSpace])
 
   useEffect(() => {
     const load = async () => {
@@ -371,13 +316,6 @@ export default function Sidebar() {
     updateProfile({ theme: next }).catch(() => {})
   }
 
-  const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push('/login')
-    router.refresh()
-  }
-
   const goToDashboard = () => {
     if (pathname !== '/dashboard') router.push('/dashboard')
   }
@@ -400,14 +338,6 @@ export default function Sidebar() {
     setSelectedNotebook(notebook)
     setCurrentView('notebooks')
     setSearchQuery('')
-    goToDashboard()
-  }
-
-  const handleSpaceClick = (space: Space) => {
-    setSelectedSpace(space)
-    setCurrentView('spaces')
-    setSearchQuery('')
-    setSelectedNotebook(null)
     goToDashboard()
   }
 
@@ -513,17 +443,6 @@ export default function Sidebar() {
             >
               <Upload size={15} className="shrink-0" />
               Importar notas
-            </button>
-            <div className="my-1 mx-2 h-px bg-border" />
-            <button
-              type="button"
-              role="menuitem"
-              data-testid="logout-btn"
-              onClick={() => { setAccountMenuOpen(false); handleLogout() }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-muted hover:bg-danger/10 hover:text-danger transition cursor-pointer"
-            >
-              <LogOut size={15} className="shrink-0" />
-              Cerrar sesión
             </button>
           </div>
         )}
@@ -741,71 +660,6 @@ export default function Sidebar() {
           label="Asistente IA"
           active={currentView === 'ai-assistant'}
           onClick={() => handleNav('ai-assistant')}
-          collapsed={collapsed}
-        />
-        {/* Spaces section */}
-        {!collapsed ? (
-          <div>
-            <div className="flex items-center justify-between px-3 py-1">
-              <button
-                type="button"
-                onClick={() => setSpacesOpen(!spacesOpen)}
-                className={`flex items-center gap-1 text-xs font-semibold uppercase tracking-wider transition cursor-pointer ${
-                  currentView === 'spaces' ? 'text-accent' : 'text-muted hover:text-foreground'
-                }`}
-              >
-                {spacesOpen ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
-                Spaces
-              </button>
-              <button
-                type="button"
-                title="Ver todos los spaces"
-                onClick={() => handleNav('spaces')}
-                className="p-0.5 text-muted hover:text-accent transition cursor-pointer rounded"
-              >
-                <Users size={13} />
-              </button>
-            </div>
-
-            {spacesOpen && (
-              <div className="space-y-0.5">
-                {spaces.map((space) => (
-                  <div
-                    key={space.id}
-                    onClick={() => handleSpaceClick(space)}
-                    className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg cursor-pointer transition ${
-                      currentView === 'spaces' && selectedSpace?.id === space.id
-                        ? 'bg-accent/15 text-accent'
-                        : 'text-muted hover:bg-surface hover:text-foreground'
-                    }`}
-                  >
-                    <Users size={13} className="shrink-0" />
-                    <span className="text-xs truncate flex-1">{space.name}</span>
-                  </div>
-                ))}
-                {spaces.length === 0 && (
-                  <p className="text-xs text-subtle px-3 py-1.5">Sin spaces aún</p>
-                )}
-              </div>
-            )}
-          </div>
-        ) : (
-          <NavItem
-            icon={<Users size={18} />}
-            label="Spaces"
-            active={currentView === 'spaces'}
-            onClick={() => {
-              setCollapsed(false)
-              setSpacesOpen(true)
-            }}
-            collapsed={collapsed}
-          />
-        )}
-        <NavItem
-          icon={<Share2 size={18} />}
-          label="Compartido conmigo"
-          active={currentView === 'shared'}
-          onClick={() => handleNav('shared')}
           collapsed={collapsed}
         />
         <Separator />

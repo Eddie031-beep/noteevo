@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
-import { createTemplate } from '@/lib/supabase/templates'
+import { createTemplate } from '@/lib/db/templates'
 import type { Template } from '@/types'
 
 interface SaveAsTemplateModalProps {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   getAttachments, uploadAttachment, deleteAttachment, getAttachmentUrl,
-} from '@/lib/supabase/attachments'
+} from '@/lib/db/attachments'
 import type { Attachment } from '@/types'
 import {
   Paperclip, X, Download, File, FileText, ImageIcon, Music, Video, Loader2,

@@ -5,7 +5,6 @@ export interface Notebook {
   description: string | null
   created_at: string
   updated_at: string
-  space_id?: string | null
 }
 
 export interface Note {
@@ -79,27 +78,6 @@ export interface Attachment {
   created_at: string
 }
 
-export type SpaceRole = 'viewer' | 'editor' | 'admin'
-
-export interface Space {
-  id: string
-  name: string
-  description: string | null
-  owner_id: string
-  created_at: string
-  updated_at: string
-  user_role?: SpaceRole | 'owner'
-}
-
-export interface SpaceMember {
-  space_id: string
-  user_id: string
-  role: SpaceRole
-  invited_by: string | null
-  joined_at: string
-  email?: string
-}
-
 export interface NoteVersion {
   id: string
   note_id: string
@@ -122,18 +100,6 @@ export interface Template {
   updated_at: string
 }
 
-export interface SharedNote {
-  id: string
-  note_id: string
-  user_id: string
-  public_slug: string
-  is_active: boolean
-  access_level: 'none' | 'view' | 'edit'
-  view_count: number
-  expires_at: string | null
-  created_at: string
-}
-
 export interface UserProfile {
   id: string
   display_name: string | null
@@ -154,7 +120,7 @@ export interface UserProfile {
   updated_at: string
 }
 
-export type NotificationType = 'space_invite' | 'task_reminder' | 'note_shared' | 'space_removed'
+export type NotificationType = 'task_reminder'
 
 export interface Notification {
   id: string

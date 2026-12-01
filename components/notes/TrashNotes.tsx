@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { getTrashedNotes, restoreNote, permanentlyDeleteNote } from '@/lib/supabase/notes'
+import { getTrashedNotes, restoreNote, permanentlyDeleteNote } from '@/lib/db/notes'
 import type { Note } from '@/types'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
