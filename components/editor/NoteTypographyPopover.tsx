@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Type, Minus, Plus, RotateCcw } from 'lucide-react'
 import {
   EDITOR_FONTS,
@@ -42,27 +43,10 @@ export default function NoteTypographyPopover({
 }: NoteTypographyPopoverProps) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const ref = useRef<HTMLDivElement>(null)
   const updateNoteStore = useNoteStore((s) => s.updateNote)
   const setEditorFontFamily = useProfileStore((s) => s.setEditorFontFamily)
   const setEditorFontSize = useProfileStore((s) => s.setEditorFontSize)
   const setEditorLineHeight = useProfileStore((s) => s.setEditorLineHeight)
-
-  useEffect(() => {
-    if (!open) return
-    const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', onClick)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onClick)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
 
   // ¿Usa override propio o hereda el global?
   const isInheriting =
@@ -111,21 +95,21 @@ export default function NoteTypographyPopover({
   }
 
   return (
-    <div className="relative" ref={ref}>
+    <Popover open={open} onOpenChange={setOpen}>
       <ToolbarTooltip label="Tipografía de la nota">
+        <PopoverTrigger asChild>
         <button
           type="button"
           aria-label="Tipografía de la nota"
-          onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-1 px-2 py-1.5 rounded text-xs text-muted hover:bg-surface hover:text-foreground transition cursor-pointer"
+          className="flex items-center gap-1 px-2 py-1.5 rounded-control text-xs text-muted hover:bg-foreground/5 hover:text-foreground data-[state=open]:bg-foreground/5 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         >
           <Type size={14} />
           <span className="font-semibold">Aa</span>
         </button>
+        </PopoverTrigger>
       </ToolbarTooltip>
 
-      {open && (
-        <div className="absolute left-0 top-9 z-40 bg-panel border border-border rounded-xl shadow-2xl w-72 p-4">
+      <PopoverContent className="w-72 p-4">
           <p className="text-xs font-semibold text-foreground mb-0.5">Tipografía de la nota</p>
           <p className="text-[11px] text-subtle mb-3">
             {isInheriting ? 'Heredando el predeterminado' : 'Personalizada para esta nota'}
@@ -227,8 +211,7 @@ export default function NoteTypographyPopover({
               Usar para todas mis notas
             </button>
           </div>
-        </div>
-      )}
-    </div>
+      </PopoverContent>
+    </Popover>
   )
 }

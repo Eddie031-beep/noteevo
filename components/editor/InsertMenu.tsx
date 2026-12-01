@@ -7,7 +7,8 @@
  */
 /* eslint-disable react-hooks/refs */
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Plus, Search, Table, Minus, Quote,
   Heading1, Heading2, Heading3, List, ListOrdered,
@@ -36,23 +37,7 @@ interface InsertMenuProps {
 export default function InsertMenu({ editor, imageInputRef, noteId }: InsertMenuProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const ref = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false)
-        setQuery('')
-      }
-    }
-    if (open) document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [open])
-
-  useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 50)
-  }, [open])
 
   const items: InsertItem[] = [
     // Esenciales
@@ -202,73 +187,69 @@ export default function InsertMenu({ editor, imageInputRef, noteId }: InsertMenu
   }
 
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        title="Insertar elemento"
-        onClick={() => setOpen(!open)}
-        className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium transition cursor-pointer ${
-          open
-            ? 'bg-accent/20 text-accent'
-            : 'text-muted hover:bg-surface hover:text-foreground'
-        }`}
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setQuery('')
+      }}
+    >
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          title="Insertar elemento"
+          className="flex items-center gap-1 px-2 py-1.5 rounded-control text-xs font-medium text-muted hover:bg-foreground/5 hover:text-foreground data-[state=open]:bg-accent/15 data-[state=open]:text-accent transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        >
+          <Plus size={13} />
+          Insertar
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-64 p-0"
+        onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus() }}
       >
-        <Plus size={13} />
-        Insertar
-      </button>
-
-      {open && (
-        <div className="absolute left-0 top-9 z-40 bg-panel border border-border rounded-xl shadow-2xl w-60 overflow-hidden">
-          {/* Search */}
-          <div className="px-3 py-2 border-b border-border">
-            <div className="flex items-center gap-2 px-2 py-1.5 bg-surface rounded-lg">
-              <Search size={11} className="text-muted shrink-0" />
-              <input
-                ref={inputRef}
-                type="text"
-                placeholder="Buscar..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="flex-1 bg-transparent text-xs text-foreground outline-none placeholder-subtle min-w-0"
-                style={{ color: 'var(--color-foreground)' }}
-              />
-            </div>
-          </div>
-
-          {/* Items */}
-          <div className="max-h-72 overflow-y-auto py-1">
-            {filtered.length === 0 ? (
-              <p className="text-xs text-muted text-center py-4">Sin resultados</p>
-            ) : (
-              categories.map((cat) => (
-                <div key={cat}>
-                  <p className="px-3 pt-2 pb-1 text-[10px] font-semibold text-subtle uppercase tracking-wider">
-                    {cat}
-                  </p>
-                  {filtered
-                    .filter((i) => i.category === cat)
-                    .map((item) => (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => run(item.action)}
-                        className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-surface transition cursor-pointer"
-                      >
-                        <span className="text-muted shrink-0">{item.icon}</span>
-                        <div className="min-w-0">
-                          <p className="text-xs text-foreground">{item.label}</p>
-                          {item.description && (
-                            <p className="text-[10px] text-subtle">{item.description}</p>
-                          )}
-                        </div>
-                      </button>
-                    ))}
-                </div>
-              ))
-            )}
+        <div className="p-2 border-b border-border">
+          <div className="flex items-center gap-2 px-2 py-1.5 bg-surface rounded-control">
+            <Search size={12} className="text-subtle shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              placeholder="Buscar…"
+              aria-label="Buscar elemento para insertar"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-subtle min-w-0"
+            />
           </div>
         </div>
-      )}
-    </div>
+        <div className="max-h-72 overflow-y-auto p-1">
+          {filtered.length === 0 ? (
+            <p className="text-xs text-muted text-center py-4">Sin resultados</p>
+          ) : (
+            categories.map((cat) => (
+              <div key={cat}>
+                <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold text-subtle uppercase tracking-wider">{cat}</p>
+                {filtered
+                  .filter((i) => i.category === cat)
+                  .map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => run(item.action)}
+                      className="w-full flex items-center gap-3 px-2.5 py-2 rounded-item text-left hover:bg-foreground/5 focus-visible:bg-foreground/5 outline-none transition-colors cursor-pointer"
+                    >
+                      <span className="text-muted shrink-0">{item.icon}</span>
+                      <span className="min-w-0">
+                        <span className="block text-xs text-foreground">{item.label}</span>
+                        {item.description && <span className="block text-[11px] text-subtle">{item.description}</span>}
+                      </span>
+                    </button>
+                  ))}
+              </div>
+            ))
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }
