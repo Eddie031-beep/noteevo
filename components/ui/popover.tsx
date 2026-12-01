@@ -26,7 +26,7 @@ export function PopoverContent({
         data-reveal={reveal}
         align={align}
         sideOffset={sideOffset}
-        className={cn(FLOAT_SURFACE, reveal === 'pop' && FLOAT_POP, 'p-2 w-72', className)}
+        className={cn(FLOAT_SURFACE, reveal === 'pop' ? FLOAT_POP : 'curtain-reveal', 'p-2 w-72', className)}
         {...props}
       >
         {children}
