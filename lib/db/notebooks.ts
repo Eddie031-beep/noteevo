@@ -28,6 +28,8 @@ export async function createNotebook(name: string, description?: string): Promis
 }
 
 export async function deleteNotebook(id: string): Promise<void> {
+  const { removeAttachmentFiles } = await import('./attachments')
+  await removeAttachmentFiles('notebook', id)
   const db = await getDb()
   await db.execute('DELETE FROM notebooks WHERE id = ?', [id])
 }

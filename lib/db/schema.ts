@@ -121,6 +121,14 @@ export const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  // 2 — archivos del modo navegador (dev/E2E); vacía en la app instalada
+  `
+  CREATE TABLE IF NOT EXISTS blobs (
+    path TEXT PRIMARY KEY,
+    mime TEXT,
+    data TEXT NOT NULL
+  );
+  `,
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS.length

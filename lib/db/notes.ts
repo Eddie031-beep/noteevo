@@ -151,6 +151,8 @@ export async function restoreNote(id: string): Promise<void> {
 }
 
 export async function permanentlyDeleteNote(id: string): Promise<void> {
+  const { removeAttachmentFiles } = await import('./attachments')
+  await removeAttachmentFiles('note', id)
   const db = await getDb()
   await db.execute('DELETE FROM notes WHERE id = ?', [id])
 }
