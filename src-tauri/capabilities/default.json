@@ -18,7 +18,9 @@
         { "path": "$APPDATA/files/**" },
         { "path": "$APPDATA/backups" },
         { "path": "$APPDATA/backups/**" },
-        { "path": "$APPDATA/noteevo.db" },
+        { "path": "$APPCONFIG/noteevo.db" },
+        { "path": "$APPCONFIG/noteevo.db-wal" },
+        { "path": "$APPCONFIG/noteevo.db-shm" },
         { "path": "$TEMP/**" }
       ]
     },

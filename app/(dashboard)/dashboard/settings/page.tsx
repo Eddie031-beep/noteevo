@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { User, Settings, Sparkles, ArrowLeft, Check, Loader2, Minus, Plus } from 'lucide-react'
+import { User, Settings, Sparkles, HardDrive, ArrowLeft, Check, Loader2, Minus, Plus } from 'lucide-react'
 import { getProfile, updateProfile } from '@/lib/db/settings'
 import AiKeySettings from '@/components/settings/AiKeySettings'
+import BackupSettings from '@/components/settings/BackupSettings'
 import { useProfileStore } from '@/store/profileStore'
 import { useUIStore } from '@/store/uiStore'
 import {
@@ -15,7 +16,7 @@ import {
   fontStackForKey,
 } from '@/lib/constants/editor-fonts'
 
-type Tab = 'perfil' | 'preferencias' | 'ia'
+type Tab = 'perfil' | 'preferencias' | 'ia' | 'datos'
 
 const LANGUAGES = [
   { value: 'es', label: 'Español' },
@@ -177,7 +178,8 @@ export default function SettingsPage() {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'perfil', label: 'Perfil', icon: <User size={14} /> },
     { id: 'preferencias', label: 'Preferencias', icon: <Settings size={14} /> },
-    { id: 'ia', label: 'Inteligencia artificial', icon: <Sparkles size={14} /> },
+    { id: 'ia', label: 'IA', icon: <Sparkles size={14} /> },
+    { id: 'datos', label: 'Datos', icon: <HardDrive size={14} /> },
   ]
 
   return (
@@ -427,6 +429,9 @@ export default function SettingsPage() {
 
             {/* ── Inteligencia artificial ── */}
             {activeTab === 'ia' && <AiKeySettings />}
+
+            {/* ── Datos ── */}
+            {activeTab === 'datos' && <BackupSettings />}
           </>
 
         )}
