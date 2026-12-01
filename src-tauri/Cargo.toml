@@ -28,4 +28,5 @@ tauri-plugin-dialog = "2"
 tauri-plugin-notification = "2"
 tauri-plugin-process = "2"
 tauri-plugin-single-instance = "2"
+tauri-plugin-opener = "2"
 keyring = { version = "3", features = ["windows-native"] }

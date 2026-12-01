@@ -1,4 +1,5 @@
 mod files;
+mod nav;
 mod secrets;
 mod tray;
 
@@ -22,6 +23,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_opener::init())
         .register_uri_scheme_protocol("nefile", |ctx, request| {
             files::serve(ctx.app_handle(), request)
         })
@@ -31,6 +33,29 @@ pub fn run() {
             secrets::secret_delete,
         ])
         .setup(|app| {
+            // La ventana se crea aquí (create: false en tauri.conf) para poder
+            // vigilar su navegación: nunca debe salir de la app.
+            let config = app
+                .config()
+                .app
+                .windows
+                .iter()
+                .find(|w| w.label == "main")
+                .cloned()
+                .expect("falta la ventana main en tauri.conf.json");
+            let handle = app.handle().clone();
+            let dev = cfg!(debug_assertions);
+            tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?
+                .on_navigation(move |url| match nav::classify(url, dev) {
+                    nav::Nav::Allow => true,
+                    nav::Nav::External => {
+                        use tauri_plugin_opener::OpenerExt;
+                        let _ = handle.opener().open_url(url.as_str(), None::<&str>);
+                        false
+                    }
+                    nav::Nav::Block => false,
+                })
+                .build()?;
             tray::setup(app)?;
             if cfg!(debug_assertions) {
                 app.handle().plugin(

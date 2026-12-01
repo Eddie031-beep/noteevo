@@ -48,6 +48,13 @@ export const browserFileStore: FileStore = {
     void ensureCache()
     return cache.get(path) ?? ''
   },
+  async read(path) {
+    const db = await getDb()
+    const [row] = await db.select<{ data: string }>('SELECT data FROM blobs WHERE path = ?', [path])
+    if (!row) throw new Error('No se encontró el archivo')
+    const base64 = row.data.slice(row.data.indexOf(',') + 1)
+    return Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+  },
   async remove(path) {
     const db = await getDb()
     await db.execute('DELETE FROM blobs WHERE path = ?', [path])

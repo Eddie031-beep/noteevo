@@ -1,6 +1,7 @@
-import { getDb, closeDb, isTauri } from '@/lib/db/driver'
+import { getDb, closeDb, isTauri, setRestoring } from '@/lib/db/driver'
 import { SCHEMA_VERSION } from '@/lib/db/schema'
-import { buildArchive, readArchive, checkManifest } from './format'
+import { buildArchive, readArchive, checkManifest, isSqliteDb } from './format'
+import { performRestore, type RestoreIO } from './restore'
 
 /**
  * Exportar / restaurar la copia de seguridad (solo app de escritorio).
@@ -71,13 +72,64 @@ export async function exportBackup(): Promise<string | null> {
   return target
 }
 
-/** Restaura una copia: valida, confirma, respalda lo actual, reemplaza y reinicia. */
+const DB_TEMP = `${DB_FILE}.restoring`
+const FILES_NEW = 'files.new'
+const FILES_OLD = 'files.old'
+const NO_BACKUP_CONFIRM =
+  'No se pudo leer tu base actual (puede estar dañada), así que no se guardará un respaldo automático. ¿Restaurar la copia de todos modos?'
+
+async function tauriRestoreIO(): Promise<RestoreIO> {
+  const fs = await import('@tauri-apps/plugin-fs')
+  const { appDataDir, join } = await import('@tauri-apps/api/path')
+  const { BaseDirectory } = fs
+  const data = { baseDir: BaseDirectory.AppData }
+  const config = { baseDir: BaseDirectory.AppConfig }
+  return {
+    snapshotCurrent: currentArchive,
+    async writeAutoBackup(zip) {
+      await fs.mkdir('backups', { ...data, recursive: true })
+      const name = `antes-de-restaurar-${new Date().toISOString().replace(/[:.]/g, '-')}.zip`
+      await fs.writeFile(`backups/${name}`, zip, data)
+      return join(await appDataDir(), 'backups', name)
+    },
+    async closeDb() {
+      setRestoring(true)
+      await closeDb()
+    },
+    async writeTempDb(bytes) {
+      await fs.writeFile(DB_TEMP, bytes, config)
+    },
+    async writeTempFile(rel, bytes) {
+      const dir = rel.split('/').slice(0, -1).join('/')
+      await fs.mkdir(dir ? `${FILES_NEW}/${dir}` : FILES_NEW, { ...data, recursive: true })
+      await fs.writeFile(`${FILES_NEW}/${rel}`, bytes, data)
+    },
+    async swapIn() {
+      for (const suffix of ['-wal', '-shm']) {
+        await fs.remove(`${DB_FILE}${suffix}`, config).catch(() => {})
+      }
+      await fs.rename(DB_TEMP, DB_FILE, { oldPathBaseDir: BaseDirectory.AppConfig, newPathBaseDir: BaseDirectory.AppConfig })
+      const rename = (from: string, to: string) =>
+        fs.rename(from, to, { oldPathBaseDir: BaseDirectory.AppData, newPathBaseDir: BaseDirectory.AppData })
+      await fs.remove(FILES_OLD, { ...data, recursive: true }).catch(() => {})
+      if (await fs.exists('files', data)) await rename('files', FILES_OLD)
+      if (await fs.exists(FILES_NEW, data)) await rename(FILES_NEW, 'files')
+      else await fs.mkdir('files', { ...data, recursive: true })
+      await fs.remove(FILES_OLD, { ...data, recursive: true }).catch(() => {})
+    },
+    async cleanupTemp() {
+      await fs.remove(DB_TEMP, config).catch(() => {})
+      await fs.remove(FILES_NEW, { ...data, recursive: true }).catch(() => {})
+    },
+  }
+}
+
+/** Restaura una copia: valida, confirma, respalda lo actual, reemplaza de forma segura y reinicia. */
 export async function restoreBackup(): Promise<void> {
   if (!isTauri()) throw new Error(DESKTOP_ONLY)
   const { open, ask } = await import('@tauri-apps/plugin-dialog')
-  const fs = await import('@tauri-apps/plugin-fs')
+  const { readFile } = await import('@tauri-apps/plugin-fs')
   const { relaunch } = await import('@tauri-apps/plugin-process')
-  const { BaseDirectory } = fs
 
   const source = await open({
     title: 'Restaurar copia de seguridad',
@@ -88,35 +140,27 @@ export async function restoreBackup(): Promise<void> {
 
   let archive: ReturnType<typeof readArchive>
   try {
-    archive = readArchive(await fs.readFile(source))
+    archive = readArchive(await readFile(source))
   } catch {
     throw new Error('El archivo no es una copia de NoteEvo')
   }
   const check = checkManifest(archive.manifest, SCHEMA_VERSION)
   if (!check.ok) throw new Error(check.error)
-  if (!archive.db || archive.db.length === 0) throw new Error('El archivo no es una copia de NoteEvo')
+  if (!archive.db || !isSqliteDb(archive.db)) throw new Error('El archivo no es una copia de NoteEvo')
 
   const confirmed = await ask(RESTORE_CONFIRM, { title: 'Restaurar copia', kind: 'warning', okLabel: 'Restaurar', cancelLabel: 'Cancelar' })
   if (!confirmed) return
 
-  // 1. Respaldo automático de lo actual
-  await fs.mkdir('backups', { baseDir: BaseDirectory.AppData, recursive: true })
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-  await fs.writeFile(`backups/antes-de-restaurar-${stamp}.zip`, await currentArchive(), { baseDir: BaseDirectory.AppData })
-
-  // 2. Reemplazar base (cerrando la conexión y quitando el WAL) y archivos
-  await closeDb()
-  for (const suffix of ['-wal', '-shm']) {
-    await fs.remove(`${DB_FILE}${suffix}`, { baseDir: BaseDirectory.AppConfig }).catch(() => {})
+  const io = await tauriRestoreIO()
+  try {
+    const result = await performRestore({ db: archive.db, files: archive.files }, io, () =>
+      ask(NO_BACKUP_CONFIRM, { title: 'Restaurar copia', kind: 'warning', okLabel: 'Restaurar', cancelLabel: 'Cancelar' })
+    )
+    if (result.cancelled) return
+  } catch (err) {
+    setRestoring(false) // la base anterior sigue en su sitio: se puede volver a abrir
+    throw err
   }
-  await fs.writeFile(DB_FILE, archive.db, { baseDir: BaseDirectory.AppConfig })
-  await fs.remove('files', { baseDir: BaseDirectory.AppData, recursive: true }).catch(() => {})
-  for (const [rel, data] of Object.entries(archive.files)) {
-    const dir = rel.split('/').slice(0, -1).join('/')
-    await fs.mkdir(`files/${dir}`, { baseDir: BaseDirectory.AppData, recursive: true })
-    await fs.writeFile(`files/${rel}`, data, { baseDir: BaseDirectory.AppData })
-  }
-
-  // 3. Reiniciar: la app vuelve a abrir la base y aplica migraciones si la copia es antigua
+  // La app vuelve a abrir la base y aplica migraciones si la copia es antigua
   await relaunch()
 }

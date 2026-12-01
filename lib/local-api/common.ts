@@ -39,8 +39,10 @@ export function textStream(stream: AsyncIterable<DeltaChunk>): Response {
           const delta = chunk.choices[0]?.delta?.content ?? ''
           if (delta) controller.enqueue(encoder.encode(delta))
         }
-      } finally {
         controller.close()
+      } catch (err) {
+        // Un corte a mitad de la respuesta debe llegar como error, no como texto truncado.
+        controller.error(err)
       }
     },
   })

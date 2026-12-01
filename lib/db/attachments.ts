@@ -66,6 +66,13 @@ export function getAttachmentUrl(storagePath: string): string {
   return getFileStore().urlFor(storagePath)
 }
 
+/** Descarga un adjunto con "Guardar como". Devuelve la ruta o null si se cancela. */
+export async function downloadAttachment(storagePath: string, fileName: string): Promise<string | null> {
+  const { saveBytesAs } = await import('@/lib/files/save-as')
+  const bytes = await getFileStore().read(storagePath)
+  return saveBytesAs(fileName, bytes)
+}
+
 /** Borra los archivos físicos de los adjuntos que cumplan la condición (antes del DELETE en cascada). */
 export async function removeAttachmentFiles(where: 'note' | 'notebook', id: string): Promise<void> {
   const db = await getDb()

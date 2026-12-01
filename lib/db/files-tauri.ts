@@ -28,6 +28,10 @@ export const tauriFileStore: FileStore = {
   urlFor(path) {
     return `${ORIGIN}/${path.split('/').map(encodeURIComponent).join('/')}`
   },
+  async read(path) {
+    const { readFile, BaseDirectory } = await fs()
+    return readFile(`files/${path}`, { baseDir: BaseDirectory.AppData })
+  },
   async remove(path) {
     const { remove, BaseDirectory } = await fs()
     try {

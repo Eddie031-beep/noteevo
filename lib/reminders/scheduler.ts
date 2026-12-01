@@ -15,7 +15,19 @@ async function notifyNative(title: string, body: string): Promise<void> {
   if (granted) sendNotification({ title, body })
 }
 
-export async function checkReminders(now = new Date()): Promise<void> {
+let inFlight: Promise<void> | null = null
+
+/** Evita dos revisiones a la vez (p. ej. el doble efecto de StrictMode): avisarían dos veces. */
+export function checkReminders(now = new Date()): Promise<void> {
+  if (!inFlight) {
+    inFlight = runCheck(now).finally(() => {
+      inFlight = null
+    })
+  }
+  return inFlight
+}
+
+async function runCheck(now: Date): Promise<void> {
   const tasks = await getTasks()
   const byId = new Map(tasks.map((t) => [t.id, t]))
   for (const r of dueReminders(tasks, now)) {

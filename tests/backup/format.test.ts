@@ -44,3 +44,14 @@ describe('buildArchive / readArchive', () => {
       .toThrow('Ruta de archivo no válida')
   })
 })
+
+import { isSqliteDb } from '@/lib/backup/format'
+
+describe('isSqliteDb', () => {
+  it('reconoce la cabecera de SQLite', () => {
+    const ok = new Uint8Array([...new TextEncoder().encode('SQLite format 3'), 0, 16])
+    expect(isSqliteDb(ok)).toBe(true)
+    expect(isSqliteDb(new Uint8Array([1, 2, 3]))).toBe(false)
+    expect(isSqliteDb(new TextEncoder().encode('SQLite format 2\0xx'))).toBe(false)
+  })
+})

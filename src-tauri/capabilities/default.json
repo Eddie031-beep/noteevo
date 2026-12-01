@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permisos de la ventana principal de NoteEvo",
+  "description": "Permisos de la ventana principal de NoteEvo. Sin fs:default (su scope global cubre toda la carpeta de la app): solo los comandos y rutas que se usan.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -10,27 +10,31 @@
     "dialog:default",
     "notification:default",
     "process:default",
-    "fs:default",
     {
       "identifier": "fs:scope",
       "allow": [
         { "path": "$APPDATA/files" },
         { "path": "$APPDATA/files/**" },
+        { "path": "$APPDATA/files.new" },
+        { "path": "$APPDATA/files.new/**" },
+        { "path": "$APPDATA/files.old" },
+        { "path": "$APPDATA/files.old/**" },
         { "path": "$APPDATA/backups" },
         { "path": "$APPDATA/backups/**" },
         { "path": "$APPCONFIG/noteevo.db" },
+        { "path": "$APPCONFIG/noteevo.db.restoring" },
         { "path": "$APPCONFIG/noteevo.db-wal" },
         { "path": "$APPCONFIG/noteevo.db-shm" },
-        { "path": "$TEMP/**" }
+        { "path": "$TEMP/noteevo-snapshot-*" }
       ]
     },
     "fs:allow-read-file",
     "fs:allow-write-file",
     "fs:allow-mkdir",
     "fs:allow-remove",
+    "fs:allow-rename",
     "fs:allow-exists",
     "fs:allow-read-dir",
-    "fs:allow-copy-file",
     {
       "identifier": "http:default",
       "allow": [{ "url": "https://api.groq.com/*" }]

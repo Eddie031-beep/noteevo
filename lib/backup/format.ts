@@ -25,6 +25,17 @@ export function checkManifest(m: unknown, currentVersion: number): ManifestCheck
   return { ok: true }
 }
 
+const SQLITE_HEADER = 'SQLite format 3\0'
+
+/** Comprueba la cabecera de 16 bytes de un archivo de base SQLite. */
+export function isSqliteDb(bytes: Uint8Array): boolean {
+  if (bytes.length < SQLITE_HEADER.length) return false
+  for (let i = 0; i < SQLITE_HEADER.length; i++) {
+    if (bytes[i] !== SQLITE_HEADER.charCodeAt(i)) return false
+  }
+  return true
+}
+
 function assertSafe(path: string): void {
   const parts = path.split('/')
   if (!path || path.startsWith('/') || parts.some((p) => p === '' || p === '.' || p === '..' || p.includes('\\') || p.includes(':'))) {

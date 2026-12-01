@@ -59,6 +59,17 @@ fn percent_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Cabeceras de todas las respuestas `nefile`. `sandbox` impide que un archivo
+/// del usuario (p. ej. un SVG con <script>) ejecute código si llegara a abrirse
+/// como documento; no afecta a <img>/<video>, que ignoran la CSP del recurso.
+pub const SECURITY_HEADERS: [(&str, &str); 2] = [
+    (
+        "Content-Security-Policy",
+        "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'",
+    ),
+    ("X-Content-Type-Options", "nosniff"),
+];
+
 fn status(code: StatusCode) -> Response<Vec<u8>> {
     Response::builder().status(code).body(Vec::new()).unwrap()
 }
@@ -72,19 +83,35 @@ pub fn serve<R: Runtime>(app: &AppHandle<R>, request: Request<Vec<u8>>) -> Respo
     };
     let full = base.join("files").join(&rel);
     match std::fs::read(&full) {
-        Ok(bytes) => Response::builder()
-            .status(StatusCode::OK)
-            .header("Content-Type", mime_for(&full))
-            .header("Access-Control-Allow-Origin", "*")
-            .body(bytes)
-            .unwrap(),
+        Ok(bytes) => {
+            let mut builder = Response::builder()
+                .status(StatusCode::OK)
+                .header("Content-Type", mime_for(&full))
+                .header("Access-Control-Allow-Origin", "*");
+            for (name, value) in SECURITY_HEADERS {
+                builder = builder.header(name, value);
+            }
+            builder.body(bytes).unwrap()
+        }
         Err(_) => status(StatusCode::NOT_FOUND),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::safe_relative;
+    use super::{safe_relative, SECURITY_HEADERS};
+
+    #[test]
+    fn respuestas_sin_scripts_ni_sniffing() {
+        let csp = SECURITY_HEADERS
+            .iter()
+            .find(|(k, _)| *k == "Content-Security-Policy")
+            .map(|(_, v)| *v)
+            .expect("falta CSP");
+        assert!(csp.starts_with("sandbox"), "un SVG abierto como documento no debe ejecutar scripts");
+        assert!(csp.contains("default-src 'none'"));
+        assert!(SECURITY_HEADERS.contains(&("X-Content-Type-Options", "nosniff")));
+    }
 
     #[test]
     fn rechaza_rutas_que_salen_de_files() {

@@ -14,9 +14,10 @@ import type { NoteWithNotebook } from '@/lib/db/notes'
 import { useNoteStore } from '@/store/noteStore'
 import { useUIStore } from '@/store/uiStore'
 import {
-  File, FileText, ImageIcon, Music, Video, Download, Trash2, Search, X,
+  File, FileText, ImageIcon, Music, Video, Trash2, Search, X,
   LayoutGrid, List, ArrowUpDown, Upload, BookOpen, Loader2, ChevronRight,
 } from 'lucide-react'
+import DownloadButton from '@/components/files/DownloadButton'
 import EmptyState from '@/components/ui/EmptyState'
 import { format, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -392,14 +393,7 @@ function GridCard({
 
       {/* Acciones hover */}
       <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-        <a
-          href={getAttachmentUrl(att.storage_path)}
-          download={att.file_name}
-          title="Descargar"
-          className="p-1.5 bg-panel/90 backdrop-blur text-muted hover:text-foreground rounded-lg border border-border transition cursor-pointer"
-        >
-          <Download size={12} />
-        </a>
+        <DownloadButton storagePath={att.storage_path} fileName={att.file_name} iconSize={12} className="p-1.5 bg-panel/90 backdrop-blur text-muted hover:text-foreground rounded-lg border border-border transition cursor-pointer" />
         <button
           type="button"
           title="Eliminar archivo"
@@ -473,14 +467,7 @@ function FileRow({
       </div>
 
       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
-        <a
-          href={getAttachmentUrl(att.storage_path)}
-          download={att.file_name}
-          title="Descargar"
-          className="p-2 text-muted hover:text-foreground rounded-lg hover:bg-surface transition cursor-pointer"
-        >
-          <Download size={14} />
-        </a>
+        <DownloadButton storagePath={att.storage_path} fileName={att.file_name} iconSize={14} className="p-2 text-muted hover:text-foreground rounded-lg hover:bg-surface transition cursor-pointer" />
         <button
           type="button"
           title="Eliminar archivo"

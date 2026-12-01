@@ -15,6 +15,16 @@ export interface SqlDriver {
 
 let current: Promise<SqlDriver> | null = null
 let override: SqlDriver | null = null
+let restoring = false
+
+/** Mientras se restaura una copia nadie puede (re)abrir la base. */
+export function setRestoring(value: boolean): void {
+  restoring = value
+}
+
+export function isRestoring(): boolean {
+  return restoring
+}
 
 export function isTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -36,6 +46,7 @@ async function open(): Promise<SqlDriver> {
 
 /** Devuelve la base ya migrada (singleton). */
 export function getDb(): Promise<SqlDriver> {
+  if (restoring) return Promise.reject(new Error('Restaurando copia de seguridad…'))
   if (override) return Promise.resolve(override)
   if (!current) {
     current = open().catch((err) => {

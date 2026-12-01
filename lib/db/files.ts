@@ -13,6 +13,8 @@ export interface FileStore {
   save(file: File, folder: FileFolder): Promise<{ path: string; url: string }>
   urlFor(path: string): string
   remove(path: string): Promise<void>
+  /** Bytes del archivo (para descargarlo sin navegar la ventana). */
+  read(path: string): Promise<Uint8Array>
 }
 
 let override: FileStore | null = null

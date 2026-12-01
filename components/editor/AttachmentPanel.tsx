@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import {
-  getAttachments, uploadAttachment, deleteAttachment, getAttachmentUrl,
+  getAttachments, uploadAttachment, deleteAttachment,
 } from '@/lib/db/attachments'
 import type { Attachment } from '@/types'
 import {
-  Paperclip, X, Download, File, FileText, ImageIcon, Music, Video, Loader2,
+  Paperclip, X, File, FileText, ImageIcon, Music, Video, Loader2,
 } from 'lucide-react'
+import DownloadButton from '@/components/files/DownloadButton'
 
 interface UploadItem {
   id: string
@@ -183,14 +184,7 @@ export default function AttachmentPanel({ noteId }: { noteId: string }) {
                 )}
               </div>
               <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
-                <a
-                  href={getAttachmentUrl(att.storage_path)}
-                  download={att.file_name}
-                  title="Descargar"
-                  className="p-1.5 text-muted hover:text-foreground transition rounded cursor-pointer"
-                >
-                  <Download size={13} />
-                </a>
+                <DownloadButton storagePath={att.storage_path} fileName={att.file_name} iconSize={13} className="p-1.5 text-muted hover:text-foreground transition rounded cursor-pointer" />
                 <button
                   type="button"
                   title="Eliminar adjunto"
