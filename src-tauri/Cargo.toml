@@ -1,0 +1,31 @@
+[package]
+name = "noteevo"
+version = "0.1.0"
+description = "NoteEvo — bloc de notas local para escritorio"
+authors = ["Eddie Man"]
+license = ""
+repository = "https://github.com/Eddie031-beep/noteevo"
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "noteevo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0" }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.13.0", features = ["tray-icon"] }
+tauri-plugin-log = "2"
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+tauri-plugin-fs = "2"
+tauri-plugin-http = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-process = "2"
+tauri-plugin-single-instance = "2"
+keyring = { version = "3", features = ["windows-native"] }

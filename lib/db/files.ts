@@ -1,4 +1,6 @@
 import { browserFileStore } from './files-browser'
+import { tauriFileStore } from './files-tauri'
+import { isTauri } from './driver'
 
 /**
  * Almacén de archivos locales (imágenes de notas, portadas y adjuntos).
@@ -17,7 +19,7 @@ let override: FileStore | null = null
 
 export function getFileStore(): FileStore {
   if (override) return override
-  return browserFileStore
+  return isTauri() ? tauriFileStore : browserFileStore
 }
 
 export function setFileStoreForTests(fs: FileStore | null): void {
