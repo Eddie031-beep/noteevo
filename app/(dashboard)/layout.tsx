@@ -9,7 +9,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Toaster } from 'sonner'
 import { MotionConfig } from 'motion/react'
 import Sidebar from '@/components/sidebar/Sidebar'
@@ -20,9 +20,12 @@ import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { useUIStore } from '@/store/uiStore'
 import { useNoteStore } from '@/store/noteStore'
 import { updateNote } from '@/lib/db/notes'
+import { startReminderLoop } from '@/lib/reminders/scheduler'
 
 function DashboardInner({ children }: { children: React.ReactNode }) {
   useKeyboardShortcuts()
+  // Recordatorios locales de tareas (7 días / 1 día antes): reemplazan al email.
+  useEffect(() => startReminderLoop(), [])
   const { isFocusMode } = useUIStore()
   const { notes, deleteNote } = useNoteStore()
   const [activeDragTitle, setActiveDragTitle] = useState<string | null>(null)
