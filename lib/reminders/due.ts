@@ -21,17 +21,23 @@ function daysUntil(dueDate: string, now: Date): number {
 /**
  * Recordatorios pendientes: 7 días antes y 1 día antes del vencimiento.
  * Si una tarea ya está a ≤1 día, solo se manda el aviso urgente (el de 7 días
- * se da por cubierto). Las vencidas y las completadas no avisan.
+ * se da por cubierto). Las vencidas y las completadas no avisan. `opts`
+ * (Ajustes > General) apaga cada aviso por separado.
  */
-export function dueReminders(tasks: Task[], now: Date): DueReminder[] {
+export function dueReminders(
+  tasks: Task[],
+  now: Date,
+  opts: { remind7d?: boolean; remind1d?: boolean } = {}
+): DueReminder[] {
+  const { remind7d = true, remind1d = true } = opts
   const out: DueReminder[] = []
   for (const t of tasks) {
     if (t.is_completed || !t.due_date) continue
     const daysLeft = daysUntil(t.due_date, now)
     if (daysLeft < 0) continue
     if (daysLeft <= 1) {
-      if (!t.reminder_1day_sent) out.push({ taskId: t.id, kind: '1d', daysLeft })
-    } else if (daysLeft <= 7 && !t.reminder_7days_sent) {
+      if (remind1d && !t.reminder_1day_sent) out.push({ taskId: t.id, kind: '1d', daysLeft })
+    } else if (remind7d && daysLeft <= 7 && !t.reminder_7days_sent) {
       out.push({ taskId: t.id, kind: '7d', daysLeft })
     }
   }

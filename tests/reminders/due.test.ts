@@ -14,6 +14,18 @@ function task(overrides: Partial<Task>): Task {
   }
 }
 
+describe('dueReminders con preferencias', () => {
+  const tasks = () => [task({ id: 'a', due_date: '2026-12-08' }), task({ id: 'b', due_date: '2026-12-02' })]
+
+  it('sin el aviso de 7 días solo queda el de 1 día', () => {
+    expect(dueReminders(tasks(), now, { remind7d: false })).toEqual([{ taskId: 'b', kind: '1d', daysLeft: 1 }])
+  })
+
+  it('sin el aviso de 1 día solo queda el de 7 días', () => {
+    expect(dueReminders(tasks(), now, { remind1d: false })).toEqual([{ taskId: 'a', kind: '7d', daysLeft: 7 }])
+  })
+})
+
 describe('dueReminders', () => {
   it('avisa 7 días antes y 1 día antes', () => {
     const r = dueReminders([

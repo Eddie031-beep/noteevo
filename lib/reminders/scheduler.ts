@@ -1,6 +1,7 @@
 import { isTauri } from '@/lib/db/driver'
 import { getTasks, updateTask } from '@/lib/db/tasks'
 import { createNotification } from '@/lib/db/notifications'
+import { getProfile } from '@/lib/db/settings'
 import { dueReminders, reminderText } from './due'
 
 const CHECK_EVERY_MS = 60_000
@@ -28,9 +29,10 @@ export function checkReminders(now = new Date()): Promise<void> {
 }
 
 async function runCheck(now: Date): Promise<void> {
-  const tasks = await getTasks()
+  const [tasks, prefs] = await Promise.all([getTasks(), getProfile()])
   const byId = new Map(tasks.map((t) => [t.id, t]))
-  for (const r of dueReminders(tasks, now)) {
+  const opts = { remind7d: prefs.remind_7d ?? true, remind1d: prefs.remind_1d ?? true }
+  for (const r of dueReminders(tasks, now, opts)) {
     const task = byId.get(r.taskId)
     if (!task?.due_date) continue
     const text = reminderText(task.title, r.daysLeft, task.due_date)
@@ -44,7 +46,7 @@ async function runCheck(now: Date): Promise<void> {
       body: text.body,
       data: { taskId: task.id },
     })
-    await notifyNative(text.title, text.body).catch(() => {})
+    if (prefs.native_notifications ?? true) await notifyNative(text.title, text.body).catch(() => {})
   }
 }
 

@@ -31,6 +31,7 @@ pub fn run() {
             secrets::secret_get,
             secrets::secret_set,
             secrets::secret_delete,
+            tray::set_close_to_tray,
         ])
         .setup(|app| {
             // La ventana se crea aquí (create: false en tauri.conf) para poder

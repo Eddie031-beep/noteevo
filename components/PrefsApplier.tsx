@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useProfileStore } from '@/store/profileStore'
 import { applyPrefs } from '@/lib/prefs/apply'
+import { setCloseToTray } from '@/lib/desktop/window'
 
 export const PREFS_STORAGE_KEY = 'noteevo-prefs'
 
@@ -23,6 +24,13 @@ export default function PrefsApplier() {
     applyPrefs(prefs)
     try { localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs)) } catch { /* sin almacenamiento */ }
   }, [profile, accent, uiSize, motion])
+
+  // Cerrar la ventana: bandeja o salir (lo aplica Rust; por defecto, bandeja).
+  const closeToTray = profile ? (profile.close_to_tray ?? true) : null
+  useEffect(() => {
+    if (closeToTray === null) return
+    setCloseToTray(closeToTray).catch(() => { /* la ventana conserva su valor */ })
+  }, [closeToTray])
 
   return null
 }
