@@ -68,6 +68,29 @@ y `docs/superpowers/plans/2026-11-30-noteevo-escritorio-local.md`.
 - **Desarrollo en Windows:** Smart App Control debe estar desactivado (bloquea los
   build scripts de Rust sin firma).
 
+## Phase 20 — Retoques de diseño (ids 93–100)
+
+Bloc "tranquilo, minimalista y con animaciones cuidadas". Spec y plan locales:
+`docs/superpowers/specs/2026-12-01-retoques-diseno-design.md` y
+`docs/superpowers/plans/2026-12-01-retoques-diseno.md`.
+
+- **Piezas comunes en `components/ui/`** (estructura shadcn/ui sobre `radix-ui`, escritas a
+  mano con los tokens de NoteEvo; el CLI de shadcn genera clases rotas con `cssVariables:false`):
+  `Card`, `Dialog` (+ atajo `Modal`), `DropdownMenu`, `Popover` (`reveal="pop"|"curtain"`),
+  `Tooltip`, `Reveal`. `cn()` en `lib/utils/cn.ts`.
+- **Sistema "Borde fino"**: radios por ROL como tokens (`rounded-card` 12 · `rounded-float` 10 ·
+  `rounded-window` 16 · `rounded-control` 8 · `rounded-item` 6), sombras `shadow-float` /
+  `shadow-window`. Superficies: background → panel → surface (tarjetas) → elevated (flotantes).
+- **Panel "Calma"** (`components/sidebar/`): grupo principal (Inicio, Notas, Favoritos, Tareas),
+  Libretas con acordeón y conteo, "Organizar" plegable, pie de iconos; indicador activo que se
+  desliza (`layoutId`). El buscador es un botón que abre la paleta Ctrl+K (sin búsqueda en vivo).
+- **Cortina diagonal**: `Reveal` / `revealFromTopLeft` al cambiar de vista y en Ajustes;
+  `.curtain-reveal` en el panel de notificaciones. Respeta "reducir animaciones".
+- **Sin emojis** en toda la app; icono por nota = iconos de línea (`lib/note-icons.ts`, guardado
+  como `lucide:<clave>` en `notes.emoji`). La IA recibe "No uses emojis.".
+- **Guardias** (`tests/ui/guards.test.ts`, `tests/ui/contrast.test.ts`): fallan si aparece un radio
+  fuera de rol, un emoji o un gris sin contraste AA.
+
 ## Estado actual del proyecto — Phases 1–15 COMPLETAS ✅ (roadmap 100%)
 
 Las 39 features del roadmap (id 1–39, fases 1 a 15) están implementadas con
@@ -543,3 +566,6 @@ npm run test:e2e     # Playwright
 11. Sin `overflow-hidden` en contenedores de dropdowns que tienen submenús
 12. Editor siempre con `max-w-3xl` centrado — no volver a full-width
 13. Verificar que las FKs que llegan de la UI existan antes de insertar (p. ej. la libreta destino al importar)
+14. Menús, popovers y ventanas nuevos se construyen con `components/ui/` (nunca a mano)
+15. Radios solo por rol (`rounded-card|float|window|control|item|full`); nada de `rounded-lg/xl/…`
+16. Sin emojis en la interfaz, plantillas ni prompts; iconos de línea (Lucide)

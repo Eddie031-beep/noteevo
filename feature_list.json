@@ -1129,5 +1129,77 @@
     "needs_db": false,
     "files": ["src-tauri/tauri.conf.json", "README.md", "CLAUDE.md"],
     "notes": "Microsoft Store (MSIX con firma gratuita) y auto-actualización pospuestos hasta pulir la app."
+  },
+  {
+    "id": 93,
+    "phase": 20,
+    "name": "ui-base",
+    "title": "Base de piezas comunes (Card, Dialog, DropdownMenu, Popover, Tooltip), radios por rol y contraste AA",
+    "status": "done",
+    "needs_db": false,
+    "files": ["components/ui/", "app/globals.css"]
+  },
+  {
+    "id": 94,
+    "phase": 20,
+    "name": "cortina-diagonal",
+    "title": "Cortina diagonal al abrir secciones y Ajustes (respeta reducir animaciones)",
+    "status": "done",
+    "needs_db": false,
+    "files": ["components/ui/reveal.tsx", "lib/motion/tokens.ts"]
+  },
+  {
+    "id": 95,
+    "phase": 20,
+    "name": "panel-calma",
+    "title": "Panel izquierdo \"Calma\" con indicador deslizante, libretas en acordeón y búsqueda por paleta",
+    "status": "done",
+    "needs_db": false,
+    "files": ["components/sidebar/"]
+  },
+  {
+    "id": 96,
+    "phase": 20,
+    "name": "notificaciones-cortina",
+    "title": "Panel de notificaciones sobre Popover con cortina diagonal",
+    "status": "done",
+    "needs_db": false,
+    "files": ["components/sidebar/NotificationBell.tsx"]
+  },
+  {
+    "id": 97,
+    "phase": 20,
+    "name": "menus-unificados",
+    "title": "Menús y popovers unificados (Radix para los abiertos por botón; estilo flotante para el resto)",
+    "status": "done",
+    "needs_db": false,
+    "files": ["components/editor/", "components/notes/"]
+  },
+  {
+    "id": 98,
+    "phase": 20,
+    "name": "ventanas-unificadas",
+    "title": "Ventanas sobre Dialog con borde fino",
+    "status": "done",
+    "needs_db": false,
+    "files": ["components/ui/dialog.tsx"]
+  },
+  {
+    "id": 99,
+    "phase": 20,
+    "name": "tarjetas-radios",
+    "title": "Tarjetas unificadas y radios por rol en toda la app (guardia en tests)",
+    "status": "done",
+    "needs_db": false,
+    "files": ["tests/ui/guards.test.ts"]
+  },
+  {
+    "id": 100,
+    "phase": 20,
+    "name": "sin-emojis",
+    "title": "Cero emojis e iconos de línea por nota",
+    "status": "done",
+    "needs_db": false,
+    "files": ["lib/note-icons.ts", "components/editor/NoteIconButton.tsx"]
   }
 ]
