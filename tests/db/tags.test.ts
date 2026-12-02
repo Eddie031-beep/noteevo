@@ -47,4 +47,19 @@ describe('tags locales', () => {
     expect(await getTags()).toHaveLength(0)
     expect(await getTagsByNote(n.id)).toHaveLength(0)
   })
+
+  it('crear una etiqueta que ya existe (sin importar mayúsculas) devuelve la existente', async () => {
+    const a = await createTag('arte')
+    const b = await createTag('  Arte ')
+    expect(b.id).toBe(a.id)
+    expect(await getTags()).toHaveLength(1)
+  })
+
+  it('renombrar a un nombre que usa otra etiqueta falla con un mensaje claro', async () => {
+    await createTag('a')
+    const b = await createTag('b')
+    await expect(renameTag(b.id, 'A')).rejects.toThrow('Ya existe una etiqueta con ese nombre')
+    await renameTag(b.id, 'B')
+    expect((await getTags()).map((t) => t.name).sort()).toEqual(['B', 'a'])
+  })
 })

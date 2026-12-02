@@ -8,7 +8,20 @@ export async function getTags(): Promise<Tag[]> {
   return db.select<Tag>('SELECT * FROM tags ORDER BY name ASC')
 }
 
+/** Clave para comparar nombres: sin espacios a los lados y sin mayúsculas (también Á/á). */
+export function tagKey(name: string): string {
+  return name.trim().toLocaleLowerCase('es')
+}
+
+async function findByName(name: string): Promise<Tag | undefined> {
+  const key = tagKey(name)
+  return (await getTags()).find((t) => tagKey(t.name) === key)
+}
+
+/** Crea la etiqueta, o devuelve la que ya existe con ese nombre (sin duplicados). */
 export async function createTag(name: string): Promise<Tag> {
+  const existing = await findByName(name)
+  if (existing) return existing
   const db = await getDb()
   const tag: Tag = { id: newId(), user_id: LOCAL_USER_ID, name: name.trim(), created_at: now() }
   await db.execute('INSERT INTO tags (id, name, created_at) VALUES (?, ?, ?)', [
@@ -58,6 +71,8 @@ export async function getTagsWithCount(): Promise<TagWithCount[]> {
 export async function renameTag(id: string, newName: string): Promise<void> {
   const trimmed = newName.trim()
   if (!trimmed) throw new Error('El nombre de la etiqueta no puede estar vacío')
+  const clash = await findByName(trimmed)
+  if (clash && clash.id !== id) throw new Error('Ya existe una etiqueta con ese nombre')
   const db = await getDb()
   await db.execute('UPDATE tags SET name = ? WHERE id = ?', [trimmed, id])
 }
