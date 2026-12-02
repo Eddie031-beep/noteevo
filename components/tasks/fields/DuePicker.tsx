@@ -43,20 +43,22 @@ export default function DuePicker({ value, onChange, weekStartsOn = 1, now }: Pr
       <PopoverTrigger asChild>
         <PropertyChip icon={Calendar} name="Fecha" label={dueChipLabel(value, today)} active={!!value} />
       </PopoverTrigger>
-      <PopoverContent className="w-64 p-2" aria-label="Elegir fecha">
-        <div className="flex flex-col gap-0.5 pb-2 mb-2 border-b border-border">
+      <PopoverContent className="w-64 p-2" aria-label="Elegir fecha" collisionPadding={8}>
+        <div className="grid grid-cols-3 gap-1 pb-2 mb-2 border-b border-border">
           {quickDates(today).map((q) => (
             <button
               key={q.label}
               type="button"
+              aria-label={q.label}
+              title={format(fromDateKey(q.value), "EEEE d 'de' MMMM", { locale: es })}
               onClick={() => pick(q.value)}
               className={cn(
-                'flex items-center justify-between rounded-item px-2.5 py-1.5 text-sm text-left transition cursor-pointer hover:bg-foreground/5',
-                value === q.value ? 'text-accent' : 'text-muted hover:text-foreground'
+                'flex flex-col items-center rounded-item px-1 py-1.5 text-xs transition cursor-pointer hover:bg-foreground/5',
+                value === q.value ? 'text-accent bg-accent/10' : 'text-foreground'
               )}
             >
-              {q.label}
-              <span aria-hidden="true" className="text-xs text-subtle">
+              <span className="truncate max-w-full">{q.label === 'Próximo lunes' ? 'Lunes' : q.label}</span>
+              <span aria-hidden="true" className="text-[11px] text-subtle">
                 {format(fromDateKey(q.value), 'EEE d', { locale: es }).replace(/\./g, '')}
               </span>
             </button>

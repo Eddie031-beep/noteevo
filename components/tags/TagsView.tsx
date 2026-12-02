@@ -42,14 +42,14 @@ function ViewHeader({ title, subtitle, leading, children }: {
 }) {
   return (
     <div className="h-14 px-6 border-b border-border flex items-center justify-between gap-3 shrink-0">
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[45%]">
         {leading}
         <div className="min-w-0">
           <h2 className="font-semibold text-foreground text-sm truncate">{title}</h2>
-          <p className="text-xs text-muted">{subtitle}</p>
+          <p className="text-xs text-muted whitespace-nowrap">{subtitle}</p>
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0">{children}</div>
+      <div className="flex items-center gap-2 min-w-0">{children}</div>
     </div>
   )
 }
@@ -351,7 +351,7 @@ export default function TagsView() {
   return (
     <div className="flex-1 flex flex-col h-screen overflow-hidden bg-background">
       <ViewHeader title="Etiquetas" subtitle={`${tags.length} etiqueta${tags.length !== 1 ? 's' : ''}`}>
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-surface rounded-control w-44">
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-surface rounded-control w-32 lg:w-44 min-w-0">
           <Search size={13} className="text-muted shrink-0" aria-hidden="true" />
           <input
             type="text"
@@ -362,7 +362,7 @@ export default function TagsView() {
             className="flex-1 bg-transparent text-xs text-foreground outline-none min-w-0 placeholder:text-subtle"
           />
         </div>
-        <button type="button" onClick={() => startCreating()} className={PRIMARY}>
+        <button type="button" onClick={() => startCreating()} className={`${PRIMARY} shrink-0 whitespace-nowrap`}>
           <Plus size={13} /> Nueva etiqueta
         </button>
       </ViewHeader>
