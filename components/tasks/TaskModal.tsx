@@ -2,9 +2,16 @@
 
 import { Modal } from '@/components/ui/dialog'
 import { useEffect, useRef, useState } from 'react'
-import { X, Flag, Calendar, AlignLeft, FileText, Search, Check, Clock } from 'lucide-react'
+import { X, Flag } from 'lucide-react'
 import type { Task } from '@/types'
 import { getAllNotesWithNotebook, type NoteWithNotebook } from '@/lib/db/notes'
+import { useProfileStore } from '@/store/profileStore'
+import { localDateKey } from '@/lib/tasks/when'
+import DuePicker from './fields/DuePicker'
+import TimePicker, { TIME_RANGE_ERROR } from './fields/TimePicker'
+import PriorityPicker from './fields/PriorityPicker'
+import NotePicker from './fields/NotePicker'
+import PropertyChip from './fields/PropertyChip'
 
 type Priority = Task['priority']
 
@@ -27,17 +34,12 @@ interface Props {
   initialEndTime?: string
 }
 
-const PRIORITIES: { value: Priority; label: string; dot: string; activeBg: string; activeText: string }[] = [
-  { value: 'low', label: 'Baja', dot: 'bg-priority-low', activeBg: 'bg-priority-low/15 border-priority-low/45', activeText: 'text-priority-low' },
-  { value: 'medium', label: 'Media', dot: 'bg-priority-medium', activeBg: 'bg-priority-medium/15 border-priority-medium/45', activeText: 'text-priority-medium' },
-  { value: 'high', label: 'Alta', dot: 'bg-priority-high', activeBg: 'bg-priority-high/15 border-priority-high/45', activeText: 'text-priority-high' },
-]
-
-const TODAY = new Date().toISOString().split('T')[0]
+const SAVE_ERROR = 'No se pudo crear la tarea. Intenta de nuevo.'
 
 export default function TaskModal({
   onClose, onSave, initialDate, initialStartTime, initialEndTime,
 }: Props) {
+  const weekStartsOn = useProfileStore((s) => s.profile?.week_starts_on ?? 1)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [dueDate, setDueDate] = useState(initialDate ?? '')
@@ -47,10 +49,8 @@ export default function TaskModal({
   const [isFlagged, setIsFlagged] = useState(false)
   const [noteId, setNoteId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-
+  const [saveError, setSaveError] = useState(false)
   const [notes, setNotes] = useState<NoteWithNotebook[]>([])
-  const [showNotePicker, setShowNotePicker] = useState(false)
-  const [noteSearch, setNoteSearch] = useState('')
 
   const titleRef = useRef<HTMLInputElement>(null)
 
@@ -62,21 +62,32 @@ export default function TaskModal({
     let active = true
     getAllNotesWithNotebook()
       .then((data) => { if (active) setNotes(data) })
-      .catch(() => { /* error cargando notas */ })
+      .catch(() => { /* sin notas para vincular: el chip lo dice */ })
     return () => { active = false }
   }, [])
 
-  // Una hora solo es válida si hay fecha asociada.
-  const timeNeedsDate = (!!startTime || !!endTime) && !dueDate
   const timeRangeInvalid = !!startTime && !!endTime && endTime <= startTime
-  const canSave = !!title.trim() && !saving && !timeNeedsDate && !timeRangeInvalid
+  const canSave = !!title.trim() && !saving && !timeRangeInvalid
+
+  // Una hora necesita día: si no hay fecha, se usa hoy (hora local).
+  const changeTime = (start: string, end: string) => {
+    setStartTime(start)
+    setEndTime(end)
+    if (start && !dueDate) setDueDate(localDateKey(new Date()))
+  }
+
+  // Sin fecha no hay hora.
+  const changeDate = (date: string) => {
+    setDueDate(date)
+    if (!date) { setStartTime(''); setEndTime('') }
+  }
 
   const handleSave = async () => {
     if (!canSave) return
     setSaving(true)
+    setSaveError(false)
     try {
-      // Strings ISO literales (sin conversión de zona horaria): el reloj que
-      // el usuario escribe se guarda tal cual en la columna timestamptz.
+      // Reloj literal (sin zona horaria): lo que el usuario elige se guarda tal cual.
       const startIso = dueDate && startTime ? `${dueDate}T${startTime}:00` : null
       const endIso = dueDate && endTime ? `${dueDate}T${endTime}:00` : null
       await onSave({
@@ -91,221 +102,78 @@ export default function TaskModal({
       })
       onClose()
     } catch {
-      // error silencioso
+      setSaveError(true)
     } finally {
       setSaving(false)
     }
   }
 
-  const selectedNote = notes.find((n) => n.id === noteId) ?? null
-  const filteredNotes = noteSearch.trim()
-    ? notes.filter((n) => n.title.toLowerCase().includes(noteSearch.toLowerCase()))
-    : notes
-
   return (
-    <Modal dismissible={!saving} onClose={onClose} title="Tarea" className="max-w-md">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <h2 className="font-semibold text-foreground text-sm">Nueva tarea</h2>
-          <button
-            type="button"
-            title="Cerrar"
-            onClick={onClose}
-            className="p-1 text-muted hover:text-foreground transition cursor-pointer rounded"
-          >
-            <X size={16} />
-          </button>
-        </div>
+    <Modal dismissible={!saving} onClose={onClose} title="Nueva tarea" className="max-w-lg">
+      <div className="flex items-center justify-between px-5 pt-4">
+        <h2 className="text-xs font-medium text-subtle">Nueva tarea</h2>
+        <button
+          type="button"
+          aria-label="Cerrar"
+          onClick={onClose}
+          className="p-1 -mr-1 rounded-item text-muted hover:text-foreground hover:bg-foreground/5 transition cursor-pointer"
+        >
+          <X size={16} />
+        </button>
+      </div>
 
-        {/* Body */}
-        <div className="p-5 space-y-5">
-          {/* Title */}
-          <input
-            ref={titleRef}
-            type="text"
-            data-testid="task-title-input"
-            placeholder="Título de la tarea"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-            className="w-full bg-transparent text-foreground text-lg font-semibold outline-none placeholder-subtle"
-            style={{ color: 'var(--color-foreground)' }}
+      <div className="px-5 pt-2 pb-4">
+        <input
+          ref={titleRef}
+          type="text"
+          data-testid="task-title-input"
+          aria-label="Título de la tarea"
+          placeholder="¿Qué hay que hacer?"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSave() } }}
+          className="w-full bg-transparent text-lg font-semibold text-foreground outline-none placeholder:text-subtle"
+        />
+        <textarea
+          aria-label="Descripción"
+          placeholder="Añade detalles (opcional)"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={2}
+          className="mt-1 w-full bg-transparent text-sm text-foreground outline-none resize-none placeholder:text-subtle leading-relaxed"
+        />
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Propiedades de la tarea">
+          <DuePicker value={dueDate} onChange={changeDate} weekStartsOn={weekStartsOn} />
+          <TimePicker start={startTime} end={endTime} onChange={changeTime} />
+          <PriorityPicker value={priority} onChange={setPriority} />
+          <PropertyChip
+            icon={Flag}
+            name="Importante"
+            label="Importante"
+            aria-label="Importante"
+            aria-pressed={isFlagged}
+            active={isFlagged}
+            iconClassName={isFlagged ? 'text-flag fill-flag' : undefined}
+            onClick={() => setIsFlagged((f) => !f)}
           />
-
-          {/* Description */}
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-medium text-subtle mb-1.5">
-              <AlignLeft size={13} /> Descripción
-            </label>
-            <textarea
-              placeholder="Añade más detalles (opcional)"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-              className="w-full bg-surface border border-border rounded-control px-3 py-2.5 text-sm text-foreground outline-none resize-none placeholder-subtle focus:border-accent/50 transition"
-              style={{ color: 'var(--color-foreground)' }}
-            />
-          </div>
-
-          {/* Priority — segmented visual selector */}
-          <div>
-            <label className="block text-xs font-medium text-subtle mb-1.5">Prioridad</label>
-            <div className="grid grid-cols-3 gap-2">
-              {PRIORITIES.map((p) => {
-                const active = priority === p.value
-                return (
-                  <button
-                    key={p.value}
-                    type="button"
-                    onClick={() => setPriority(p.value)}
-                    className={`flex items-center justify-center gap-1.5 py-2 rounded-control border text-xs font-medium transition cursor-pointer ${
-                      active
-                        ? `${p.activeBg} ${p.activeText}`
-                        : 'bg-surface border-border text-muted hover:text-foreground'
-                    }`}
-                  >
-                    <span className={`w-2 h-2 rounded-full ${p.dot}`} />
-                    {p.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Due date + Flag */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="flex items-center gap-1.5 text-xs font-medium text-subtle mb-1.5">
-                <Calendar size={13} /> Fecha límite
-              </label>
-              <input
-                type="date"
-                value={dueDate}
-                min={TODAY}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full bg-surface border border-border rounded-control px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
-                style={{ color: 'var(--color-foreground)' }}
-                title="Fecha límite"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-subtle mb-1.5">Importante</label>
-              <button
-                type="button"
-                onClick={() => setIsFlagged(!isFlagged)}
-                className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-control border text-xs font-medium transition cursor-pointer ${
-                  isFlagged
-                    ? 'bg-flag/15 border-flag/45 text-flag'
-                    : 'bg-surface border-border text-muted hover:text-foreground'
-                }`}
-              >
-                <Flag size={13} className={isFlagged ? 'fill-flag' : ''} />
-                {isFlagged ? 'Marcada' : 'Marcar'}
-              </button>
-            </div>
-          </div>
-
-          {/* Hora inicio / fin (opcional) */}
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-medium text-subtle mb-1.5">
-              <Clock size={13} /> Hora <span className="text-subtle/70">(opcional)</span>
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="time"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                aria-label="Hora de inicio"
-                title="Hora de inicio"
-                className="w-full bg-surface border border-border rounded-control px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
-                style={{ color: 'var(--color-foreground)' }}
-              />
-              <input
-                type="time"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                aria-label="Hora de fin"
-                title="Hora de fin"
-                className="w-full bg-surface border border-border rounded-control px-3 py-2 text-xs text-foreground outline-none cursor-pointer focus:border-accent/50 transition"
-                style={{ color: 'var(--color-foreground)' }}
-              />
-            </div>
-            {timeNeedsDate && (
-              <p className="text-xs text-priority-medium mt-1.5">Elige una fecha límite para asignar una hora</p>
-            )}
-            {timeRangeInvalid && (
-              <p className="text-xs text-danger mt-1.5">La hora de fin debe ser posterior a la de inicio</p>
-            )}
-          </div>
-
-          {/* Link to note */}
-          <div className="relative">
-            <label className="flex items-center gap-1.5 text-xs font-medium text-subtle mb-1.5">
-              <FileText size={13} /> Vincular a una nota
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowNotePicker(!showNotePicker)}
-              className="w-full flex items-center justify-between gap-2 bg-surface border border-border rounded-control px-3 py-2 text-xs cursor-pointer hover:border-accent/50 transition"
-            >
-              <span className={`truncate ${selectedNote ? 'text-foreground' : 'text-subtle'}`}>
-                {selectedNote ? (selectedNote.title || 'Sin título') : 'Ninguna (opcional)'}
-              </span>
-              {selectedNote && (
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => { e.stopPropagation(); setNoteId(null) }}
-                  className="text-muted hover:text-danger transition shrink-0"
-                  title="Quitar vínculo"
-                >
-                  <X size={13} />
-                </span>
-              )}
-            </button>
-
-            {showNotePicker && (
-              <div className="absolute bottom-full left-0 right-0 mb-1 bg-elevated border border-border rounded-float shadow-float animate-in fade-in-0 zoom-in-[0.97] duration-(--motion-base) z-20 p-1">
-                <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
-                  <Search size={13} className="text-muted shrink-0" />
-                  <input
-                    type="text"
-                    autoFocus
-                    placeholder="Buscar nota…"
-                    value={noteSearch}
-                    onChange={(e) => setNoteSearch(e.target.value)}
-                    className="flex-1 bg-transparent text-xs text-foreground outline-none placeholder-subtle"
-                    style={{ color: 'var(--color-foreground)' }}
-                  />
-                </div>
-                <div className="max-h-48 overflow-y-auto">
-                  {filteredNotes.length === 0 ? (
-                    <p className="px-3 py-3 text-xs text-subtle text-center">Sin notas</p>
-                  ) : (
-                    filteredNotes.slice(0, 50).map((n) => (
-                      <button
-                        key={n.id}
-                        type="button"
-                        onClick={() => { setNoteId(n.id); setShowNotePicker(false); setNoteSearch('') }}
-                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-muted hover:bg-surface hover:text-foreground cursor-pointer transition text-left"
-                      >
-                        <span className="truncate">{n.title || 'Sin título'}</span>
-                        {n.id === noteId && <Check size={13} className="text-accent shrink-0" />}
-                      </button>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
+          <NotePicker notes={notes} value={noteId} onChange={setNoteId} />
         </div>
 
-        {/* Footer */}
-        <div className="flex justify-end gap-2 px-5 py-4 border-t border-border">
+        {(timeRangeInvalid || saveError) && (
+          <p role="alert" className="mt-3 text-xs text-danger">
+            {timeRangeInvalid ? TIME_RANGE_ERROR : SAVE_ERROR}
+          </p>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-border">
+        <span className="text-[11px] text-subtle">Enter para crear</span>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 text-sm text-muted hover:text-foreground transition cursor-pointer"
+            className="px-3 py-2 text-sm text-muted hover:text-foreground rounded-control transition cursor-pointer"
           >
             Cancelar
           </button>
@@ -314,11 +182,12 @@ export default function TaskModal({
             data-testid="task-submit"
             onClick={handleSave}
             disabled={!canSave}
-            className="px-6 py-2.5 text-sm bg-accent text-white rounded-control hover:bg-accent-light disabled:opacity-40 transition cursor-pointer font-semibold shadow-sm shadow-accent/20"
+            className="px-4 py-2 text-sm font-semibold bg-accent text-white rounded-control hover:bg-accent-light disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
           >
             {saving ? 'Guardando…' : 'Crear tarea'}
           </button>
         </div>
-      </Modal>
+      </div>
+    </Modal>
   )
 }
