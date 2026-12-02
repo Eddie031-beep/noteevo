@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { User, Settings, Sparkles, HardDrive, ArrowLeft, Check, Loader2, Minus, Plus } from 'lucide-react'
+import { User, Settings, Sparkles, HardDrive, ArrowLeft, Check, Loader2, Minus, Plus, Upload } from 'lucide-react'
 import { getProfile, updateProfile } from '@/lib/db/settings'
 import AiKeySettings from '@/components/settings/AiKeySettings'
 import { Reveal } from '@/components/ui/reveal'
@@ -75,7 +75,7 @@ export default function SettingsPage() {
     setEditorFontSize,
     setEditorLineHeight,
   } = useProfileStore()
-  const { setTheme: setStoreTheme } = useUIStore()
+  const { setTheme: setStoreTheme, setImportOpen } = useUIStore()
 
   const [activeTab, setActiveTab] = useState<Tab>('perfil')
   const [loading, setLoading] = useState(true)
@@ -432,7 +432,28 @@ export default function SettingsPage() {
             {activeTab === 'ia' && <AiKeySettings />}
 
             {/* ── Datos ── */}
-            {activeTab === 'datos' && <BackupSettings />}
+            {activeTab === 'datos' && (
+              <div className="space-y-4">
+                <BackupSettings />
+                <div className="p-4 bg-surface rounded-card border border-border">
+                  <p className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <Upload size={15} className="text-accent" />
+                    Importar notas
+                  </p>
+                  <p className="text-xs text-muted mt-1 leading-relaxed">
+                    Trae notas desde archivos Markdown (.md) o Evernote (.enex) a una de tus libretas.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setImportOpen(true)}
+                    className="mt-4 flex items-center gap-2 px-4 py-2.5 border border-border rounded-control text-sm text-muted hover:text-foreground transition cursor-pointer"
+                  >
+                    <Upload size={14} />
+                    Importar notas
+                  </button>
+                </div>
+              </div>
+            )}
           </>
 
         )}

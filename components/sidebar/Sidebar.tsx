@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { LayoutGroup } from 'motion/react'
 import {
-  BookOpen, ChevronDown, ChevronLeft, ChevronRight, Monitor, Moon, Plus, Search, Settings, Sun, Upload,
+  BookOpen, ChevronRight, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Sun,
 } from 'lucide-react'
 import { useNotebookStore } from '@/store/notebookStore'
 import { useNoteStore } from '@/store/noteStore'
@@ -15,11 +15,7 @@ import { getNotebooks, getNotebookNoteCounts, createNotebook, deleteNotebook, up
 import { getTags } from '@/lib/db/tags'
 import { getPendingTaskCount } from '@/lib/db/tasks'
 import { getProfile, updateProfile } from '@/lib/db/settings'
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import ImportModal from '@/components/notes/ImportModal'
 import { cn } from '@/lib/utils/cn'
 import NotificationBell from './NotificationBell'
 import { SidebarNavItem } from './SidebarNavItem'
@@ -79,7 +75,6 @@ export default function Sidebar() {
   const [newName, setNewName] = useState('')
   const [creating, setCreating] = useState(false)
   const [showInput, setShowInput] = useState(false)
-  const [showImportModal, setShowImportModal] = useState(false)
 
   const accountName = profile?.display_name || 'NoteEvo'
   const accountInitials = (profile?.display_name || 'N').slice(0, 2).toUpperCase()
@@ -180,54 +175,30 @@ export default function Sidebar() {
         )}
       >
         {/* ── Cabecera ── */}
-        <div className={cn('h-14 flex items-center shrink-0', collapsed ? 'justify-center px-2' : 'px-3 gap-1')}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+        {/* Nombre (sin menú escondido) + un solo botón visible para plegar/expandir. */}
+        <div className={cn('h-14 flex items-center shrink-0', collapsed ? 'justify-center px-2' : 'px-3 gap-2')}>
+          {!collapsed && (
+            <div className="flex-1 min-w-0 flex items-center gap-2.5 px-1.5">
+              <span aria-hidden className="w-7 h-7 rounded-control bg-accent flex items-center justify-center shrink-0 text-[11px] font-bold text-white">
+                {accountInitials}
+              </span>
+              <span className="text-sm font-semibold text-foreground truncate">{accountName}</span>
+            </div>
+          )}
+          <Tooltip>
+            <TooltipTrigger asChild>
               <button
                 type="button"
-                data-testid="account-menu-btn"
-                aria-label={collapsed ? accountName : undefined}
-                className={cn(
-                  'flex items-center rounded-control transition-colors cursor-pointer min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/40',
-                  collapsed ? 'justify-center p-1' : 'flex-1 gap-2.5 px-1.5 py-1.5 hover:bg-foreground/[0.04]'
-                )}
+                aria-label={collapsed ? 'Expandir panel' : 'Plegar panel'}
+                aria-expanded={!collapsed}
+                onClick={() => setCollapsed(!collapsed)}
+                className="p-1.5 rounded-control text-muted hover:text-foreground hover:bg-foreground/[0.04] transition-colors duration-(--motion-fast) cursor-pointer shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
               >
-                <span className="w-7 h-7 rounded-control bg-accent flex items-center justify-center shrink-0 text-[11px] font-bold text-white">
-                  {accountInitials}
-                </span>
-                {!collapsed && (
-                  <>
-                    <span className="text-sm font-semibold text-foreground flex-1 text-left truncate">{accountName}</span>
-                    <ChevronDown size={14} className="shrink-0 text-subtle" />
-                  </>
-                )}
+                {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
               </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" side={collapsed ? 'right' : 'bottom'} className="w-52">
-              {collapsed && (
-                <DropdownMenuItem onSelect={() => setCollapsed(false)}>
-                  <ChevronRight size={15} /> Expandir panel
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onSelect={() => router.push('/dashboard/settings')}>
-                <Settings size={15} /> Configuración
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setShowImportModal(true)}>
-                <Upload size={15} /> Importar notas
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          {!collapsed && (
-            <button
-              type="button"
-              aria-label="Plegar panel"
-              title="Plegar panel"
-              onClick={() => setCollapsed(true)}
-              className="p-1.5 rounded-control text-subtle hover:text-foreground hover:bg-foreground/[0.04] transition-colors cursor-pointer shrink-0"
-            >
-              <ChevronLeft size={16} />
-            </button>
-          )}
+            </TooltipTrigger>
+            <TooltipContent side={collapsed ? 'right' : 'bottom'}>{collapsed ? 'Expandir panel' : 'Plegar panel'}</TooltipContent>
+          </Tooltip>
         </div>
 
         {/* ── Buscar o ir a… (abre la paleta) ── */}
@@ -411,8 +382,6 @@ export default function Sidebar() {
           </FooterIcon>
         </div>
       </aside>
-
-      {showImportModal && <ImportModal onClose={() => setShowImportModal(false)} />}
     </>
   )
 }

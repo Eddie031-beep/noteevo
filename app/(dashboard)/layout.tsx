@@ -22,12 +22,13 @@ import { useUIStore } from '@/store/uiStore'
 import { useNoteStore } from '@/store/noteStore'
 import { updateNote } from '@/lib/db/notes'
 import { startReminderLoop } from '@/lib/reminders/scheduler'
+import ImportModal from '@/components/notes/ImportModal'
 
 function DashboardInner({ children }: { children: React.ReactNode }) {
   useKeyboardShortcuts()
   // Recordatorios locales de tareas (7 días / 1 día antes): reemplazan al email.
   useEffect(() => startReminderLoop(), [])
-  const { isFocusMode } = useUIStore()
+  const { isFocusMode, isImportOpen, setImportOpen } = useUIStore()
   const { notes, deleteNote } = useNoteStore()
   const [activeDragTitle, setActiveDragTitle] = useState<string | null>(null)
 
@@ -82,6 +83,7 @@ function DashboardInner({ children }: { children: React.ReactNode }) {
           <KeyboardShortcutsCheatsheet />
           <OnboardingModal />
           <CommandPalette />
+          {isImportOpen && <ImportModal onClose={() => setImportOpen(false)} />}
           {/* Único Toaster de la app: todos los mensajes pasan por toast.*() */}
           <Toaster position="bottom-right" richColors closeButton toastOptions={{ duration: 4000 }} />
         </div>

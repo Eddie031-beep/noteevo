@@ -59,4 +59,22 @@ describe('Sidebar "Calma"', () => {
     expect(await screen.findByText('Trabajo')).toBeInTheDocument()
     expect(await screen.findByTestId('notebook-count-nb1')).toHaveTextContent('3')
   })
+
+  it('la cabecera no esconde un menú y tiene un botón visible para plegar', async () => {
+    const user = userEvent.setup()
+    renderSidebar()
+    expect(screen.queryByTestId('account-menu-btn')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Plegar panel' }))
+    expect(useUIStore.getState().isSidebarCollapsed).toBe(true)
+  })
+
+  it('plegado, el botón "Expandir panel" se ve y se usa con teclado', async () => {
+    const user = userEvent.setup()
+    useUIStore.setState({ isSidebarCollapsed: true })
+    renderSidebar()
+    const expand = screen.getByRole('button', { name: 'Expandir panel' })
+    expand.focus()
+    await user.keyboard('{Enter}')
+    expect(useUIStore.getState().isSidebarCollapsed).toBe(false)
+  })
 })

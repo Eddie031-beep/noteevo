@@ -12,7 +12,7 @@ import SaveAsTemplateModal from '@/components/templates/SaveAsTemplateModal'
 import {
   Home, FileText, Star, CheckSquare, Calendar, LayoutTemplate,
   Trash2, Tag, Sparkles, Settings, Sun, Moon, Monitor,
-  BookOpen, Plus, Search, X,
+  BookOpen, Plus, Search, X, Upload,
 } from 'lucide-react'
 import type { Note } from '@/types'
 
@@ -49,6 +49,7 @@ export default function CommandPalette() {
     setCurrentView,
     setTheme,
     setSearchQuery,
+    setImportOpen,
   } = useUIStore()
   const { notebooks, selectedNotebook, setSelectedNotebook } = useNotebookStore()
   const { selectedNote, addNote, setSelectedNote } = useNoteStore()
@@ -161,6 +162,16 @@ export default function CommandPalette() {
       })
     }
 
+    if (matches('importar notas')) {
+      acciones.push({
+        id: 'import-notes',
+        icon: <Upload size={15} />,
+        label: 'Importar notas',
+        section: 'acciones',
+        onExecute: withClose(() => setImportOpen(true)),
+      })
+    }
+
     if (matches('tema claro')) {
       acciones.push({
         id: 'theme-light',
@@ -268,6 +279,7 @@ export default function CommandPalette() {
     return [...acciones, ...irA, ...libretas, ...notasItems, ...verTodos]
   }, [
     query,
+    setImportOpen,
     selectedNote,
     selectedNotebook,
     notebooks,

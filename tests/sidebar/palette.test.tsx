@@ -25,4 +25,13 @@ describe('Paleta Ctrl+K', () => {
     expect(s.searchQuery).toBe('recetas')
     expect(s.isCommandPaletteOpen).toBe(false)
   })
+
+  it('ofrece "Importar notas" y abre el importador', async () => {
+    const user = userEvent.setup()
+    useUIStore.setState({ isImportOpen: false })
+    render(<CommandPalette />)
+    await user.click(await screen.findByText('Importar notas'))
+    expect(useUIStore.getState().isImportOpen).toBe(true)
+    expect(useUIStore.getState().isCommandPaletteOpen).toBe(false)
+  })
 })

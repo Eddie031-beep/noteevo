@@ -25,6 +25,9 @@ interface UIStore {
   setCheatsheetOpen: (v: boolean) => void
   isCommandPaletteOpen: boolean
   setCommandPaletteOpen: (v: boolean) => void
+  /** Ventana de importar notas (una sola, montada en el layout del dashboard). */
+  isImportOpen: boolean
+  setImportOpen: (v: boolean) => void
   theme: Theme
   setTheme: (theme: Theme) => void
 }
@@ -47,6 +50,8 @@ export const useUIStore = create<UIStore>((set) => ({
   setCheatsheetOpen: (v) => set({ isCheatsheetOpen: v }),
   isCommandPaletteOpen: false,
   setCommandPaletteOpen: (v) => set({ isCommandPaletteOpen: v }),
+  isImportOpen: false,
+  setImportOpen: (v) => set({ isImportOpen: v }),
   theme: 'dark',
   setTheme: (theme) => set({ theme }),
 }))
