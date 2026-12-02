@@ -48,7 +48,7 @@ export default function MoveNoteModal({ note, onMoved, onClose }: MoveNoteModalP
   }
 
   return (
-    <Modal onClose={onClose} title="Mover nota" className="w-full max-w-sm overflow-hidden">
+    <Modal dismissible={!moving} onClose={onClose} title="Mover nota" className="max-w-sm">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2 min-w-0">

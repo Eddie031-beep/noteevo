@@ -26,12 +26,10 @@ export function useKeyboardShortcuts() {
         return
       }
 
-      // Ctrl+K — command palette (solo fuera de campos editables para no romper el Ctrl+K de TipTap)
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        if (!isEditable) {
-          e.preventDefault()
-          setCommandPaletteOpen(true)
-        }
+      // Ctrl+K — paleta de comandos, también desde el editor (TipTap no usa Mod-k)
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCommandPaletteOpen(true)
         return
       }
 

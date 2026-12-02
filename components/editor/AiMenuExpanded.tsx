@@ -352,20 +352,21 @@ export default function AiMenuExpanded({
           <div className="px-2.5 py-2 space-y-2">
             <DropdownMenuLabel className="px-0 py-0">Resultado</DropdownMenuLabel>
             <p className="text-xs text-foreground leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap">{result}</p>
+            {/* Ítems de menú (no <button>): Radix solo navega menuitems con las flechas. */}
             <div className="flex items-center gap-1.5 pt-1">
-              <button type="button" onClick={acceptResult} className="flex items-center gap-1 px-2.5 py-1 rounded-control bg-accent text-white text-xs font-medium hover:bg-accent-light transition-colors cursor-pointer">
+              <DropdownMenuItem onSelect={acceptResult} className="gap-1 px-2.5 py-1 rounded-control bg-accent text-white text-xs font-medium data-[highlighted]:bg-accent-light">
                 <Check size={11} /> Aceptar
-              </button>
-              <button type="button" onClick={rejectResult} className="flex items-center gap-1 px-2.5 py-1 rounded-control bg-surface text-muted text-xs hover:text-foreground transition-colors cursor-pointer">
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={(e) => { e.preventDefault(); rejectResult() }} className="gap-1 px-2.5 py-1 rounded-control bg-surface text-muted text-xs data-[highlighted]:text-foreground">
                 <X size={11} /> Descartar
-              </button>
+              </DropdownMenuItem>
             </div>
           </div>
         )}
         {error && !loading && (
           <div className="px-2.5 py-2 space-y-1.5">
             <p className="text-xs text-danger">{error}</p>
-            <button type="button" onClick={rejectResult} className="text-xs text-muted hover:text-foreground transition-colors cursor-pointer">Cerrar</button>
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); rejectResult() }} className="px-0 py-0 text-xs text-muted data-[highlighted]:bg-transparent data-[highlighted]:text-foreground">Cerrar</DropdownMenuItem>
           </div>
         )}
         {result === null && !loading && !error && (

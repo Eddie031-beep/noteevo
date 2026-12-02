@@ -416,15 +416,16 @@ ul[data-type="taskList"] li > div {
 
 /* ── Animaciones ── */
 
-/* Phase 20 — cortina diagonal para paneles flotantes (PopoverContent reveal="curtain").
-   Misma figura que el preset revealFromTopLeft; al ser CSS, la regla global de
-   prefers-reduced-motion la anula sola. */
+/* Phase 20 — cortina diagonal: vistas (<Reveal>) y paneles flotantes
+   (PopoverContent reveal="curtain"). Relleno "backwards": al terminar NO queda
+   clip-path, que recortaría la sombra del panel y los menús `fixed` de la vista.
+   Al ser CSS, la regla global de prefers-reduced-motion la anula sola. */
 @keyframes curtainReveal {
-  from { clip-path: inset(0% 100% 100% 0% round 10px); }
-  to   { clip-path: inset(0% 0% 0% 0% round 10px); }
+  from { clip-path: inset(0% 100% 100% 0% round var(--curtain-radius, 10px)); }
+  to   { clip-path: inset(0% 0% 0% 0% round var(--curtain-radius, 10px)); }
 }
 .curtain-reveal {
-  animation: curtainReveal var(--motion-slow) var(--ease-out) both;
+  animation: curtainReveal var(--motion-slow) var(--ease-out) backwards;
 }
 @keyframes noteCardEnter {
   from {

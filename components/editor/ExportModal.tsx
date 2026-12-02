@@ -132,7 +132,7 @@ export default function ExportModal({ title, content, onClose }: ExportModalProp
   }
 
   return (
-    <Modal onClose={onClose} title="Exportar nota" className="w-full max-w-sm overflow-hidden">
+    <Modal dismissible={!exporting} onClose={onClose} title="Exportar nota" className="max-w-sm">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div>

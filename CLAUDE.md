@@ -84,8 +84,9 @@ Bloc "tranquilo, minimalista y con animaciones cuidadas". Spec y plan locales:
 - **Panel "Calma"** (`components/sidebar/`): grupo principal (Inicio, Notas, Favoritos, Tareas),
   Libretas con acordeón y conteo, "Organizar" plegable, pie de iconos; indicador activo que se
   desliza (`layoutId`). El buscador es un botón que abre la paleta Ctrl+K (sin búsqueda en vivo).
-- **Cortina diagonal**: `Reveal` / `revealFromTopLeft` al cambiar de vista y en Ajustes;
-  `.curtain-reveal` en el panel de notificaciones. Respeta "reducir animaciones".
+- **Cortina diagonal**: una sola animación CSS `.curtain-reveal` (relleno `backwards`, sin
+  clip-path residual) — `Reveal` al cambiar de vista y en Ajustes, y el panel de
+  notificaciones. Respeta "reducir animaciones".
 - **Sin emojis** en toda la app; icono por nota = iconos de línea (`lib/note-icons.ts`, guardado
   como `lucide:<clave>` en `notes.emoji`). La IA recibe "No uses emojis.".
 - **Guardias** (`tests/ui/guards.test.ts`, `tests/ui/contrast.test.ts`): fallan si aparece un radio

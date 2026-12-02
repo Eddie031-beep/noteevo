@@ -30,13 +30,3 @@ export const slideUp = {
   exit: { opacity: 0, y: 8 },
   transition: { duration: durations.slow, ease: easeOut },
 } as const
-
-// Phase 20 — "cortina diagonal": el contenido (ya en su sitio, sin deformarse)
-// se descubre desde la esquina superior izquierda hacia la derecha y abajo.
-// Solo clip-path: MotionConfig reducedMotion="user" NO lo desactiva, por eso
-// <Reveal> comprueba useReducedMotion() y no anima en ese caso.
-export const revealFromTopLeft = {
-  initial: { clipPath: 'inset(0% 100% 100% 0% round 12px)' },
-  animate: { clipPath: 'inset(0% 0% 0% 0% round 0px)' },
-  transition: { duration: durations.slow, ease: easeOut },
-} as const

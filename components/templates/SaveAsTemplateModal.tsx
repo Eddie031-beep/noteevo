@@ -55,7 +55,7 @@ export default function SaveAsTemplateModal({
   }
 
   return (
-    <Modal onClose={onClose} title="Guardar como plantilla" className="w-full max-w-sm overflow-hidden">
+    <Modal dismissible={!saving} onClose={onClose} title="Guardar como plantilla" className="max-w-sm">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h2 className="font-semibold text-foreground text-sm">Guardar como plantilla</h2>
           <button

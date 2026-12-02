@@ -76,7 +76,7 @@ export default function TemplateSelector({ onSelectBlank, onClose }: TemplateSel
   }
 
   return (
-    <Modal onClose={onClose} title="Elegir plantilla" className={`w-full overflow-hidden ${step === 'preview' ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <Modal dismissible={!importing} onClose={onClose} title="Elegir plantilla" className={step === 'preview' ? 'max-w-3xl' : 'max-w-lg'}>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           {step === 'preview' ? (

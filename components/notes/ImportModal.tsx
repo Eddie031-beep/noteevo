@@ -79,7 +79,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
   const canImport = files.length > 0 && !!notebookId && !isImporting
 
   return (
-    <Modal onClose={onClose} title="Importar notas" className="w-full max-w-lg flex flex-col overflow-hidden">
+    <Modal dismissible={!isImporting} onClose={onClose} title="Importar notas" className="max-w-lg flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-2">

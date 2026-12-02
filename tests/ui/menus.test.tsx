@@ -44,4 +44,26 @@ describe('AiMenuExpanded', () => {
     await user.keyboard('{ArrowRight}')
     expect(await screen.findByRole('menuitem', { name: 'Inglés' })).toBeInTheDocument()
   })
+
+  it('el resultado se acepta solo con teclado', async () => {
+    const { localFetch } = await import('@/lib/local-api')
+    vi.mocked(localFetch).mockResolvedValue(new Response('Texto mejorado'))
+    const insertContentAt = vi.fn()
+    const chain = { focus: () => chain, deleteRange: () => chain, insertContentAt: (...a: unknown[]) => { insertContentAt(...a); return chain }, run: () => true }
+    const editor = {
+      state: { selection: { from: 1, to: 5 }, doc: { textBetween: () => 'hola' } },
+      chain: () => chain,
+    } as unknown as Parameters<typeof AiMenuExpanded>[0]['editor']
+    const user = userEvent.setup()
+    render(<AiMenuExpanded editor={editor} noteContent="" onSummarize={vi.fn()} onChat={vi.fn()} onSmartTags={vi.fn()} />)
+    screen.getByRole('button', { name: /IA/ }).focus()
+    await user.keyboard('{Enter}')
+    const improve = await screen.findByRole('menuitem', { name: /Mejorar texto/ })
+    improve.focus()
+    await user.keyboard('{Enter}')
+    const accept = await screen.findByRole('menuitem', { name: /Aceptar/ })
+    accept.focus()
+    await user.keyboard('{Enter}')
+    expect(insertContentAt).toHaveBeenCalledWith(1, 'Texto mejorado')
+  })
 })

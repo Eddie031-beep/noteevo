@@ -46,7 +46,7 @@ export default function KeyboardShortcutsCheatsheet() {
   if (!isCheatsheetOpen) return null
 
   return (
-    <Modal onClose={() => setCheatsheetOpen(false)} title="Atajos de teclado" className="w-full max-w-lg overflow-hidden">
+    <Modal onClose={() => setCheatsheetOpen(false)} title="Atajos de teclado" className="max-w-lg">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div>

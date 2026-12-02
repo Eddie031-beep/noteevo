@@ -38,7 +38,8 @@ export function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2',
+          // Siempre cabe en la ventana: 1rem de margen y scroll propio si el contenido es alto.
+          'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2',
           'bg-panel text-foreground border border-border rounded-window shadow-window p-5 outline-none',
           'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97] duration-(--motion-slow)',
           className
@@ -77,8 +78,9 @@ export function DialogDescription({ className, ...props }: React.ComponentProps<
 
 /**
  * Atajo para las ventanas existentes (Phase 20): siempre abierta mientras se
- * monta; Esc, clic fuera o la X llaman a onClose. `title` da el nombre
- * accesible (visible o solo para lectores de pantalla con `titleHidden`).
+ * monta; Esc, clic fuera o la X llaman a onClose. Con `dismissible={false}`
+ * (p. ej. mientras guarda o importa) solo se cierra con sus propios botones.
+ * `title` da el nombre accesible (visible o solo para lectores con `titleHidden`).
  */
 export function Modal({
   onClose,
@@ -86,6 +88,7 @@ export function Modal({
   titleHidden = true,
   className,
   showClose = false,
+  dismissible = true,
   children,
 }: {
   onClose: () => void
@@ -93,11 +96,19 @@ export function Modal({
   titleHidden?: boolean
   className?: string
   showClose?: boolean
+  dismissible?: boolean
   children: React.ReactNode
 }) {
+  const block = (e: Event) => { if (!dismissible) e.preventDefault() }
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className={cn('p-0', className)} showClose={showClose} aria-describedby={undefined}>
+      <DialogContent
+        className={cn('p-0', className)}
+        showClose={showClose}
+        aria-describedby={undefined}
+        onEscapeKeyDown={block}
+        onInteractOutside={block}
+      >
         <DialogTitle className={titleHidden ? 'sr-only' : undefined}>{title}</DialogTitle>
         {children}
       </DialogContent>

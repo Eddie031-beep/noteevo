@@ -104,7 +104,7 @@ export default function OnboardingModal() {
   if (!open) return null
 
   return (
-    <Modal onClose={skip} title="Bienvenida a NoteEvo" className="w-full max-w-md overflow-hidden">
+    <Modal dismissible={false} onClose={skip} title="Bienvenida a NoteEvo" className="max-w-md">
         {/* Progreso */}
         <div className="flex gap-1.5 p-4 pb-0">
           {Array.from({ length: TOTAL_STEPS }).map((_, i) => (

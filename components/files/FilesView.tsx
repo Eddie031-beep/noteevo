@@ -605,7 +605,7 @@ function NotePickerModal({
     : notes
 
   return (
-    <Modal onClose={() => { if (!uploadingTo) onClose() }} title="Elegir nota de destino" className="w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden">
+    <Modal dismissible={!uploadingTo} onClose={() => { if (!uploadingTo) onClose() }} title="Elegir nota de destino" className="max-w-md max-h-[80vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3">
           <div className="min-w-0">

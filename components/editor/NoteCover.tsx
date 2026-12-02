@@ -124,7 +124,7 @@ export default function NoteCover({ noteId, coverUrl, coverGradient, editable }:
       )}
 
       {pickerOpen && editable && (
-        <Modal onClose={() => setPickerOpen(false)} title="Elegir portada" className="w-full max-w-md overflow-hidden">
+        <Modal onClose={() => setPickerOpen(false)} title="Elegir portada" className="max-w-md">
             {/* Header con tabs */}
             <div className="flex items-center justify-between px-4 pt-3">
               <div className="flex items-center gap-1">

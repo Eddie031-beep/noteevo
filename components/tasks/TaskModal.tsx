@@ -103,7 +103,7 @@ export default function TaskModal({
     : notes
 
   return (
-    <Modal onClose={onClose} title="Tarea" className="w-full max-w-md overflow-hidden">
+    <Modal dismissible={!saving} onClose={onClose} title="Tarea" className="max-w-md">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h2 className="font-semibold text-foreground text-sm">Nueva tarea</h2>

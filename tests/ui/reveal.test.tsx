@@ -1,49 +1,34 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { render, screen } from '@testing-library/react'
 import { useEffect } from 'react'
 import { Reveal } from '@/components/ui/reveal'
-import { revealFromTopLeft } from '@/lib/motion/tokens'
 
-function mockReducedMotion(reduce: boolean) {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: reduce && query.includes('prefers-reduced-motion'),
-    media: query,
-    onchange: null,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  }))
-}
+const css = readFileSync(join(process.cwd(), 'app/globals.css'), 'utf8')
 
-afterEach(() => vi.unstubAllGlobals())
-
-describe('revealFromTopLeft', () => {
+describe('cortina diagonal (CSS)', () => {
   it('va de la esquina superior izquierda a todo el contenido', () => {
-    expect(revealFromTopLeft.initial.clipPath).toBe('inset(0% 100% 100% 0% round 12px)')
-    expect(revealFromTopLeft.animate.clipPath).toBe('inset(0% 0% 0% 0% round 0px)')
-    expect(revealFromTopLeft.transition.duration).toBe(0.28)
+    expect(css).toMatch(/@keyframes curtainReveal\s*{\s*from\s*{\s*clip-path:\s*inset\(0% 100% 100% 0%/)
+  })
+
+  it('no deja clip-path aplicado al terminar (sombras y menús fijos intactos)', () => {
+    const rule = css.match(/\.curtain-reveal\s*{([^}]*)}/)
+    expect(rule).not.toBeNull()
+    expect(rule![1]).toMatch(/animation:[^;]*\bbackwards\b/)
+    expect(rule![1]).not.toMatch(/\bboth\b|\bforwards\b/)
   })
 })
 
 describe('Reveal', () => {
-  it('arranca recortado desde la esquina superior izquierda', () => {
-    mockReducedMotion(false)
+  it('usa la cortina CSS sin recorte en línea', () => {
     render(<Reveal><p>Contenido</p></Reveal>)
     const wrapper = screen.getByText('Contenido').parentElement as HTMLElement
-    expect(wrapper.style.clipPath).toContain('inset(0% 100% 100% 0%')
-  })
-
-  it('con "reducir animaciones" no recorta ni anima', () => {
-    mockReducedMotion(true)
-    render(<Reveal><p>Contenido</p></Reveal>)
-    const wrapper = screen.getByText('Contenido').parentElement as HTMLElement
+    expect(wrapper.className).toContain('curtain-reveal')
     expect(wrapper.style.clipPath).toBe('')
   })
 
   it('solo se repite cuando cambia revealKey', () => {
-    mockReducedMotion(false)
     const mounts = vi.fn()
     function Child() {
       useEffect(() => { mounts() }, [])
