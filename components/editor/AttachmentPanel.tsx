@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   getAttachments, uploadAttachment, deleteAttachment,
 } from '@/lib/db/attachments'
@@ -26,29 +27,35 @@ function formatSize(bytes: number | null): string {
 
 function FileTypeIcon({ type }: { type: string | null }) {
   const t = type ?? ''
-  if (t.startsWith('image/')) return <ImageIcon size={14} className="text-blue-400 shrink-0" />
-  if (t.startsWith('audio/')) return <Music size={14} className="text-purple-400 shrink-0" />
-  if (t.startsWith('video/')) return <Video size={14} className="text-orange-400 shrink-0" />
-  if (t === 'application/pdf') return <FileText size={14} className="text-red-400 shrink-0" />
-  return <File size={14} className="text-muted shrink-0" />
+  if (t.startsWith('image/')) return <ImageIcon size={13} className="text-accent shrink-0" />
+  if (t.startsWith('audio/')) return <Music size={13} className="text-muted shrink-0" />
+  if (t.startsWith('video/')) return <Video size={13} className="text-muted shrink-0" />
+  if (t === 'application/pdf') return <FileText size={13} className="text-accent shrink-0" />
+  return <File size={13} className="text-muted shrink-0" />
 }
 
-export default function AttachmentPanel({ noteId }: { noteId: string }) {
+const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files')
+
+/**
+ * Adjuntos de la nota, discretos: sin archivos no ocupa sitio (solo queda el
+ * selector oculto que usa Insertar > Archivo adjunto); con archivos, una fila
+ * de chips. Arrastrar archivos sobre `dropTargetRef` (el área del editor)
+ * muestra "Suelta para adjuntar" y los sube.
+ */
+export default function AttachmentPanel({
+  noteId,
+  dropTargetRef,
+}: {
+  noteId: string
+  dropTargetRef?: React.RefObject<HTMLElement | null>
+}) {
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await getAttachments(noteId)
-        setAttachments(data)
-      } catch {
-        // sin adjuntos
-      }
-    }
-    load()
+    getAttachments(noteId).then(setAttachments).catch(() => { /* sin adjuntos */ })
   }, [noteId])
 
   const processFiles = async (files: File[]) => {
@@ -75,16 +82,52 @@ export default function AttachmentPanel({ noteId }: { noteId: string }) {
     }
   }
 
+  // El listener nativo se registra una vez; siempre llama a la versión actual.
+  const processRef = useRef(processFiles)
+  useEffect(() => { processRef.current = processFiles })
+
+  // Arrastre sobre el área del editor. `depth` cuenta dragenter/dragleave de los
+  // hijos para que el aviso no parpadee al pasar por encima del texto.
+  useEffect(() => {
+    const target = dropTargetRef?.current
+    if (!target) return
+    let depth = 0
+    const onEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      e.preventDefault()
+      depth += 1
+      setDragging(true)
+    }
+    const onOver = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault() }
+    const onLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      depth = Math.max(0, depth - 1)
+      if (depth === 0) setDragging(false)
+    }
+    // En captura: el editor (ProseMirror) no debe recibir los archivos.
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e)) return
+      e.preventDefault()
+      e.stopPropagation()
+      depth = 0
+      setDragging(false)
+      void processRef.current(Array.from(e.dataTransfer?.files ?? []))
+    }
+    target.addEventListener('dragenter', onEnter)
+    target.addEventListener('dragover', onOver)
+    target.addEventListener('dragleave', onLeave)
+    target.addEventListener('drop', onDrop, true)
+    return () => {
+      target.removeEventListener('dragenter', onEnter)
+      target.removeEventListener('dragover', onOver)
+      target.removeEventListener('dragleave', onLeave)
+      target.removeEventListener('drop', onDrop, true)
+    }
+  }, [dropTargetRef])
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
     e.target.value = ''
-    processFiles(files)
-  }
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault()
-    setDragging(false)
-    const files = Array.from(e.dataTransfer.files)
     processFiles(files)
   }
 
@@ -99,116 +142,63 @@ export default function AttachmentPanel({ noteId }: { noteId: string }) {
 
   const hasContent = attachments.length > 0 || uploads.length > 0
 
+  const overlay = dragging ? (
+    <div className="pointer-events-none absolute inset-3 z-20 rounded-card border-2 border-dashed border-accent bg-background/80 flex flex-col items-center justify-center gap-2">
+      <Paperclip size={22} className="text-accent" />
+      <p className="text-sm font-medium text-accent">Suelta para adjuntar</p>
+    </div>
+  ) : null
+
   return (
-    <div
-      className={`mt-8 pt-6 border-t transition ${
-        dragging ? 'border-accent' : 'border-border'
-      }`}
-      onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false)
-      }}
-      onDrop={handleDrop}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <Paperclip size={13} className="text-muted" />
-          <span className="text-xs font-semibold text-muted uppercase tracking-wider">
-            Archivos adjuntos
-          </span>
-          {hasContent && (
-            <span className="text-xs text-subtle">
-              ({attachments.length})
-            </span>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="text-xs text-muted hover:text-accent transition cursor-pointer flex items-center gap-1"
-        >
-          <span>+</span>
-          <span>Adjuntar</span>
-        </button>
-      </div>
+    <>
+      {overlay && (dropTargetRef?.current ? createPortal(overlay, dropTargetRef.current) : overlay)}
 
-      {/* Drop hint */}
-      {dragging && (
-        <div className="mb-3 rounded-card border-2 border-dashed border-accent bg-accent/5 py-6 text-center">
-          <Paperclip size={20} className="mx-auto mb-1.5 text-accent" />
-          <p className="text-xs text-accent">Suelta los archivos aquí</p>
-        </div>
-      )}
-
-      {/* Uploads in progress */}
-      {uploads.length > 0 && (
-        <div className="mb-2 space-y-2">
+      {hasContent && (
+        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Archivos adjuntos">
           {uploads.map((upload) => (
-            <div key={upload.id} className="flex items-center gap-3 bg-surface rounded-control px-3 py-2.5">
-              <Loader2 size={14} className="text-accent animate-spin shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-foreground truncate">{upload.name}</p>
-                {upload.error ? (
-                  <p className="text-xs text-danger mt-0.5">{upload.error}</p>
-                ) : (
-                  <div className="mt-1.5 h-1 bg-elevated rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-accent rounded-full transition-all duration-200"
-                      style={{ width: `${Math.max(upload.progress, 8)}%` }}
-                    />
-                  </div>
-                )}
-              </div>
-              <span className="text-xs text-subtle shrink-0">
-                {upload.error ? '' : `${upload.progress}%`}
+            <div
+              key={upload.id}
+              className="flex items-center gap-2 max-w-64 pl-2.5 pr-3 py-1.5 rounded-control border border-border bg-surface"
+            >
+              <Loader2 size={13} className="text-accent animate-spin shrink-0" />
+              <span className="text-xs text-foreground truncate">{upload.name}</span>
+              <span className={`text-[11px] shrink-0 ${upload.error ? 'text-danger' : 'text-subtle'}`}>
+                {upload.error ?? `${upload.progress}%`}
+              </span>
+            </div>
+          ))}
+          {attachments.map((att) => (
+            <div
+              key={att.id}
+              data-testid="attachment-chip"
+              className="group flex items-center gap-2 max-w-64 pl-2.5 pr-1 py-1 rounded-control border border-border bg-surface hover:border-accent/40 transition-colors"
+            >
+              <FileTypeIcon type={att.file_type} />
+              <span className="text-xs text-foreground truncate" title={att.file_name}>{att.file_name}</span>
+              {att.file_size !== null && (
+                <span className="text-[11px] text-subtle shrink-0">{formatSize(att.file_size)}</span>
+              )}
+              <span className="flex items-center opacity-60 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                <DownloadButton
+                  storagePath={att.storage_path}
+                  fileName={att.file_name}
+                  iconSize={12}
+                  className="p-1 text-muted hover:text-foreground transition-colors rounded-item cursor-pointer"
+                />
+                <button
+                  type="button"
+                  title="Quitar adjunto"
+                  aria-label={`Quitar ${att.file_name}`}
+                  onClick={() => handleDelete(att)}
+                  className="p-1 text-muted hover:text-danger transition-colors rounded-item cursor-pointer"
+                >
+                  <X size={12} />
+                </button>
               </span>
             </div>
           ))}
         </div>
       )}
-
-      {/* File list */}
-      {attachments.length > 0 ? (
-        <div className="divide-y divide-border">
-          {attachments.map((att) => (
-            <div
-              key={att.id}
-              className="group flex items-center gap-3 py-2.5 first:pt-0"
-            >
-              <FileTypeIcon type={att.file_type} />
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-foreground truncate">{att.file_name}</p>
-                {att.file_size !== null && (
-                  <p className="text-[11px] text-subtle">{formatSize(att.file_size)}</p>
-                )}
-              </div>
-              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
-                <DownloadButton storagePath={att.storage_path} fileName={att.file_name} iconSize={13} className="p-1.5 text-muted hover:text-foreground transition rounded cursor-pointer" />
-                <button
-                  type="button"
-                  title="Eliminar adjunto"
-                  onClick={() => handleDelete(att)}
-                  className="p-1.5 text-muted hover:text-danger transition rounded cursor-pointer"
-                >
-                  <X size={13} />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : !dragging && uploads.length === 0 ? (
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="w-full py-5 rounded-card border border-dashed border-border hover:border-accent/50 hover:bg-surface text-center transition cursor-pointer group"
-        >
-          <Paperclip size={16} className="mx-auto mb-1.5 text-subtle group-hover:text-accent transition" />
-          <p className="text-xs text-subtle group-hover:text-muted transition">
-            Arrastra archivos o haz clic para adjuntar
-          </p>
-        </button>
-      ) : null}
 
       <input
         ref={inputRef}
@@ -220,6 +210,6 @@ export default function AttachmentPanel({ noteId }: { noteId: string }) {
         className="hidden"
         onChange={handleInputChange}
       />
-    </div>
+    </>
   )
 }

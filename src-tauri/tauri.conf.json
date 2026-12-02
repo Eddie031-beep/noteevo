@@ -21,7 +21,8 @@
         "resizable": true,
         "fullscreen": false,
         "center": true,
-        "create": false
+        "create": false,
+        "dragDropEnabled": false
       }
     ],
     "security": {

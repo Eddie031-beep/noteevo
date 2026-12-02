@@ -123,6 +123,8 @@ export default function NoteEditor() {
   const effectiveFontSize = selectedNote?.note_font_size ?? editorFontSize
   const effectiveLineHeight = selectedNote?.note_line_height ?? editorLineHeight
   const titleRef = useRef<HTMLInputElement>(null)
+  /** Área del editor donde se pueden soltar archivos para adjuntarlos. */
+  const contentAreaRef = useRef<HTMLDivElement>(null)
   const titleDebounceRef = useRef<NodeJS.Timeout | null>(null)
   const contentDebounceRef = useRef<NodeJS.Timeout | null>(null)
   const syncedNoteIdRef = useRef<string | null>(null)
@@ -523,7 +525,7 @@ export default function NoteEditor() {
       )}
 
       {/* ── Content ── */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div ref={contentAreaRef} className="flex-1 flex overflow-hidden relative">
         <div
           className={`flex-1 overflow-y-auto px-6 sm:px-10 py-12 bg-background${isTypewriterMode ? ' typewriter-mode' : ''}`}
           onMouseUp={handleEditorMouseUp}
@@ -567,7 +569,7 @@ export default function NoteEditor() {
             >
               <EditorContent editor={editor} />
             </div>
-            <AttachmentPanel noteId={selectedNote.id} />
+            <AttachmentPanel noteId={selectedNote.id} dropTargetRef={contentAreaRef} />
           </div>
         </div>
 
