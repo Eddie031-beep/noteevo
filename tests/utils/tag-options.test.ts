@@ -8,10 +8,10 @@ const casas = tag('1', 'casas')
 const trabajo = tag('2', 'trabajo')
 
 describe('opciones del selector de etiquetas', () => {
-  it('sin texto: todas las no adjuntas, la primera resaltada', () => {
+  it('sin texto: todas las no adjuntas, ninguna resaltada hasta usar las flechas', () => {
     const r = tagOptions([casas, trabajo], new Set(['2']), '')
     expect(r.items).toEqual([{ kind: 'tag', tag: casas }])
-    expect(r.active).toBe(0)
+    expect(r.active).toBe(-1)
     expect(r.attachedMatch).toBe(false)
   })
 

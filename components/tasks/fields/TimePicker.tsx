@@ -15,9 +15,10 @@ interface Props {
 
 export const TIME_RANGE_ERROR = 'La hora de fin debe ser posterior a la de inicio'
 
-/** Una hora después de `t`, sin pasar de 23:45. */
+/** Fin propuesto: una hora después de `t` (máx. 23:45); '' si no cabe ninguno posterior. */
 function oneHourAfter(t: string): string {
   const i = TIME_OPTIONS.indexOf(t)
+  if (i === -1 || i === TIME_OPTIONS.length - 1) return ''
   return TIME_OPTIONS[Math.min(i + 4, TIME_OPTIONS.length - 1)]
 }
 

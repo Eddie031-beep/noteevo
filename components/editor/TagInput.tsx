@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Tag as TagIcon, X, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -22,6 +22,7 @@ export default function TagInput({ noteId }: Props) {
   const [query, setQuery] = useState('')
   const [cursor, setCursor] = useState<number | null>(null)
   const listId = useId()
+  const busyRef = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -41,6 +42,9 @@ export default function TagInput({ noteId }: Props) {
   }
 
   const choose = async (option: TagOption) => {
+    // Un segundo Enter o clic mientras se guarda no debe crear otra igual.
+    if (busyRef.current) return
+    busyRef.current = true
     try {
       let tag: Tag
       if (option.kind === 'create') {
@@ -54,6 +58,8 @@ export default function TagInput({ noteId }: Props) {
       changeQuery('')
     } catch {
       toast.error('No se pudo añadir la etiqueta')
+    } finally {
+      busyRef.current = false
     }
   }
 
@@ -71,7 +77,8 @@ export default function TagInput({ noteId }: Props) {
       e.preventDefault()
       if (!items.length) return
       const step = e.key === 'ArrowDown' ? 1 : -1
-      setCursor((active + step + items.length) % items.length)
+      const from = active === -1 ? (step === 1 ? -1 : items.length) : active
+      setCursor((from + step + items.length) % items.length)
     } else if (e.key === 'Enter') {
       e.preventDefault()
       if (active >= 0 && items[active]) choose(items[active])

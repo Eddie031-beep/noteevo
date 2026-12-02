@@ -67,10 +67,14 @@ function TagRow({ tag, onOpen, onRenamed, onDelete }: TagRowProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const pendingRename = useRef(false)
+  // Mientras guarda, el campo se deshabilita y Chromium dispara blur: no cerrar.
+  const savingRef = useRef(false)
 
   const save = async () => {
     const name = draft.trim()
     if (!name || name === tag.name) { setEditing(false); setError(null); return }
+    if (savingRef.current) return
+    savingRef.current = true
     setBusy(true)
     setError(null)
     try {
@@ -80,6 +84,7 @@ function TagRow({ tag, onOpen, onRenamed, onDelete }: TagRowProps) {
     } catch (e) {
       setError(errorText(e, 'No se pudo renombrar la etiqueta'))
     } finally {
+      savingRef.current = false
       setBusy(false)
     }
   }
@@ -98,7 +103,7 @@ function TagRow({ tag, onOpen, onRenamed, onDelete }: TagRowProps) {
             value={draft}
             disabled={busy}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={() => { if (!error) setEditing(false) }}
+            onBlur={() => { if (!savingRef.current && !error) setEditing(false) }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') { e.preventDefault(); save() }
               if (e.key === 'Escape') { setEditing(false); setError(null) }
@@ -288,6 +293,8 @@ export default function TagsView() {
   const [newName, setNewName] = useState('')
   const [createError, setCreateError] = useState<string | null>(null)
   const createRef = useRef<HTMLInputElement>(null)
+  const createBusy = useRef(false)
+  const [creatingNow, setCreatingNow] = useState(false)
   const { addTag, removeTag, updateTag } = useTagStore()
 
   const load = useCallback(() => {
@@ -317,7 +324,10 @@ export default function TagsView() {
 
   const create = async () => {
     const name = newName.trim()
-    if (!name) return
+    // Doble clic o doble Enter: una sola creación a la vez.
+    if (!name || createBusy.current) return
+    createBusy.current = true
+    setCreatingNow(true)
     try {
       const tag = await createTag(name)
       if (tags.some((t) => t.id === tag.id)) {
@@ -331,6 +341,9 @@ export default function TagsView() {
       setCreating(false)
     } catch {
       setCreateError('No se pudo crear la etiqueta')
+    } finally {
+      createBusy.current = false
+      setCreatingNow(false)
     }
   }
 
@@ -385,7 +398,7 @@ export default function TagsView() {
                   }}
                   className={INPUT}
                 />
-                <button type="button" onClick={create} disabled={!newName.trim()} className={PRIMARY}>Crear</button>
+                <button type="button" onClick={create} disabled={!newName.trim() || creatingNow} className={PRIMARY}>Crear</button>
                 <button type="button" onClick={() => setCreating(false)} className={GHOST}>Cancelar</button>
               </div>
               {createError && <p role="alert" className="mt-2 pl-6 text-xs text-danger">{createError}</p>}
