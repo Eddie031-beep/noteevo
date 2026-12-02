@@ -19,15 +19,15 @@ import { weekDayLabels } from '@/lib/prefs/usage'
 type CalView = 'month' | 'week' | 'day'
 
 const PRIORITY_PILL: Record<Task['priority'], string> = {
-  high: 'bg-red-500/15 text-red-400',
-  medium: 'bg-yellow-500/15 text-yellow-400',
-  low: 'bg-blue-500/15 text-blue-400',
+  high: 'bg-priority-high/15 text-priority-high',
+  medium: 'bg-priority-medium/15 text-priority-medium',
+  low: 'bg-priority-low/15 text-priority-low',
 }
 
 const PRIORITY_DOT: Record<Task['priority'], string> = {
-  high: 'bg-red-400',
-  medium: 'bg-yellow-400',
-  low: 'bg-blue-400',
+  high: 'bg-priority-high',
+  medium: 'bg-priority-medium',
+  low: 'bg-priority-low',
 }
 
 type WeekStart = 0 | 1

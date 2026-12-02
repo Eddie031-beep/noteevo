@@ -42,4 +42,17 @@ describe('guardias del sistema "Borde fino"', () => {
     const bad = offenders(src, /\p{Extended_Pictographic}|✓|✔/u, (rel) => rel === 'components/editor/ExportModal.tsx')
     expect(bad, `Emojis encontrados:\n${bad.join('\n')}`).toEqual([])
   })
+
+
+  it('prioridad e Importante usan tokens de la paleta, no colores sueltos', () => {
+    const fixed = /\b(blue|yellow|orange|red)-[45]00\b/
+    for (const rel of ['components/tasks/TaskList.tsx', 'components/tasks/TaskModal.tsx']) {
+      const bad = readFileSync(join(ROOT, rel), 'utf8').split('\n')
+        .map((l, i) => (fixed.test(l) ? `${rel}:${i + 1}` : '')).filter(Boolean)
+      expect(bad, `Colores fijos:\n${bad.join('\n')}`).toEqual([])
+    }
+    const cal = readFileSync(join(ROOT, 'components/calendar/CalendarView.tsx'), 'utf8').split('\n')
+    const badCal = cal.filter((l) => /^\s*(high|medium|low):/.test(l) && fixed.test(l))
+    expect(badCal).toEqual([])
+  })
 })

@@ -20,6 +20,11 @@
   --color-accent:     #c24366;
   --color-accent-light: #ff69b4;
   --color-danger:     #ff7a45;
+  /* Prioridad de tareas e Importante (≥3:1 sobre surface) */
+  --color-priority-low:    #7d9bd1;
+  --color-priority-medium: #d9a53f;
+  --color-priority-high:   #ff7a45;
+  --color-flag:            #e8894a;
   --color-foreground: #f2f2f2;
   --color-muted:      #a3a3a3;
   --color-subtle:     #8c8c8c; /* Phase 20: AA (≥4.5:1) sobre panel/surface/elevated */
@@ -82,6 +87,10 @@
   --color-accent:     #881144;
   --color-accent-light: #c41b58;
   --color-danger:     #d9480f;
+  --color-priority-low:    #3f5f99;
+  --color-priority-medium: #8a5d00;
+  --color-priority-high:   #c2410c;
+  --color-flag:            #b45309;
   --color-code:       #800021;
 }
 

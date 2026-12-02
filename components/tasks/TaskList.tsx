@@ -24,9 +24,9 @@ type PriorityFilter = 'all' | 'high' | 'medium' | 'low'
 type DateFilter = 'all' | 'today' | 'week' | 'overdue'
 
 const PRIORITY_DOT: Record<Task['priority'], string> = {
-  low: 'bg-blue-400',
-  medium: 'bg-yellow-400',
-  high: 'bg-red-400',
+  low: 'bg-priority-low',
+  medium: 'bg-priority-medium',
+  high: 'bg-priority-high',
 }
 
 const PRIORITY_LABEL: Record<Task['priority'], string> = {
@@ -61,7 +61,7 @@ function dueDatePill(task: Task): string {
   const today = startOfDay(new Date())
   if (isPast(due) && !isToday(due) && !task.is_completed) return 'bg-danger/15 text-danger'
   if (isToday(due) || isWithinInterval(due, { start: today, end: addDays(today, 2) }))
-    return 'bg-yellow-500/15 text-yellow-500'
+    return 'bg-priority-medium/15 text-priority-medium'
   return 'bg-surface text-muted'
 }
 
@@ -489,7 +489,7 @@ function TaskItem({
             >
               {task.title}
             </span>
-            {task.is_flagged && <Flag size={13} className="text-orange-400 fill-orange-400 shrink-0" />}
+            {task.is_flagged && <Flag size={13} className="text-flag fill-flag shrink-0" />}
           </div>
 
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">

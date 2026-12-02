@@ -68,6 +68,14 @@ describe('contraste de la paleta', () => {
     expect(reduced).toMatch(/transition-duration:\s*0\.01ms !important/)
   })
 
+  for (const [name, theme] of [['oscuro', dark], ['claro', light]] as const) {
+    it(`prioridades e Importante se distinguen sobre las tarjetas (${name})`, () => {
+      for (const t of ['priority-low', 'priority-medium', 'priority-high', 'flag']) {
+        expect(contrast(token(theme, t), token(theme, 'surface')), t).toBeGreaterThanOrEqual(3)
+      }
+    })
+  }
+
   it('en claro los flotantes son más claros que las tarjetas', () => {
     expect(luminance(token(light, 'elevated'))).toBeGreaterThan(luminance(token(light, 'surface')))
   })

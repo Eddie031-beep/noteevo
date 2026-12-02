@@ -28,9 +28,9 @@ interface Props {
 }
 
 const PRIORITIES: { value: Priority; label: string; dot: string; activeBg: string; activeText: string }[] = [
-  { value: 'low', label: 'Baja', dot: 'bg-blue-400', activeBg: 'bg-blue-500/15 border-blue-500/45', activeText: 'text-blue-400' },
-  { value: 'medium', label: 'Media', dot: 'bg-yellow-400', activeBg: 'bg-yellow-500/15 border-yellow-500/45', activeText: 'text-yellow-500' },
-  { value: 'high', label: 'Alta', dot: 'bg-red-400', activeBg: 'bg-red-500/15 border-red-500/45', activeText: 'text-red-400' },
+  { value: 'low', label: 'Baja', dot: 'bg-priority-low', activeBg: 'bg-priority-low/15 border-priority-low/45', activeText: 'text-priority-low' },
+  { value: 'medium', label: 'Media', dot: 'bg-priority-medium', activeBg: 'bg-priority-medium/15 border-priority-medium/45', activeText: 'text-priority-medium' },
+  { value: 'high', label: 'Alta', dot: 'bg-priority-high', activeBg: 'bg-priority-high/15 border-priority-high/45', activeText: 'text-priority-high' },
 ]
 
 const TODAY = new Date().toISOString().split('T')[0]
@@ -195,11 +195,11 @@ export default function TaskModal({
                 onClick={() => setIsFlagged(!isFlagged)}
                 className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-control border text-xs font-medium transition cursor-pointer ${
                   isFlagged
-                    ? 'bg-orange-500/15 border-orange-500/45 text-orange-400'
+                    ? 'bg-flag/15 border-flag/45 text-flag'
                     : 'bg-surface border-border text-muted hover:text-foreground'
                 }`}
               >
-                <Flag size={13} className={isFlagged ? 'fill-orange-400' : ''} />
+                <Flag size={13} className={isFlagged ? 'fill-flag' : ''} />
                 {isFlagged ? 'Marcada' : 'Marcar'}
               </button>
             </div>
@@ -231,7 +231,7 @@ export default function TaskModal({
               />
             </div>
             {timeNeedsDate && (
-              <p className="text-xs text-yellow-500 mt-1.5">Elige una fecha límite para asignar una hora</p>
+              <p className="text-xs text-priority-medium mt-1.5">Elige una fecha límite para asignar una hora</p>
             )}
             {timeRangeInvalid && (
               <p className="text-xs text-danger mt-1.5">La hora de fin debe ser posterior a la de inicio</p>
