@@ -41,6 +41,28 @@ describe('contraste de la paleta', () => {
     })
   }
 
+  it('el texto blanco cumple AA sobre el acento por defecto (oscuro y claro)', () => {
+    expect(contrast('#ffffff', token(dark, 'accent'))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast('#ffffff', token(light, 'accent'))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  for (const accent of ['azul', 'verde', 'ambar', 'grafito']) {
+    it(`acento ${accent}: texto blanco AA en oscuro y en claro`, () => {
+      const darkAccent = block(new RegExp(`:root:not\\(\\[data-theme='light'\\]\\)\\[data-accent='${accent}'\\]\\s*\\{([\\s\\S]*?)\\}`))
+      const lightAccent = block(new RegExp(`\\[data-theme='light'\\]\\[data-accent='${accent}'\\]\\s*\\{([\\s\\S]*?)\\}`))
+      expect(contrast('#ffffff', token(darkAccent, 'accent'))).toBeGreaterThanOrEqual(4.5)
+      expect(contrast('#ffffff', token(lightAccent, 'accent'))).toBeGreaterThanOrEqual(4.5)
+      token(darkAccent, 'accent-light')
+      token(lightAccent, 'accent-light')
+    })
+  }
+
+  it('animaciones reducidas desde Ajustes apagan animaciones y transiciones', () => {
+    const reduced = block(/\[data-motion='reducido'\][^{]*\{([\s\S]*?)\}/)
+    expect(reduced).toMatch(/animation-duration:\s*0\.01ms !important/)
+    expect(reduced).toMatch(/transition-duration:\s*0\.01ms !important/)
+  })
+
   it('en claro los flotantes son más claros que las tarjetas', () => {
     expect(luminance(token(light, 'elevated'))).toBeGreaterThan(luminance(token(light, 'surface')))
   })

@@ -116,6 +116,19 @@ export interface UserProfile {
   editor_font_family: string | null
   editor_font_size: number | null
   editor_line_height: number | null
+  // Preferencias locales (pulido 2026-12): todas con default en lib/db/settings.ts.
+  accent?: 'vino' | 'azul' | 'verde' | 'ambar' | 'grafito'
+  ui_size?: 'compacto' | 'normal' | 'amplio'
+  motion?: 'normal' | 'reducido'
+  editor_spellcheck?: boolean
+  editor_width?: 'estrecho' | 'normal'
+  start_view?: 'home' | 'last-note'
+  default_notebook_id?: string | null
+  week_starts_on?: 0 | 1
+  remind_7d?: boolean
+  remind_1d?: boolean
+  native_notifications?: boolean
+  close_to_tray?: boolean
   created_at: string
   updated_at: string
 }

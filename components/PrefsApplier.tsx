@@ -1,0 +1,28 @@
+'use client'
+
+import { useEffect } from 'react'
+import { useProfileStore } from '@/store/profileStore'
+import { applyPrefs } from '@/lib/prefs/apply'
+
+export const PREFS_STORAGE_KEY = 'noteevo-prefs'
+
+/**
+ * Aplica las preferencias visuales del perfil (acento, tamaño, animaciones) y
+ * las guarda en localStorage para que el script de app/layout.tsx las ponga
+ * antes de pintar en el próximo arranque (sin destello del acento por defecto).
+ */
+export default function PrefsApplier() {
+  const profile = useProfileStore((s) => s.profile)
+  const accent = profile?.accent
+  const uiSize = profile?.ui_size
+  const motion = profile?.motion
+
+  useEffect(() => {
+    if (!profile) return
+    const prefs = { accent: accent ?? 'vino', ui_size: uiSize ?? 'normal', motion: motion ?? 'normal' } as const
+    applyPrefs(prefs)
+    try { localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs)) } catch { /* sin almacenamiento */ }
+  }, [profile, accent, uiSize, motion])
+
+  return null
+}

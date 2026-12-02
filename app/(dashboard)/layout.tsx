@@ -23,12 +23,16 @@ import { useNoteStore } from '@/store/noteStore'
 import { updateNote } from '@/lib/db/notes'
 import { startReminderLoop } from '@/lib/reminders/scheduler'
 import ImportModal from '@/components/notes/ImportModal'
+import PrefsApplier from '@/components/PrefsApplier'
+import { useProfileStore } from '@/store/profileStore'
 
 function DashboardInner({ children }: { children: React.ReactNode }) {
   useKeyboardShortcuts()
   // Recordatorios locales de tareas (7 días / 1 día antes): reemplazan al email.
   useEffect(() => startReminderLoop(), [])
   const { isFocusMode, isImportOpen, setImportOpen } = useUIStore()
+  // "Animaciones: reducidas" de Ajustes apaga también las animaciones de Motion.
+  const reduceMotion = useProfileStore((s) => s.profile?.motion === 'reducido')
   const { notes, deleteNote } = useNoteStore()
   const [activeDragTitle, setActiveDragTitle] = useState<string | null>(null)
 
@@ -73,7 +77,8 @@ function DashboardInner({ children }: { children: React.ReactNode }) {
     >
       {/* MotionConfig: todas las animaciones de Motion respetan reduced-motion
           del SO sin código extra por componente (DESIGN.md §5.4). */}
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
+      <PrefsApplier />
       <TooltipProvider delayDuration={400}>
         <div className="flex h-screen bg-background">
           {!isFocusMode && <Sidebar />}

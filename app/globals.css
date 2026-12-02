@@ -85,6 +85,62 @@
   --color-code:       #800021;
 }
 
+/* ── Preferencias de Ajustes (pulido 2026-12) ─────────────────────────────
+   lib/prefs/apply.ts pone data-accent / data-ui-size / data-motion en <html>.
+   Acentos: cada uno cumple AA con texto blanco en oscuro y en claro
+   (tests/ui/contrast.test.ts). "vino" es el de @theme y no necesita bloque. */
+:root {
+  --swatch-vino:    #c24366;
+  --swatch-azul:    #3d6fd6;
+  --swatch-verde:   #267a4c;
+  --swatch-ambar:   #b45f06;
+  --swatch-grafito: #5c5c66;
+}
+:root:not([data-theme='light'])[data-accent='azul'] {
+  --color-accent:     #3d6fd6;
+  --color-accent-light: #7aa2ff;
+}
+[data-theme='light'][data-accent='azul'] {
+  --color-accent:     #1f4fb5;
+  --color-accent-light: #2f63d6;
+}
+:root:not([data-theme='light'])[data-accent='verde'] {
+  --color-accent:     #267a4c;
+  --color-accent-light: #5fd18f;
+}
+[data-theme='light'][data-accent='verde'] {
+  --color-accent:     #1d6b41;
+  --color-accent-light: #23864f;
+}
+:root:not([data-theme='light'])[data-accent='ambar'] {
+  --color-accent:     #b45f06;
+  --color-accent-light: #f0a43a;
+}
+[data-theme='light'][data-accent='ambar'] {
+  --color-accent:     #8a4a05;
+  --color-accent-light: #b25f08;
+}
+:root:not([data-theme='light'])[data-accent='grafito'] {
+  --color-accent:     #5c5c66;
+  --color-accent-light: #b4b4bd;
+}
+[data-theme='light'][data-accent='grafito'] {
+  --color-accent:     #3a3a40;
+  --color-accent-light: #55555d;
+}
+
+/* Tamaño de la interfaz: todo está en rem, así que basta el tamaño raíz. */
+html[data-ui-size='compacto'] { font-size: 15px; }
+html[data-ui-size='amplio']   { font-size: 17px; }
+
+/* "Animaciones: reducidas" en Ajustes: misma regla que prefers-reduced-motion. */
+[data-motion='reducido'] *, [data-motion='reducido'] *::before, [data-motion='reducido'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Explicit light-mode background/color for structural containers.
    Guards against any CSS-variable cascade edge-cases in Tailwind v4. */
 [data-theme='light'] body {

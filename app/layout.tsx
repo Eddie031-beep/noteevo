@@ -52,7 +52,7 @@ export default function RootLayout({
         {/* Prevent flash of wrong theme before JS hydrates */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('noteevo-theme')||'dark';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('noteevo-theme')||'dark';if(t==='system')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);var p=JSON.parse(localStorage.getItem('noteevo-prefs')||'{}'),d=document.documentElement.dataset;d.accent=p.accent||'vino';d.uiSize=p.ui_size||'normal';d.motion=p.motion||'normal';}catch(e){}})();`,
           }}
         />
       </head>
