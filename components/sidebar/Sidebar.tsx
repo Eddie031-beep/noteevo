@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { LayoutGroup } from 'motion/react'
 import {
@@ -68,6 +68,7 @@ export default function Sidebar() {
   const { setTags } = useTagStore()
   const { profile, setProfile } = useProfileStore()
 
+  const asideRef = useRef<HTMLElement>(null)
   const [organizeOpen, setOrganizeOpen] = useState(false)
   const [notebooksOpen, setNotebooksOpen] = useState(true)
   const [counts, setCounts] = useState<Record<string, number>>({})
@@ -169,6 +170,7 @@ export default function Sidebar() {
   return (
     <>
       <aside
+        ref={asideRef}
         className={cn(
           'h-screen bg-panel border-r border-border flex flex-col shrink-0 transition-[width] duration-(--motion-slow) ease-(--ease-in-out)',
           collapsed ? 'w-14' : 'w-60'
@@ -375,7 +377,7 @@ export default function Sidebar() {
 
         {/* ── Pie: iconos ── */}
         <div className={cn('shrink-0 border-t border-border p-2 flex gap-1', collapsed && 'flex-col')}>
-          <NotificationBell collapsed />
+          <NotificationBell collapsed anchorRef={asideRef} />
           <FooterIcon label={themeLabel} onClick={toggleTheme}>{themeIcon}</FooterIcon>
           <FooterIcon label="Configuración" onClick={() => router.push('/dashboard/settings')}>
             <Settings size={17} className={onSettings ? 'text-accent' : undefined} />

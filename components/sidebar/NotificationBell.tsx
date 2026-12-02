@@ -6,7 +6,7 @@ import { Bell, Clock, X, CheckCheck, Trash2 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { useNotifications } from '@/hooks/useNotifications'
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils/cn'
 import type { Notification, NotificationType } from '@/types'
 
@@ -15,10 +15,18 @@ const typeIcon: Record<NotificationType, React.ReactNode> = {
 }
 
 /**
- * Campana del pie del panel "Calma" (Phase 20). El panel es un Popover anclado
- * al icono que entra con la cortina diagonal. Sin emojis: iconos de línea.
+ * Campana del pie del panel "Calma" (Phase 20). El panel es un Popover que
+ * entra con la cortina diagonal. Con `anchorRef` (el <aside>) sale pegado al
+ * borde derecho del panel lateral, alineado abajo, en vez de montarse encima.
+ * Sin emojis: iconos de línea.
  */
-export default function NotificationBell({ collapsed }: { collapsed: boolean }) {
+export default function NotificationBell({
+  collapsed,
+  anchorRef,
+}: {
+  collapsed: boolean
+  anchorRef?: React.RefObject<HTMLElement | null>
+}) {
   const { notifications, unreadCount, markAsRead, markAllRead, deleteNotification } = useNotifications()
   const [open, setOpen] = useState(false)
   const [listRef] = useAutoAnimate()
@@ -29,6 +37,7 @@ export default function NotificationBell({ collapsed }: { collapsed: boolean }) 
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
+      {anchorRef && <PopoverAnchor virtualRef={anchorRef as React.RefObject<HTMLElement>} />}
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -56,7 +65,8 @@ export default function NotificationBell({ collapsed }: { collapsed: boolean }) 
         reveal="curtain"
         side="right"
         align="end"
-        sideOffset={10}
+        sideOffset={8}
+        alignOffset={8}
         role="dialog"
         aria-label="Notificaciones"
         className="w-80 p-0 flex flex-col max-h-[420px]"
