@@ -18,6 +18,8 @@ interface ProfileStore {
   setEditorFontFamily: (value: string) => Promise<void>
   setEditorFontSize: (value: number) => Promise<void>
   setEditorLineHeight: (value: number) => Promise<void>
+  /** Cambia preferencias al instante (optimista) y revierte si no se pudo guardar. */
+  updatePrefs: (patch: Partial<Omit<UserProfile, 'id' | 'created_at' | 'updated_at'>>) => Promise<void>
 }
 
 export const useProfileStore = create<ProfileStore>((set, get) => ({
@@ -55,6 +57,18 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
     } catch (err) {
       set({ editorFontSize: prev })
       throw new Error(err instanceof Error ? err.message : 'Error al guardar el tamaño de texto')
+    }
+  },
+
+  updatePrefs: async (patch) => {
+    const prev = get().profile
+    if (prev) set({ profile: { ...prev, ...patch } })
+    try {
+      const updated = await updateProfile(patch)
+      set({ profile: updated })
+    } catch {
+      set({ profile: prev })
+      throw new Error('No se pudo guardar el ajuste. Intenta de nuevo.')
     }
   },
 

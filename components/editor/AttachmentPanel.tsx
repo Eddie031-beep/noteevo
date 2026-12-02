@@ -52,6 +52,8 @@ export default function AttachmentPanel({
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [dragging, setDragging] = useState(false)
+  // Donde se pinta el aviso "Suelta para adjuntar" (el área del editor).
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -96,6 +98,7 @@ export default function AttachmentPanel({
       if (!hasFiles(e)) return
       e.preventDefault()
       depth += 1
+      setPortalTarget(target)
       setDragging(true)
     }
     const onOver = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault() }
@@ -151,7 +154,7 @@ export default function AttachmentPanel({
 
   return (
     <>
-      {overlay && (dropTargetRef?.current ? createPortal(overlay, dropTargetRef.current) : overlay)}
+      {overlay && (portalTarget ? createPortal(overlay, portalTarget) : overlay)}
 
       {hasContent && (
         <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Archivos adjuntos">

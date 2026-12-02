@@ -20,6 +20,7 @@ import TaskModal from '@/components/tasks/TaskModal'
 import DashboardStats from '@/components/dashboard/DashboardStats'
 import EmptyState from '@/components/ui/EmptyState'
 import type { Task } from '@/types'
+import { pickCaptureNotebook } from '@/lib/prefs/usage'
 
 const LAST_NOTEBOOK_KEY = 'noteevo-last-notebook'
 const RECENT_NOTES_LIMIT = 6
@@ -89,7 +90,7 @@ export default function HomeView() {
 
   const captureNotebook = () => {
     const lastId = typeof window !== 'undefined' ? localStorage.getItem(LAST_NOTEBOOK_KEY) : null
-    return notebooks.find((nb) => nb.id === lastId) ?? notebooks[0] ?? null
+    return pickCaptureNotebook(notebooks, useProfileStore.getState().profile?.default_notebook_id, lastId)
   }
 
   const handleCapture = async (title?: string) => {

@@ -48,6 +48,7 @@ import BacklinksPanel from './BacklinksPanel'
 import NoteLinkMenu from './NoteLinkMenu'
 import type { NoteVersion } from '@/types'
 import { localFetch } from '@/lib/local-api'
+import { editorWidthClass, rememberLastNote } from '@/lib/prefs/usage'
 
 function collectNoteLinkIds(json: Record<string, unknown>): string[] {
   const ids: string[] = []
@@ -117,6 +118,8 @@ export default function NoteEditor() {
   const editorFontFamily = useProfileStore((s) => s.editorFontFamily)
   const editorFontSize = useProfileStore((s) => s.editorFontSize)
   const editorLineHeight = useProfileStore((s) => s.editorLineHeight)
+  const editorWidth = useProfileStore((s) => s.profile?.editor_width)
+  const spellcheck = useProfileStore((s) => s.profile?.editor_spellcheck ?? true)
   // Valores EFECTIVOS, recomputados en cada render → reactivos a cambios de la
   // nota (popover) y del default global (Configuración).
   const effectiveFontFamily = selectedNote?.note_font_family ?? editorFontFamily
@@ -226,6 +229,17 @@ export default function NoteEditor() {
   useEffect(() => {
     editor?.setEditable(!isReadOnly)
   }, [editor, isReadOnly])
+
+  // Corrector ortográfico (Ajustes > Editor) sobre el cuerpo y el título.
+  useEffect(() => {
+    if (!editor) return
+    editor.view.dom.setAttribute('spellcheck', String(spellcheck))
+  }, [editor, spellcheck])
+
+  // "Al abrir: Última nota" necesita saber cuál fue.
+  useEffect(() => {
+    if (selectedNote?.id) rememberLastNote(selectedNote.id)
+  }, [selectedNote?.id])
 
   // Typewriter mode: el resaltado del párrafo activo lo aplica la extensión
   // ActiveNodeHighlight (Decoration de ProseMirror, sobrevive a los redibujados).
@@ -530,7 +544,7 @@ export default function NoteEditor() {
           className={`flex-1 overflow-y-auto px-6 sm:px-10 py-12 bg-background${isTypewriterMode ? ' typewriter-mode' : ''}`}
           onMouseUp={handleEditorMouseUp}
         >
-          <div className={`group/head mx-auto w-full transition-[max-width] duration-300 ${isFocusMode ? 'max-w-2xl' : 'max-w-3xl'}`}>
+          <div className={`group/head mx-auto w-full transition-[max-width] duration-300 ${editorWidthClass(isFocusMode, editorWidth)}`}>
             <NoteCover
               noteId={selectedNote.id}
               coverUrl={selectedNote.cover_url}
@@ -546,6 +560,7 @@ export default function NoteEditor() {
               ref={titleRef}
               type="text"
               data-testid="note-title-input"
+              spellCheck={spellcheck}
               defaultValue={selectedNote.title}
               onChange={isReadOnly ? undefined : handleTitleChange}
               readOnly={isReadOnly}

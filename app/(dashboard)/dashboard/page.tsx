@@ -18,6 +18,7 @@ import TagsView from '@/components/tags/TagsView'
 import AiAssistantView from '@/components/ai/AiAssistantView'
 import HomeView from '@/components/home/HomeView'
 import { Reveal } from '@/components/ui/reveal'
+import { useStartView } from '@/hooks/useStartView'
 import { getAllNotesWithNotebook, createQuickNote, type NoteWithNotebook } from '@/lib/db/notes'
 import { extractTextPreview } from '@/lib/utils/tiptap'
 import { format } from 'date-fns'
@@ -132,6 +133,7 @@ function AllNotesView() {
 
 export default function DashboardPage() {
   const { currentView, isFocusMode, isNoteListCollapsed } = useUIStore()
+  useStartView()
 
   const showHome = currentView === 'home'
   const showAllNotes = currentView === 'all-notes'

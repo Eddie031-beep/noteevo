@@ -13,6 +13,8 @@ import {
 } from 'date-fns'
 import { es } from 'date-fns/locale'
 import type { Task } from '@/types'
+import { useProfileStore } from '@/store/profileStore'
+import { weekDayLabels } from '@/lib/prefs/usage'
 
 type CalView = 'month' | 'week' | 'day'
 
@@ -28,7 +30,9 @@ const PRIORITY_DOT: Record<Task['priority'], string> = {
   low: 'bg-blue-400',
 }
 
-const DAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+type WeekStart = 0 | 1
+/** Primer día de la semana elegido en Ajustes (lunes por defecto). */
+const useWeekStart = (): WeekStart => useProfileStore((s) => s.profile?.week_starts_on ?? 1)
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 const HOUR_HEIGHT = 48 // px por hora en la rejilla de semana
@@ -103,9 +107,9 @@ function dayUrgency(tasks: Task[], today: Date): DueUrgency {
   return result
 }
 
-function buildMonthGrid(date: Date): Date[][] {
-  const start = startOfWeek(startOfMonth(date), { weekStartsOn: 1 })
-  const end = endOfWeek(endOfMonth(date), { weekStartsOn: 1 })
+function buildMonthGrid(date: Date, weekStartsOn: WeekStart): Date[][] {
+  const start = startOfWeek(startOfMonth(date), { weekStartsOn })
+  const end = endOfWeek(endOfMonth(date), { weekStartsOn })
   const weeks: Date[][] = []
   let cur = start
   while (cur <= end) {
@@ -116,8 +120,8 @@ function buildMonthGrid(date: Date): Date[][] {
   return weeks
 }
 
-function buildWeekDays(date: Date): Date[] {
-  const start = startOfWeek(date, { weekStartsOn: 1 })
+function buildWeekDays(date: Date, weekStartsOn: WeekStart): Date[] {
+  const start = startOfWeek(date, { weekStartsOn })
   return Array.from({ length: 7 }, (_, i) => addDays(start, i))
 }
 
@@ -195,11 +199,12 @@ export default function CalendarView() {
     else setCurrent(addDays(current, 1))
   }
 
+  const weekStartsOn = useWeekStart()
   const title = (() => {
     if (view === 'month') return format(current, 'MMMM yyyy', { locale: es })
     if (view === 'week') {
-      const s = startOfWeek(current, { weekStartsOn: 1 })
-      const e = endOfWeek(current, { weekStartsOn: 1 })
+      const s = startOfWeek(current, { weekStartsOn })
+      const e = endOfWeek(current, { weekStartsOn })
       return isSameMonth(s, e)
         ? `${format(s, 'd')} – ${format(e, 'd MMM yyyy', { locale: es })}`
         : `${format(s, 'd MMM', { locale: es })} – ${format(e, 'd MMM yyyy', { locale: es })}`
@@ -381,13 +386,14 @@ function MonthView({ current, tasks, onQuick, onAddFull }: {
   onQuick: (e: React.MouseEvent, day: Date) => void
   onAddFull: (day: Date) => void
 }) {
-  const weeks = buildMonthGrid(current)
+  const weekStartsOn = useWeekStart()
+  const weeks = buildMonthGrid(current, weekStartsOn)
   const today = new Date()
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Day labels */}
       <div className="grid grid-cols-7 border-b border-border shrink-0 bg-surface/40">
-        {DAY_LABELS.map((d) => (
+        {weekDayLabels(weekStartsOn).map((d) => (
           <div key={d} className="py-2 text-center text-[11px] font-semibold text-muted uppercase tracking-wider">
             {d}
           </div>
@@ -456,7 +462,8 @@ function WeekView({ current, tasks, onQuick, onAddFull }: {
   onQuick: (e: React.MouseEvent, day: Date, time?: string) => void
   onAddFull: (day: Date) => void
 }) {
-  const days = buildWeekDays(current)
+  const weekStartsOn = useWeekStart()
+  const days = buildWeekDays(current, weekStartsOn)
   const today = new Date()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [now, setNow] = useState(new Date())
@@ -504,7 +511,7 @@ function WeekView({ current, tasks, onQuick, onAddFull }: {
             const urgency = dayUrgency(tasksForDay(tasks, day), today)
             return (
               <div key={i} className="py-2 text-center">
-                <p className="text-[11px] text-muted uppercase tracking-wider">{DAY_LABELS[i]}</p>
+                <p className="text-[11px] text-muted uppercase tracking-wider">{weekDayLabels(weekStartsOn)[i]}</p>
                 <span className="mt-0.5 inline-flex items-center gap-1">
                   <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-sm font-semibold ${
                     isCurrentDay ? 'bg-accent text-white' : 'text-foreground'
