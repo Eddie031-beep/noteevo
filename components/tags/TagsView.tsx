@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { useCalmAutoAnimate } from '@/hooks/useCalmAutoAnimate'
 import {
   Tag as TagIcon,
   Search,
@@ -292,7 +292,7 @@ function TagNotesPanel({ tag, onBack }: TagNotesPanelProps) {
 
 export default function TagsView() {
   const [tags, setTags] = useState<TagWithCount[]>([])
-  const [tagsGridRef] = useAutoAnimate()
+  const [tagsGridRef] = useCalmAutoAnimate()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')

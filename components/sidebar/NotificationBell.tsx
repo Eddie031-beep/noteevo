@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { useCalmAutoAnimate } from '@/hooks/useCalmAutoAnimate'
 import { Bell, Clock, X, CheckCheck, Trash2 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -29,7 +29,7 @@ export default function NotificationBell({
 }) {
   const { notifications, unreadCount, markAsRead, markAllRead, deleteNotification } = useNotifications()
   const [open, setOpen] = useState(false)
-  const [listRef] = useAutoAnimate()
+  const [listRef] = useCalmAutoAnimate()
 
   const handleOpenItem = async (n: Notification) => {
     if (!n.is_read) await markAsRead(n.id)

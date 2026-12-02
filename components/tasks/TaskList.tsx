@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { useCalmAutoAnimate } from '@/hooks/useCalmAutoAnimate'
 import { useTaskStore } from '@/store/taskStore'
 import {
   getTasks, createTask, toggleTaskComplete, deleteTask,
@@ -67,7 +67,7 @@ function dueDatePill(task: Task): string {
 
 export default function TaskList() {
   const { tasks, setTasks, addTask, updateTask, deleteTask: removeTask } = useTaskStore()
-  const [taskListRef] = useAutoAnimate()
+  const [taskListRef] = useCalmAutoAnimate()
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
   const [mainTab, setMainTab] = useState<MainTab>('mytasks')

@@ -46,9 +46,10 @@ import { syncNoteLinks } from '@/lib/db/note-links'
 import { NoteLinkExtension } from '@/lib/editor/notelink-extension'
 import BacklinksPanel from './BacklinksPanel'
 import NoteLinkMenu from './NoteLinkMenu'
-import type { NoteVersion } from '@/types'
+import type { Note, NoteVersion } from '@/types'
 import { localFetch } from '@/lib/local-api'
 import { editorWidthClass, rememberLastNote } from '@/lib/prefs/usage'
+import { registerPendingSave } from '@/lib/desktop/pending-saves'
 
 function collectNoteLinkIds(json: Record<string, unknown>): string[] {
   const ids: string[] = []
@@ -126,6 +127,9 @@ export default function NoteEditor() {
   const effectiveFontSize = selectedNote?.note_font_size ?? editorFontSize
   const effectiveLineHeight = selectedNote?.note_line_height ?? editorLineHeight
   const titleRef = useRef<HTMLInputElement>(null)
+  /** Autoguardados en espera (para guardarlos ya si se sale de la app). */
+  const pendingTitleRef = useRef<{ noteId: string; title: string } | null>(null)
+  const pendingContentRef = useRef<{ noteId: string; content: Note['content'] } | null>(null)
   /** Área del editor donde se pueden soltar archivos para adjuntarlos. */
   const contentAreaRef = useRef<HTMLDivElement>(null)
   const titleDebounceRef = useRef<NodeJS.Timeout | null>(null)
@@ -198,7 +202,9 @@ export default function NoteEditor() {
       const noteId = syncedNoteIdRef.current
       const content = editor.getJSON()
       if (contentDebounceRef.current) clearTimeout(contentDebounceRef.current)
+      pendingContentRef.current = { noteId, content }
       contentDebounceRef.current = setTimeout(() => {
+        pendingContentRef.current = null
         updateNote(noteId, { content })
           .then(() => {
             updateNoteStore(noteId, { content })
@@ -258,11 +264,28 @@ export default function NoteEditor() {
     }
   }, [editor, isTypewriterMode])
 
+  // Al salir de la app con autoguardados en espera, se guardan ya (si no, lo
+  // último escrito en los 800 ms previos se perdería).
+  useEffect(() => registerPendingSave(async () => {
+    const title = pendingTitleRef.current
+    const content = pendingContentRef.current
+    if (titleDebounceRef.current) clearTimeout(titleDebounceRef.current)
+    if (contentDebounceRef.current) clearTimeout(contentDebounceRef.current)
+    pendingTitleRef.current = null
+    pendingContentRef.current = null
+    await Promise.all([
+      title && updateNote(title.noteId, { title: title.title }),
+      content && updateNote(content.noteId, { content: content.content }),
+    ])
+  }), [])
+
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedNote) return
     const newTitle = e.target.value
     if (titleDebounceRef.current) clearTimeout(titleDebounceRef.current)
+    pendingTitleRef.current = { noteId: selectedNote.id, title: newTitle }
     titleDebounceRef.current = setTimeout(async () => {
+      pendingTitleRef.current = null
       await updateNote(selectedNote.id, { title: newTitle })
       updateNoteStore(selectedNote.id, { title: newTitle })
     }, 800)

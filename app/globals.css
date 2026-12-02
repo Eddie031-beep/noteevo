@@ -94,7 +94,7 @@
   --swatch-azul:    #3d6fd6;
   --swatch-verde:   #267a4c;
   --swatch-ambar:   #b45f06;
-  --swatch-grafito: #5c5c66;
+  --swatch-grafito: #70707b;
 }
 :root:not([data-theme='light'])[data-accent='azul'] {
   --color-accent:     #3d6fd6;
@@ -121,7 +121,7 @@
   --color-accent-light: #b25f08;
 }
 :root:not([data-theme='light'])[data-accent='grafito'] {
-  --color-accent:     #5c5c66;
+  --color-accent:     #70707b;
   --color-accent-light: #b4b4bd;
 }
 [data-theme='light'][data-accent='grafito'] {

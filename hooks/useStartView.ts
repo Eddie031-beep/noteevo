@@ -1,12 +1,18 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { getNoteById } from '@/lib/db/notes'
 import { lastNoteId } from '@/lib/prefs/usage'
 import { useProfileStore } from '@/store/profileStore'
 import { useNotebookStore } from '@/store/notebookStore'
 import { useNoteStore } from '@/store/noteStore'
 import { useUIStore } from '@/store/uiStore'
+
+/**
+ * Una vez por arranque de la app (nivel de módulo, no por montaje): el panel se
+ * desmonta al ir a Configuración y al volver no debe saltar otra vez a la nota.
+ */
+let decided = false
 
 /**
  * "Al abrir: Última nota" (Ajustes > General). Se decide una sola vez por
@@ -16,13 +22,12 @@ import { useUIStore } from '@/store/uiStore'
 export function useStartView(): void {
   const startView = useProfileStore((s) => s.profile?.start_view)
   const notebooks = useNotebookStore((s) => s.notebooks)
-  const decided = useRef(false)
 
   useEffect(() => {
-    if (decided.current || !startView) return
-    if (startView !== 'last-note') { decided.current = true; return }
+    if (decided || !startView) return
+    if (startView !== 'last-note') { decided = true; return }
     if (notebooks.length === 0) return
-    decided.current = true
+    decided = true
     const id = lastNoteId()
     if (!id) return
     getNoteById(id)

@@ -1,6 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
+import { useProfileStore } from '@/store/profileStore'
 
 const QUERY = '(prefers-reduced-motion: reduce)'
 
@@ -15,7 +16,12 @@ function getSnapshot(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(QUERY).matches
 }
 
-/** true si Windows/el navegador piden reducir animaciones. Se actualiza en vivo. */
+/**
+ * true si Windows/el navegador piden reducir animaciones o si en Ajustes se
+ * eligió "Animaciones: Reducidas". Se actualiza en vivo.
+ */
 export function usePrefersReducedMotion(): boolean {
-  return useSyncExternalStore(subscribe, getSnapshot, () => false)
+  const system = useSyncExternalStore(subscribe, getSnapshot, () => false)
+  const app = useProfileStore((s) => s.profile?.motion === 'reducido')
+  return system || app
 }

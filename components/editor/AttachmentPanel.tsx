@@ -94,33 +94,43 @@ export default function AttachmentPanel({
     const target = dropTargetRef?.current
     if (!target) return
     let depth = 0
+    // Un arrastre que empieza dentro de la página (p. ej. mover una imagen de la
+    // nota) también trae "Files" en Chromium/WebView2: no es un adjunto.
+    let internal = false
+    const onStart = () => { internal = true }
+    const onEnd = () => { internal = false }
+    const isExternalFiles = (e: DragEvent) => !internal && hasFiles(e)
     const onEnter = (e: DragEvent) => {
-      if (!hasFiles(e)) return
+      if (!isExternalFiles(e)) return
       e.preventDefault()
       depth += 1
       setPortalTarget(target)
       setDragging(true)
     }
-    const onOver = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault() }
+    const onOver = (e: DragEvent) => { if (isExternalFiles(e)) e.preventDefault() }
     const onLeave = (e: DragEvent) => {
-      if (!hasFiles(e)) return
+      if (!isExternalFiles(e)) return
       depth = Math.max(0, depth - 1)
       if (depth === 0) setDragging(false)
     }
     // En captura: el editor (ProseMirror) no debe recibir los archivos.
     const onDrop = (e: DragEvent) => {
-      if (!hasFiles(e)) return
+      if (!isExternalFiles(e)) { internal = false; return }
       e.preventDefault()
       e.stopPropagation()
       depth = 0
       setDragging(false)
       void processRef.current(Array.from(e.dataTransfer?.files ?? []))
     }
+    document.addEventListener('dragstart', onStart, true)
+    document.addEventListener('dragend', onEnd, true)
     target.addEventListener('dragenter', onEnter)
     target.addEventListener('dragover', onOver)
     target.addEventListener('dragleave', onLeave)
     target.addEventListener('drop', onDrop, true)
     return () => {
+      document.removeEventListener('dragstart', onStart, true)
+      document.removeEventListener('dragend', onEnd, true)
       target.removeEventListener('dragenter', onEnter)
       target.removeEventListener('dragover', onOver)
       target.removeEventListener('dragleave', onLeave)

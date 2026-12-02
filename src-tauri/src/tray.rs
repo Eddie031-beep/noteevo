@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, Manager, Runtime, WindowEvent};
+use tauri::{App, AppHandle, Emitter, Manager, Runtime, WindowEvent};
 
 /// `true` (por defecto): cerrar la ventana la oculta en la bandeja.
 static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(true);
@@ -15,6 +15,12 @@ static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(true);
 #[tauri::command]
 pub fn set_close_to_tray(enabled: bool) {
     CLOSE_TO_TRAY.store(enabled, Ordering::Relaxed);
+}
+
+/// Sale de NoteEvo después de que la web guardó lo pendiente.
+#[tauri::command]
+pub fn exit_app(app: AppHandle) {
+    app.exit(0);
 }
 
 fn show_main<R: Runtime>(app: &AppHandle<R>) {
@@ -62,9 +68,16 @@ pub fn setup<R: Runtime>(app: &mut App<R>) -> tauri::Result<()> {
                     api.prevent_close();
                     let _ = w.hide();
                 } else {
-                    // Sin bandeja: cerrar la ventana sale de NoteEvo (el icono
-                    // de la bandeja mantendría vivo el proceso).
-                    w.app_handle().exit(0);
+                    // Sin bandeja: la web guarda lo pendiente y llama a
+                    // `exit_app`. Si no responde en 3 s, se sale igual (el
+                    // icono de la bandeja mantendría vivo el proceso).
+                    api.prevent_close();
+                    let _ = w.emit("noteevo://close-requested", ());
+                    let app = w.app_handle().clone();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(std::time::Duration::from_secs(3));
+                        app.exit(0);
+                    });
                 }
             }
         });

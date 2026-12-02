@@ -69,6 +69,24 @@ describe('Adjuntos discretos', () => {
     expect(screen.queryByText('Suelta para adjuntar')).toBeNull()
   })
 
+  it('mover una imagen dentro de la nota no se trata como adjunto', async () => {
+    getAttachments.mockResolvedValue([])
+    render(<Harness />)
+    await act(async () => {})
+    const area = screen.getByTestId('editor-area')
+    const img = document.createElement('img')
+    area.appendChild(img)
+    // Chromium/WebView2 marca "Files" al arrastrar un <img> de la propia página.
+    const dataTransfer = { files: [new File(['x'], 'foto.png', { type: 'image/png' })], types: ['Files', 'text/html'] }
+    fireEvent.dragStart(img, { dataTransfer })
+    fireEvent.dragEnter(area, { dataTransfer })
+    expect(screen.queryByText('Suelta para adjuntar')).toBeNull()
+    const dropped = fireEvent.drop(area, { dataTransfer })
+    expect(dropped).toBe(true) // no se cancela: ProseMirror mueve la imagen
+    expect(uploadAttachment).not.toHaveBeenCalled()
+    fireEvent.dragEnd(img)
+  })
+
   it('arrastrar texto (no archivos) no muestra el aviso', async () => {
     getAttachments.mockResolvedValue([])
     render(<Harness />)

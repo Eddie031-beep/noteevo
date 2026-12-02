@@ -2,7 +2,7 @@
 
 import { Modal } from '@/components/ui/dialog'
 import { useEffect, useRef, useState } from 'react'
-import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { useCalmAutoAnimate } from '@/hooks/useCalmAutoAnimate'
 import {
   getAllAttachments,
   deleteAttachment,
@@ -74,7 +74,7 @@ function FileTypeIcon({ type, size = 16 }: { type: string | null; size?: number 
 
 export default function FilesView() {
   const [attachments, setAttachments] = useState<AttachmentWithNote[]>([])
-  const [filesGridRef] = useAutoAnimate()
+  const [filesGridRef] = useCalmAutoAnimate()
   const [loading, setLoading] = useState(true)
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [view, setView] = useState<ViewMode>('grid')

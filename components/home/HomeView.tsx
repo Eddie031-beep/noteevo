@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { useCalmAutoAnimate } from '@/hooks/useCalmAutoAnimate'
 import { motion } from 'motion/react'
 import { toast } from 'sonner'
 import { format, isBefore, isToday, startOfDay } from 'date-fns'
@@ -61,7 +61,7 @@ export default function HomeView() {
   const [showTaskModal, setShowTaskModal] = useState(false)
   const [showStats, setShowStats] = useState(false)
   const captureRef = useRef<HTMLInputElement>(null)
-  const [todayListRef] = useAutoAnimate()
+  const [todayListRef] = useCalmAutoAnimate()
 
   useEffect(() => {
     Promise.all([

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import NoteIcon from '@/components/notes/NoteIcon'
 import { useDraggable } from '@dnd-kit/core'
-import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { useCalmAutoAnimate } from '@/hooks/useCalmAutoAnimate'
 import { toast } from 'sonner'
 import {
   Plus, Star, PanelLeftClose, Pin,
@@ -381,7 +381,7 @@ export default function NoteList() {
     }
   }
 
-  const [listRef] = useAutoAnimate()
+  const [listRef] = useCalmAutoAnimate()
 
   const handleDelete = async (note: Note) => {
     deleteNote(note.id) // optimista: lo quita de la lista

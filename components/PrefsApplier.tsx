@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { useProfileStore } from '@/store/profileStore'
 import { applyPrefs } from '@/lib/prefs/apply'
-import { setCloseToTray } from '@/lib/desktop/window'
+import { listenCloseRequested, setCloseToTray } from '@/lib/desktop/window'
 
 export const PREFS_STORAGE_KEY = 'noteevo-prefs'
 
@@ -24,6 +24,17 @@ export default function PrefsApplier() {
     applyPrefs(prefs)
     try { localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs)) } catch { /* sin almacenamiento */ }
   }, [profile, accent, uiSize, motion])
+
+  // "Salir": Rust avisa antes de cerrar para guardar lo pendiente y luego sale.
+  useEffect(() => {
+    let stop: (() => void) | undefined
+    let cancelled = false
+    listenCloseRequested().then((unlisten) => {
+      if (cancelled) unlisten()
+      else stop = unlisten
+    }).catch(() => {})
+    return () => { cancelled = true; stop?.() }
+  }, [])
 
   // Cerrar la ventana: bandeja o salir (lo aplica Rust; por defecto, bandeja).
   const closeToTray = profile ? (profile.close_to_tray ?? true) : null

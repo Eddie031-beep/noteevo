@@ -55,6 +55,11 @@ describe('contraste de la paleta', () => {
       token(darkAccent, 'accent-light')
       token(lightAccent, 'accent-light')
     })
+
+    it(`acento ${accent}: el texto en color de acento se distingue sobre las tarjetas oscuras (≥3:1)`, () => {
+      const darkAccent = block(new RegExp(`:root:not\\(\\[data-theme='light'\\]\\)\\[data-accent='${accent}'\\]\\s*\\{([\\s\\S]*?)\\}`))
+      expect(contrast(token(darkAccent, 'accent'), token(dark, 'surface'))).toBeGreaterThanOrEqual(3)
+    })
   }
 
   it('animaciones reducidas desde Ajustes apagan animaciones y transiciones', () => {
