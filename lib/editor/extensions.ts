@@ -1,5 +1,4 @@
 import StarterKit from '@tiptap/starter-kit'
-import Underline from '@tiptap/extension-underline'
 import Highlight from '@tiptap/extension-highlight'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
@@ -27,8 +26,8 @@ import { TocExtension } from '@/lib/editor/toc-extension'
  * contexto de cada editor.
  */
 export const sharedEditorExtensions: Extensions = [
+  // StarterKit (TipTap 3) ya trae Underline: no volver a añadirlo.
   StarterKit,
-  Underline,
   Highlight.configure({ multicolor: false }),
   TaskList,
   TaskItem.configure({ nested: true }),
